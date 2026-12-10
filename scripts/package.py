@@ -13,6 +13,18 @@ from tempfile import TemporaryDirectory
 from provenance import ROOT, check_provenance
 
 
+def set_sdk_header_version(source, version):
+  """Stamp the package copy with its actual version, leaving checked-in code untouched."""
+  serializer = source / "src" / "tremi_sdk" / "net" / "transport" / "serializer.py"
+  text = serializer.read_text()
+  for header, prefix in (("User-Agent", "tremi-sdk/"), ("X-Fern-SDK-Version", "")):
+    pattern = rf'(?m)^(\s*self.headers\["{header}"\] = "{prefix})[^"\n]+"$'
+    text, count = re.subn(pattern, lambda match: f'{match[1]}{version}"', text)
+    if count != 1:
+      raise ValueError(f"Expected one Fern Python {header} declaration.")
+  serializer.write_text(text)
+
+
 def package(release_version):
   """Check source provenance and install-test the wheel before exposing it in dist."""
   if release_version is not None and not (
@@ -42,6 +54,7 @@ def package(release_version):
     (source / "pyproject.toml").write_text(
       manifest.replace('version = "0.0.0"', f'version = "{version}"', 1)
     )
+    set_sdk_header_version(source, version)
     artifacts = temp / "dist"
     subprocess.run(
       [sys.executable, "-m", "build", "--no-isolation", "--wheel", "--outdir", str(artifacts)],

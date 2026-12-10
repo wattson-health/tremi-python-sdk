@@ -1,8 +1,10 @@
 import json
 from collections import defaultdict
+from importlib.metadata import version
 from importlib.resources import files
 
 import httpx
+
 from tremi_sdk import TremiApi
 from tremi_sdk.errors import ApiError
 
@@ -23,13 +25,17 @@ RECEIPT = {
   "scheduled_at": None,
   "started_at": None,
 }
+installed_version = version("tremi-sdk")
 requests = defaultdict(list)
 expected_host = "app.tremi.ai"
 
 
 def response_for(request):
+  """Serve synthetic Tremi responses and check the installed client request."""
   assert request.url.host == expected_host
   assert request.headers["Authorization"] == "Bearer mock-token"
+  assert request.headers["X-Fern-SDK-Version"] == installed_version
+  assert request.headers["User-Agent"] == f"tremi-sdk/{installed_version}"
   key = request.headers.get("Idempotency-Key")
   body = json.loads(request.content) if request.content else None
   path = request.url.path
