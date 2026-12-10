@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -12,14 +13,19 @@ from tempfile import TemporaryDirectory
 from generate import ROOT, check_provenance
 
 
-def package(version):
+def package(release_version):
     """Check source provenance and install-test the wheel before exposing it in dist."""
-    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
-        raise ValueError("Use a version in X.Y.Z format.")
+    if release_version is not None and not (
+        re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", release_version)
+        and release_version != "0.0.0"
+    ):
+        raise ValueError("Use a release version in X.Y.Z format greater than 0.0.0.")
     provenance = json.loads((ROOT / "provenance.json").read_text())
     check_provenance(
-        (ROOT / "openapi.yml").read_bytes(), provenance, require_production=version != "0.0.0"
+        (ROOT / "openapi.yml").read_bytes(), provenance, require_production=release_version is not None
     )
+    commit = provenance["source_commit"]
+    version = release_version or (f"0.0.0+preview.g{commit}" if commit else "0.0.0")
 
     with TemporaryDirectory(prefix="tremi-python-package-") as temporary:
         temp = Path(temporary)
@@ -39,6 +45,8 @@ def package(version):
             [sys.executable, "-m", "build", "--no-isolation", "--wheel", "--outdir", str(artifacts)],
             check=True,
             cwd=source,
+            # Hatch uses this fixed epoch for reproducible ZIP member timestamps.
+            env={**os.environ, "SOURCE_DATE_EPOCH": "1580601600"},
         )
         (wheel,) = artifacts.glob("*.whl")
         subprocess.run([sys.executable, "-m", "venv", str(temp / "venv")], check=True)
@@ -62,5 +70,5 @@ def package(version):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", nargs="?", default="0.0.0")
+    parser.add_argument("version", nargs="?")
     package(parser.parse_args().version)
