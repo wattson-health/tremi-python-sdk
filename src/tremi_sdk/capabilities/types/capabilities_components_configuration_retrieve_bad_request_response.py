@@ -1,0 +1,3 @@
+from ...types import CapabilitiesComponentsConfigurationRetrieveBadRequestResponse
+
+__all__ = ["CapabilitiesComponentsConfigurationRetrieveBadRequestResponse"]

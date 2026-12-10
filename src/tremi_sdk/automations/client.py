@@ -1,0 +1,4089 @@
+from typing import Any, Optional, cast as _typing_cast, Dict, List, Union
+from ..services.utils.validator import Validator
+from ..services.utils.base_service import BaseService
+from ..types.utils.sentinel import SENTINEL
+from ..types.utils.cast_models import cast_models
+from ..types.utils.base_model import construct_lenient
+from ..types.automations_validate_create_bad_request_response import (
+    AutomationsValidateCreateBadRequestResponse_adapter,
+)
+from ..types.automations_setup_options_create_bad_request_response import (
+    AutomationsSetupOptionsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_runs_create_bad_request_response import (
+    AutomationsRunsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_partial_update_bad_request_response import (
+    AutomationsPartialUpdateBadRequestResponse_adapter,
+)
+from ..types.automations_enable_create_bad_request_response import (
+    AutomationsEnableCreateBadRequestResponse_adapter,
+)
+from ..types.automations_disable_create_bad_request_response import (
+    AutomationsDisableCreateBadRequestResponse_adapter,
+)
+from ..types.automations_create_bad_request_response import (
+    AutomationsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_configuration_update_bad_request_response import (
+    AutomationsConfigurationUpdateBadRequestResponse_adapter,
+)
+from ..types.automations_configuration_publish_create_bad_request_response import (
+    AutomationsConfigurationPublishCreateBadRequestResponse_adapter,
+)
+from ..types.automations_configuration_preflight_create_bad_request_response import (
+    AutomationsConfigurationPreflightCreateBadRequestResponse_adapter,
+)
+from ..types.automations_bulk_runs_validate_create_bad_request_response import (
+    AutomationsBulkRunsValidateCreateBadRequestResponse_adapter,
+)
+from ..types.automations_bulk_runs_create_bad_request_response import (
+    AutomationsBulkRunsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_activation_preflight_retrieve_bad_request_response import (
+    AutomationsActivationPreflightRetrieveBadRequestResponse_adapter,
+)
+from ..types import (
+    ApiErrorDetail,
+    AutomationsActivationPreflightRetrieveBadRequestResponse,
+    AutomationsBulkRunsCreateBadRequestResponse,
+    AutomationsBulkRunsValidateCreateBadRequestResponse,
+    AutomationsConfigurationPreflightCreateBadRequestResponse,
+    AutomationsConfigurationPublishCreateBadRequestResponse,
+    AutomationsConfigurationUpdateBadRequestResponse,
+    AutomationsCreateBadRequestResponse,
+    AutomationsDisableCreateBadRequestResponse,
+    AutomationsEnableCreateBadRequestResponse,
+    AutomationsPartialUpdateBadRequestResponse,
+    AutomationsRunsCreateBadRequestResponse,
+    AutomationsSetupOptionsCreateBadRequestResponse,
+    AutomationsValidateCreateBadRequestResponse,
+    BulkRunRow,
+    BulkRunSpacing,
+    ConfigurationDraftToken,
+    ConfigurationPreflight,
+    ConfigurationPublicationRequest,
+    DraftSetupOptions,
+    PaginatedPublicAutomationSummaryList,
+    PatchedPublicAutomationMetadata,
+    PublicAutomationCreate,
+    PublicAutomationDetail,
+    PublicAutomationMetadata,
+    PublicAutomationRunReceipt,
+    PublicAutomationRunRequest,
+    PublicAutomationSummary,
+    PublicBulkRunPreview,
+    PublicBulkRunRequest,
+    PublicBulkRunResult,
+    RecipeSlot,
+    RecipeSlotOption,
+    RecipeSource,
+    Status082Enum,
+    StrategyActivationPreflight,
+    StrategyActivationRequest,
+    StrategyConfiguration,
+    StrategyConfigurationSaveRequest,
+    StrategyConfigurationState,
+    StrategyConfigurationVersion,
+    StrategyDraftConfigSchema,
+    StrategyDraftSetupSchema,
+    StrategyValidationRequest,
+    StrategyValidationResponse,
+)
+from ..net.transport.serializer import Serializer
+from ..net.transport.http_response import HttpResponse
+from ..net.transport.api_error import ApiError
+from ..net.sdk_config import should_validate_response
+from ..net.sdk_config import SdkConfig
+from ..net.environment.environment import TremiApiEnvironment
+from ..core.request_options import RequestOptions
+from ..services.async_.utils.to_async import to_async
+from typing import Awaitable
+
+
+class AutomationsClient(BaseService):
+    """
+    Fern-style resource client for AutomationsClient.
+    Exposes this resource's endpoints and, when the resource has sub-resources, lazy
+    accessors to its child clients (`client.<parent>.<child>.method(...)`).
+    Inherits authentication, base-url and request handling from BaseService.
+    """
+
+    def __init__(self, *args, **kwargs):
+        """Initialize the resource client, its child clients and method-level configs."""
+        super().__init__(*args, **kwargs)
+        self._raw_client = self.with_raw_response
+        self._list_config: SdkConfig = {}
+        self._create_config: SdkConfig = {}
+        self._retrieve_config: SdkConfig = {}
+        self._partial_update_config: SdkConfig = {}
+        self._activation_preflight_retrieve_config: SdkConfig = {}
+        self._bulk_runs_create_config: SdkConfig = {}
+        self._bulk_runs_validate_create_config: SdkConfig = {}
+        self._configuration_retrieve_config: SdkConfig = {}
+        self._configuration_update_config: SdkConfig = {}
+        self._configuration_preflight_create_config: SdkConfig = {}
+        self._configuration_publish_create_config: SdkConfig = {}
+        self._configuration_versions_retrieve_config: SdkConfig = {}
+        self._disable_create_config: SdkConfig = {}
+        self._enable_create_config: SdkConfig = {}
+        self._runs_create_config: SdkConfig = {}
+        self._setup_options_create_config: SdkConfig = {}
+        self._validate_create_config: SdkConfig = {}
+
+    def set_list_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for list.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._list_config = config
+        return self
+
+    def set_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._create_config = config
+        return self
+
+    def set_retrieve_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for retrieve.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._retrieve_config = config
+        return self
+
+    def set_partial_update_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for partial_update.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._partial_update_config = config
+        return self
+
+    def set_activation_preflight_retrieve_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for activation_preflight_retrieve.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._activation_preflight_retrieve_config = config
+        return self
+
+    def set_bulk_runs_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for bulk_runs_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._bulk_runs_create_config = config
+        return self
+
+    def set_bulk_runs_validate_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for bulk_runs_validate_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._bulk_runs_validate_create_config = config
+        return self
+
+    def set_configuration_retrieve_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for configuration_retrieve.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._configuration_retrieve_config = config
+        return self
+
+    def set_configuration_update_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for configuration_update.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._configuration_update_config = config
+        return self
+
+    def set_configuration_preflight_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for configuration_preflight_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._configuration_preflight_create_config = config
+        return self
+
+    def set_configuration_publish_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for configuration_publish_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._configuration_publish_create_config = config
+        return self
+
+    def set_configuration_versions_retrieve_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for configuration_versions_retrieve.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._configuration_versions_retrieve_config = config
+        return self
+
+    def set_disable_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for disable_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._disable_create_config = config
+        return self
+
+    def set_enable_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for enable_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._enable_create_config = config
+        return self
+
+    def set_runs_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for runs_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._runs_create_config = config
+        return self
+
+    def set_setup_options_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for setup_options_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._setup_options_create_config = config
+        return self
+
+    def set_validate_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for validate_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._validate_create_config = config
+        return self
+
+    @property
+    def with_raw_response(self) -> "RawAutomationsClient":
+        """
+        Returns a raw-response client whose methods mirror this resource but return
+        ``HttpResponse[T]`` (parsed body plus the raw status code and headers) instead of
+        the bare deserialized body.
+        """
+        return RawAutomationsClient(self)
+
+    @cast_models
+    def list(
+        self,
+        *,
+        limit: Optional[int] = SENTINEL,
+        offset: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PaginatedPublicAutomationSummaryList:
+        """
+        List automations in the key's organization across all lifecycle statuses.
+
+        Minimum key scope is **Read**.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Number of results to return per page.
+
+        offset : typing.Optional[int]
+            The initial index from which to return the results.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaginatedPublicAutomationSummaryList
+            Paginated automation summaries.
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.list(
+            limit=2,
+            offset=8,
+        )
+        """
+
+        Validator(int).is_optional().validate(limit, "limit")
+        Validator(int).is_optional().validate(offset, "offset")
+
+        resolved_config = self._get_resolved_config(self._list_config, request_options)
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_query("limit", limit)
+            .add_query("offset", offset)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PaginatedPublicAutomationSummaryList,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PaginatedPublicAutomationSummaryList.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(
+                        PaginatedPublicAutomationSummaryList, response
+                    )
+                )
+            ),
+        )
+
+    @cast_models
+    def create(
+        self,
+        *,
+        name: str,
+        status: Status082Enum,
+        config: StrategyDraftConfigSchema,
+        id: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        recipe_source: Optional[RecipeSource] = SENTINEL,
+        creation_key: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicAutomationSummary:
+        """
+        Create a draft from an automation configuration supplied as JSON.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        name : str
+            Organization-visible name for this Strategy blueprint.
+
+        status : Status082Enum
+            * `draft` - Draft
+            * `activating` - Activating
+            * `enabled` - Enabled
+            * `activation_failed` - Activation failed
+            * `archived` - Archived
+
+        config : StrategyDraftConfigSchema
+            A complete authoring definition with explicit pending resource references.
+
+        id : typing.Optional[str]
+            Stable UUID for this Strategy resource.
+
+        description : typing.Optional[str]
+            Optional explanation of the objective and intended use.
+
+        version : typing.Optional[int]
+            Monotonic executable-config version managed by StrategyManager.
+
+        draft_setup : typing.Optional[StrategyDraftSetupSchema]
+            Setup resources and bindings that still need to be reviewed for this draft.
+
+        recipe_source : typing.Optional[RecipeSource]
+            Identify an already prepared recipe when saving a local edited workflow.
+
+        creation_key : typing.Optional[str]
+            Caller-generated UUID used to retry creation of the same draft without creating duplicates.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationSummary
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.create(
+            name="Send a follow-up email",
+            status="draft",
+            config={
+                "schema_version": 1,
+                "inputs": [
+                    {
+                        "key": "email",
+                        "label": "Email address",
+                        "type": "email"
+                    }
+                ],
+                "trigger": {
+                    "type": "manual"
+                },
+                "pursuit": {
+                    "destinations": {
+                        "email_input": "email"
+                    },
+                    "steps": [
+                        {
+                            "key": "follow_up",
+                            "channel": "email",
+                            "subject": "Follow-up",
+                            "body": "Thanks for your time."
+                        }
+                    ]
+                },
+                "completion": {}
+            },
+        )
+        """
+
+        resolved_config = self._get_resolved_config(
+            self._create_config, request_options
+        )
+
+        request_body = PublicAutomationCreate(
+            name=name,
+            status=status,
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "description": description,
+                        "version": version,
+                        "draft_setup": draft_setup,
+                        "recipe_source": recipe_source,
+                        "creation_key": creation_key,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(PublicAutomationCreate).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(409, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicAutomationSummary,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicAutomationSummary.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicAutomationSummary, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> PublicAutomationDetail:
+        """
+        Retrieve or update one organization-owned Strategy.
+
+        Minimum key scope is **Read**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationDetail
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.retrieve(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._retrieve_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicAutomationDetail,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicAutomationDetail.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicAutomationDetail, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def partial_update(
+        self,
+        automation_id: str,
+        *,
+        id: Optional[str] = SENTINEL,
+        name: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        status: Optional[Status082Enum] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicAutomationMetadata:
+        """
+        Retrieve or update one organization-owned Strategy.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        id : typing.Optional[str]
+            Stable UUID for this Strategy resource.
+
+        name : typing.Optional[str]
+            Organization-visible name for this Strategy blueprint.
+
+        description : typing.Optional[str]
+            Optional explanation of the objective and intended use.
+
+        status : typing.Optional[Status082Enum]
+            * `draft` - Draft
+            * `activating` - Activating
+            * `enabled` - Enabled
+            * `activation_failed` - Activation failed
+            * `archived` - Archived
+
+        version : typing.Optional[int]
+            Monotonic executable-config version managed by StrategyManager.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationMetadata
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.partial_update(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._partial_update_config, request_options
+        )
+
+        request_body = PatchedPublicAutomationMetadata(
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "name": name,
+                        "description": description,
+                        "status": status,
+                        "version": version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            )
+        )
+        Validator(PatchedPublicAutomationMetadata).is_optional().validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("PATCH")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicAutomationMetadata,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicAutomationMetadata.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicAutomationMetadata, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def activation_preflight_retrieve(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> StrategyActivationPreflight:
+        """
+        Scope the workflow before calculating its activation confirmation.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : typing.Optional[int]
+            Revision of the draft being reviewed. Use draft_revision from the last configuration read to detect intervening edits.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyActivationPreflight
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.activation_preflight_retrieve(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            expected_draft_revision=9,
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+        Validator(int).is_optional().validate(
+            expected_draft_revision, "expected_draft_revision"
+        )
+
+        resolved_config = self._get_resolved_config(
+            self._activation_preflight_retrieve_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/activation-preflight/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_query("expected_draft_revision", expected_draft_revision)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            StrategyActivationPreflight,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    StrategyActivationPreflight.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(StrategyActivationPreflight, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def bulk_runs_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        idempotency_key: str,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Union[PublicBulkRunResult, PublicBulkRunResult]:
+        """
+        Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata.
+
+        Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        timezone : str
+            IANA timezone used to interpret local dates and times.
+
+        spacing : BulkRunSpacing
+            One-time scheduling controls, interpreted before workflow input defaults.
+
+        rows : typing.Sequence[BulkRunRow]
+            Ordered batch entries with each row's selection and scheduling information.
+
+        automation_version : int
+            Numbered, published automation configuration to execute or inspect.
+
+        idempotency_key : str
+            Stable 1–255 character key. An exact retry returns the original receipt.
+
+        group_name : typing.Optional[str]
+            Optional workflow group name; blank uses the workflow name and import time.
+
+        metadata : typing.Optional[typing.Dict[str, str]]
+            Optional string pairs attached to the entire accepted batch.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Union[PublicBulkRunResult, PublicBulkRunResult]
+            The batch receipt includes its group ID and row-to-run mapping. A replay returns the original receipt.
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.bulk_runs_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            idempotency_key="Idempotency-Key",
+            timezone="timezone",
+            spacing={},
+            rows=[
+                {
+                    "row_id": "row_id",
+                    "position": 9,
+                    "inputs": {}
+                }
+            ],
+            automation_version=5,
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+        Validator(str).validate(idempotency_key, "idempotency_key")
+
+        resolved_config = self._get_resolved_config(
+            self._bulk_runs_create_config, request_options
+        )
+
+        request_body = PublicBulkRunRequest(
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(PublicBulkRunRequest).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/bulk-runs/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_header("Idempotency-Key", idempotency_key)
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(409, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        if status in {200, 201} and response in (b"", ""):
+            return _typing_cast(Union[PublicBulkRunResult, PublicBulkRunResult], None)
+        if status == 200:
+            return _typing_cast(
+                Union[PublicBulkRunResult, PublicBulkRunResult],
+                (
+                    None
+                    if response in (b"", "")
+                    else (
+                        PublicBulkRunResult.model_validate(response)
+                        if should_validate_response(resolved_config)
+                        else construct_lenient(PublicBulkRunResult, response)
+                    )
+                ),
+            )
+        if status == 201:
+            return _typing_cast(
+                Union[PublicBulkRunResult, PublicBulkRunResult],
+                (
+                    None
+                    if response in (b"", "")
+                    else (
+                        PublicBulkRunResult.model_validate(response)
+                        if should_validate_response(resolved_config)
+                        else construct_lenient(PublicBulkRunResult, response)
+                    )
+                ),
+            )
+        raise ApiError("Error on deserializing the response.", status, response)
+
+    @cast_models
+    def bulk_runs_validate_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicBulkRunPreview:
+        """
+        Preview selected rows, row errors, and effective schedules before submission.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        timezone : str
+            IANA timezone used to interpret local dates and times.
+
+        spacing : BulkRunSpacing
+            One-time scheduling controls, interpreted before workflow input defaults.
+
+        rows : typing.Sequence[BulkRunRow]
+            Ordered batch entries with each row's selection and scheduling information.
+
+        automation_version : int
+            Numbered, published automation configuration to execute or inspect.
+
+        group_name : typing.Optional[str]
+            Optional workflow group name; blank uses the workflow name and import time.
+
+        metadata : typing.Optional[typing.Dict[str, str]]
+            Optional string pairs attached to the entire accepted batch.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicBulkRunPreview
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.bulk_runs_validate_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            timezone="timezone",
+            spacing={},
+            rows=[
+                {
+                    "row_id": "row_id",
+                    "position": 9,
+                    "inputs": {}
+                }
+            ],
+            automation_version=5,
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._bulk_runs_validate_create_config, request_options
+        )
+
+        request_body = PublicBulkRunRequest(
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(PublicBulkRunRequest).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/bulk-runs/validate/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicBulkRunPreview,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicBulkRunPreview.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicBulkRunPreview, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def configuration_retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> StrategyConfigurationState:
+        """
+        Read published and draft views; secrets remain write-only.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationState
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.configuration_retrieve(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._configuration_retrieve_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/configuration/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            StrategyConfigurationState,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    StrategyConfigurationState.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(StrategyConfigurationState, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def configuration_update(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        configuration: StrategyConfiguration,
+        request_options: Optional[RequestOptions] = None,
+    ) -> StrategyConfigurationState:
+        """
+        Save a shared draft after checking its optimistic authoring token.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : int
+            Copy draft_revision from the configuration you reviewed. If someone saves another edit first, refresh the draft and review the changes before submitting again.
+
+        configuration : StrategyConfiguration
+            Workflow settings saved independently of the live identity.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationState
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.configuration_update(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            expected_draft_revision=2,
+            configuration={
+                "config": {
+                    "inputs": [
+                        {
+                            "key": "key",
+                            "label": "label",
+                            "type": "string"
+                        }
+                    ],
+                    "trigger": {},
+                    "pursuit": {
+                        "destinations": {},
+                        "steps": [
+                            {
+                                "key": "key",
+                                "body": "body"
+                            }
+                        ]
+                    },
+                    "completion": {},
+                    "completion_action": {
+                        "http_request": {
+                            "success_codes": "200-299"
+                        }
+                    },
+                    "completion_actions": [
+                        {
+                            "http_request": {
+                                "success_codes": "200-299"
+                            },
+                            "key": "key"
+                        }
+                    ]
+                },
+                "draft_setup": {
+                    "input_fields": [
+                        {
+                            "value_type": "string",
+                            "key": "key",
+                            "action_key": "action_key",
+                            "path": [
+                                "path"
+                            ]
+                        }
+                    ]
+                }
+            },
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._configuration_update_config, request_options
+        )
+
+        request_body = StrategyConfigurationSaveRequest(
+            expected_draft_revision=expected_draft_revision, configuration=configuration
+        )
+        Validator(StrategyConfigurationSaveRequest).validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/configuration/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(409, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("PUT")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            StrategyConfigurationState,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    StrategyConfigurationState.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(StrategyConfigurationState, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def configuration_preflight_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ConfigurationPreflight:
+        """
+        Return named publication blockers for the draft the user reviewed.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : int
+            Copy draft_revision from the configuration you reviewed. If someone saves another edit first, refresh the draft and review the changes before submitting again.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ConfigurationPreflight
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.configuration_preflight_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            expected_draft_revision=0,
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._configuration_preflight_create_config, request_options
+        )
+
+        request_body = ConfigurationDraftToken(
+            expected_draft_revision=expected_draft_revision
+        )
+        Validator(ConfigurationDraftToken).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/configuration/preflight/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            ConfigurationPreflight,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    ConfigurationPreflight.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(ConfigurationPreflight, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def configuration_publish_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        idempotency_key: str,
+        activate: Optional[bool] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> StrategyConfigurationState:
+        """
+        Publish the reviewed draft and optionally enable the automation.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : int
+            Copy draft_revision from the configuration you reviewed. If someone saves another edit first, refresh the draft and review the changes before submitting again.
+
+        idempotency_key : str
+            Generate a UUID for this publication. If a response is lost, retry the same publication with the same UUID to retrieve its outcome. Use a new UUID for a different publication.
+
+        activate : typing.Optional[bool]
+            True enables the automation during successful publication after its activation checks pass. An already enabled automation stays enabled. False, the default, publishes while retaining the current enabled or disabled state. Failed activation leaves the previous published configuration in place.
+
+        dependency_versions : typing.Optional[typing.Dict[str, int]]
+            Optional map with configured capability UUIDs as keys and their reviewed positive integer versions as values. When supplied, cover the dependencies reported by preflight. An omitted map leaves publication to run its normal dependency and readiness checks without a caller-supplied version comparison.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationState
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.configuration_publish_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            expected_draft_revision=7,
+            idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._configuration_publish_create_config, request_options
+        )
+
+        request_body = ConfigurationPublicationRequest(
+            expected_draft_revision=expected_draft_revision,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "activate": activate,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(ConfigurationPublicationRequest).validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/configuration/publish/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            StrategyConfigurationState,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    StrategyConfigurationState.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(StrategyConfigurationState, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def configuration_versions_retrieve(
+        self,
+        automation_id: str,
+        version: int,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> StrategyConfigurationVersion:
+        """
+        Retrieve the exact published configuration of this automation in your organization. Published versions remain available after later edits or disabling.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        version : int
+            Positive integer version from this automation’s published configuration history.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationVersion
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.configuration_versions_retrieve(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            version=1,
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+        Validator(int).validate(version, "version")
+
+        resolved_config = self._get_resolved_config(
+            self._configuration_versions_retrieve_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/configuration/versions/{{version}}/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_path("version", version)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            StrategyConfigurationVersion,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    StrategyConfigurationVersion.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(StrategyConfigurationVersion, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def disable_create(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> PublicAutomationDetail:
+        """
+        Apply a transition and return the updated safe Strategy view.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationDetail
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.disable_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._disable_create_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/disable/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicAutomationDetail,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicAutomationDetail.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicAutomationDetail, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def enable_create(
+        self,
+        automation_id: str,
+        *,
+        expected_version: Optional[int] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicAutomationDetail:
+        """
+        Activate only the saved workflow version the user reviewed.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_version : typing.Optional[int]
+            Reviewed version to compare with the saved resource before applying the operation.
+
+        dependency_versions : typing.Optional[typing.Dict[str, int]]
+            Map each configured capability ID to its version from activation preflight. Pass the reviewed versions to detect changes before enabling the automation.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationDetail
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.enable_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._enable_create_config, request_options
+        )
+
+        request_body = StrategyActivationRequest(
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_version": expected_version,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            )
+        )
+        Validator(StrategyActivationRequest).is_optional().validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/enable/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicAutomationDetail,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicAutomationDetail.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicAutomationDetail, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def runs_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        idempotency_key: str,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        scheduled_at: Union[str, None] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]:
+        """
+        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+
+        Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        inputs : typing.Dict[str, typing.Optional[typing.Any]]
+            Values keyed by declared automation input names. Use the selected automation's input types and requiredness.
+
+        idempotency_key : str
+            Stable retry key of 1 to 255 characters. Reuse it with the same inputs, timing, and metadata.
+
+        metadata : typing.Optional[typing.Dict[str, str]]
+            Optional string pairs attached to this run for lookup or use as external references.
+
+        scheduled_at : typing.Optional[str]
+            Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]
+            The automation run receipt. A replay returns the original receipt.
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.runs_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            idempotency_key="Idempotency-Key",
+            inputs={},
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+        Validator(str).validate(idempotency_key, "idempotency_key")
+
+        resolved_config = self._get_resolved_config(
+            self._runs_create_config, request_options
+        )
+
+        request_body = PublicAutomationRunRequest(
+            inputs=inputs,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "metadata": metadata,
+                        "scheduled_at": scheduled_at,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(PublicAutomationRunRequest).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/runs/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_header("Idempotency-Key", idempotency_key)
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(409, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        if status in {200, 201} and response in (b"", ""):
+            return _typing_cast(
+                Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt], None
+            )
+        if status == 200:
+            return _typing_cast(
+                Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt],
+                (
+                    None
+                    if response in (b"", "")
+                    else (
+                        PublicAutomationRunReceipt.model_validate(response)
+                        if should_validate_response(resolved_config)
+                        else construct_lenient(PublicAutomationRunReceipt, response)
+                    )
+                ),
+            )
+        if status == 201:
+            return _typing_cast(
+                Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt],
+                (
+                    None
+                    if response in (b"", "")
+                    else (
+                        PublicAutomationRunReceipt.model_validate(response)
+                        if should_validate_response(resolved_config)
+                        else construct_lenient(PublicAutomationRunReceipt, response)
+                    )
+                ),
+            )
+        raise ApiError("Error on deserializing the response.", status, response)
+
+    @cast_models
+    def setup_options_create(
+        self,
+        *,
+        slot: RecipeSlot,
+        bindings: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[RecipeSlotOption]:
+        """
+        Use the same scoped choices as recipe preparation for copied definitions.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        slot : RecipeSlot
+            A named resource selection supplied by each receiving organization.
+
+            connection_slot links provider-owned resources to another selected slot.
+            Component identity restricts event/action choices without copying credentials.
+
+        bindings : typing.Optional[typing.Dict[str, str]]
+            Map from slot names or local aliases to the chosen resource IDs or value sources.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.List[RecipeSlotOption]
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.setup_options_create(
+            slot={
+                "key": "key",
+                "label": "label",
+                "kind": "connection"
+            },
+        )
+        """
+
+        resolved_config = self._get_resolved_config(
+            self._setup_options_create_config, request_options
+        )
+
+        request_body = DraftSetupOptions(
+            slot=slot,
+            **dict[str, Any](
+                {k: v for k, v in {"bindings": bindings}.items() if v is not SENTINEL}
+            ),
+        )
+        Validator(DraftSetupOptions).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/setup-options/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            List[RecipeSlotOption],
+            (
+                [
+                    RecipeSlotOption.model_validate(item)
+                    for item in (response if isinstance(response, list) else [])
+                ]
+                if should_validate_response(resolved_config)
+                else construct_lenient(
+                    List[RecipeSlotOption],
+                    (response if isinstance(response, list) else []),
+                )
+            ),
+        )
+
+    @cast_models
+    def validate_create(
+        self,
+        *,
+        config: StrategyDraftConfigSchema,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> StrategyValidationResponse:
+        """
+        Return canonical config or a structured HTTP 400 validation response.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        config : StrategyDraftConfigSchema
+            A complete authoring definition with explicit pending resource references.
+
+        draft_setup : typing.Optional[StrategyDraftSetupSchema]
+            Setup resources and bindings that still need to be reviewed for this draft.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyValidationResponse
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.validate_create(
+            config={
+                "inputs": [
+                    {
+                        "key": "key",
+                        "label": "label",
+                        "type": "string"
+                    }
+                ],
+                "trigger": {},
+                "pursuit": {
+                    "destinations": {},
+                    "steps": [
+                        {
+                            "key": "key",
+                            "body": "body"
+                        }
+                    ]
+                },
+                "completion": {},
+                "completion_action": {
+                    "http_request": {
+                        "success_codes": "200-299"
+                    }
+                },
+                "completion_actions": [
+                    {
+                        "http_request": {
+                            "success_codes": "200-299"
+                        },
+                        "key": "key"
+                    }
+                ]
+            },
+            draft_setup={
+                "input_fields": [
+                    {
+                        "value_type": "string",
+                        "key": "key",
+                        "action_key": "action_key",
+                        "path": [
+                            "path"
+                        ]
+                    }
+                ]
+            },
+        )
+        """
+
+        resolved_config = self._get_resolved_config(
+            self._validate_create_config, request_options
+        )
+
+        request_body = StrategyValidationRequest(
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"draft_setup": draft_setup}.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(StrategyValidationRequest).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/validate/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_error(401, ApiErrorDetail)
+            .add_error(403, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            StrategyValidationResponse,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    StrategyValidationResponse.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(StrategyValidationResponse, response)
+                )
+            ),
+        )
+
+
+class RawAutomationsClient:
+    """
+    Raw-response client for AutomationsClient.
+
+    Each method delegates to the matching :class:`AutomationsClient` method and wraps the result in
+    an ``HttpResponse[T]`` so callers can read ``.data`` alongside ``.status_code`` and
+    ``.headers``.
+    """
+
+    def __init__(self, client: AutomationsClient):
+        self._client = client
+        self._client_wrapper = client._client_wrapper
+
+    def list(
+        self,
+        *,
+        limit: Optional[int] = SENTINEL,
+        offset: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PaginatedPublicAutomationSummaryList]:
+        data = AutomationsClient.list(
+            self._client,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"limit": limit, "offset": offset}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def create(
+        self,
+        *,
+        name: str,
+        status: Status082Enum,
+        config: StrategyDraftConfigSchema,
+        id: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        recipe_source: Optional[RecipeSource] = SENTINEL,
+        creation_key: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicAutomationSummary]:
+        data = AutomationsClient.create(
+            self._client,
+            name=name,
+            status=status,
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "description": description,
+                        "version": version,
+                        "draft_setup": draft_setup,
+                        "recipe_source": recipe_source,
+                        "creation_key": creation_key,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[PublicAutomationDetail]:
+        data = AutomationsClient.retrieve(
+            self._client, automation_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def partial_update(
+        self,
+        automation_id: str,
+        *,
+        id: Optional[str] = SENTINEL,
+        name: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        status: Optional[Status082Enum] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicAutomationMetadata]:
+        data = AutomationsClient.partial_update(
+            self._client,
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "name": name,
+                        "description": description,
+                        "status": status,
+                        "version": version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def activation_preflight_retrieve(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyActivationPreflight]:
+        data = AutomationsClient.activation_preflight_retrieve(
+            self._client,
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def bulk_runs_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        idempotency_key: str,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
+        data = AutomationsClient.bulk_runs_create(
+            self._client,
+            automation_id,
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def bulk_runs_validate_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicBulkRunPreview]:
+        data = AutomationsClient.bulk_runs_validate_create(
+            self._client,
+            automation_id,
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def configuration_retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[StrategyConfigurationState]:
+        data = AutomationsClient.configuration_retrieve(
+            self._client, automation_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def configuration_update(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        configuration: StrategyConfiguration,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyConfigurationState]:
+        data = AutomationsClient.configuration_update(
+            self._client,
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            configuration=configuration,
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def configuration_preflight_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[ConfigurationPreflight]:
+        data = AutomationsClient.configuration_preflight_create(
+            self._client,
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def configuration_publish_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        idempotency_key: str,
+        activate: Optional[bool] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyConfigurationState]:
+        data = AutomationsClient.configuration_publish_create(
+            self._client,
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "activate": activate,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def configuration_versions_retrieve(
+        self,
+        automation_id: str,
+        version: int,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyConfigurationVersion]:
+        data = AutomationsClient.configuration_versions_retrieve(
+            self._client, automation_id, version, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def disable_create(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[PublicAutomationDetail]:
+        data = AutomationsClient.disable_create(
+            self._client, automation_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def enable_create(
+        self,
+        automation_id: str,
+        *,
+        expected_version: Optional[int] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicAutomationDetail]:
+        data = AutomationsClient.enable_create(
+            self._client,
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_version": expected_version,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def runs_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        idempotency_key: str,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        scheduled_at: Union[str, None] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
+        data = AutomationsClient.runs_create(
+            self._client,
+            automation_id,
+            inputs=inputs,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "metadata": metadata,
+                        "scheduled_at": scheduled_at,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def setup_options_create(
+        self,
+        *,
+        slot: RecipeSlot,
+        bindings: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[List[RecipeSlotOption]]:
+        data = AutomationsClient.setup_options_create(
+            self._client,
+            slot=slot,
+            **dict[str, Any](
+                {k: v for k, v in {"bindings": bindings}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def validate_create(
+        self,
+        *,
+        config: StrategyDraftConfigSchema,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyValidationResponse]:
+        data = AutomationsClient.validate_create(
+            self._client,
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"draft_setup": draft_setup}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+
+class AsyncAutomationsClient(AutomationsClient):
+    """
+    Async wrapper for AutomationsClient. Mirrors the sync client's endpoints (awaitable) and, for a
+    resource with sub-resources, its lazy child accessors (returning the async child clients).
+    """
+
+    @property
+    def with_raw_response(self) -> "AsyncRawAutomationsClient":  # type: ignore[override]
+        """
+        Returns an async raw-response client whose methods mirror this resource but return
+        ``HttpResponse[T]`` (parsed body plus the raw status code and headers).
+        """
+        return AsyncRawAutomationsClient(self)
+
+    def list(
+        self,
+        *,
+        limit: Optional[int] = SENTINEL,
+        offset: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PaginatedPublicAutomationSummaryList]:  # type: ignore[override]
+        """
+        List automations in the key's organization across all lifecycle statuses.
+
+        Minimum key scope is **Read**.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Number of results to return per page.
+
+        offset : typing.Optional[int]
+            The initial index from which to return the results.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaginatedPublicAutomationSummaryList
+            Paginated automation summaries.
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.list(
+                limit=2,
+                offset=8,
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().list)(
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"limit": limit, "offset": offset}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def create(
+        self,
+        *,
+        name: str,
+        status: Status082Enum,
+        config: StrategyDraftConfigSchema,
+        id: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        recipe_source: Optional[RecipeSource] = SENTINEL,
+        creation_key: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicAutomationSummary]:  # type: ignore[override]
+        """
+        Create a draft from an automation configuration supplied as JSON.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        name : str
+            Organization-visible name for this Strategy blueprint.
+
+        status : Status082Enum
+            * `draft` - Draft
+            * `activating` - Activating
+            * `enabled` - Enabled
+            * `activation_failed` - Activation failed
+            * `archived` - Archived
+
+        config : StrategyDraftConfigSchema
+            A complete authoring definition with explicit pending resource references.
+
+        id : typing.Optional[str]
+            Stable UUID for this Strategy resource.
+
+        description : typing.Optional[str]
+            Optional explanation of the objective and intended use.
+
+        version : typing.Optional[int]
+            Monotonic executable-config version managed by StrategyManager.
+
+        draft_setup : typing.Optional[StrategyDraftSetupSchema]
+            Setup resources and bindings that still need to be reviewed for this draft.
+
+        recipe_source : typing.Optional[RecipeSource]
+            Identify an already prepared recipe when saving a local edited workflow.
+
+        creation_key : typing.Optional[str]
+            Caller-generated UUID used to retry creation of the same draft without creating duplicates.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationSummary
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.create(
+                name="Send a follow-up email",
+                status="draft",
+                config={
+                    "schema_version": 1,
+                    "inputs": [
+                        {
+                            "key": "email",
+                            "label": "Email address",
+                            "type": "email"
+                        }
+                    ],
+                    "trigger": {
+                        "type": "manual"
+                    },
+                    "pursuit": {
+                        "destinations": {
+                            "email_input": "email"
+                        },
+                        "steps": [
+                            {
+                                "key": "follow_up",
+                                "channel": "email",
+                                "subject": "Follow-up",
+                                "body": "Thanks for your time."
+                            }
+                        ]
+                    },
+                    "completion": {}
+                },
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().create)(
+            name=name,
+            status=status,
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "description": description,
+                        "version": version,
+                        "draft_setup": draft_setup,
+                        "recipe_source": recipe_source,
+                        "creation_key": creation_key,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> Awaitable[PublicAutomationDetail]:  # type: ignore[override]
+        """
+        Retrieve or update one organization-owned Strategy.
+
+        Minimum key scope is **Read**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationDetail
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.retrieve(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().retrieve)(
+            automation_id, request_options=request_options
+        )
+
+    def partial_update(
+        self,
+        automation_id: str,
+        *,
+        id: Optional[str] = SENTINEL,
+        name: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        status: Optional[Status082Enum] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicAutomationMetadata]:  # type: ignore[override]
+        """
+        Retrieve or update one organization-owned Strategy.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        id : typing.Optional[str]
+            Stable UUID for this Strategy resource.
+
+        name : typing.Optional[str]
+            Organization-visible name for this Strategy blueprint.
+
+        description : typing.Optional[str]
+            Optional explanation of the objective and intended use.
+
+        status : typing.Optional[Status082Enum]
+            * `draft` - Draft
+            * `activating` - Activating
+            * `enabled` - Enabled
+            * `activation_failed` - Activation failed
+            * `archived` - Archived
+
+        version : typing.Optional[int]
+            Monotonic executable-config version managed by StrategyManager.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationMetadata
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.partial_update(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().partial_update)(
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "name": name,
+                        "description": description,
+                        "status": status,
+                        "version": version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def activation_preflight_retrieve(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[StrategyActivationPreflight]:  # type: ignore[override]
+        """
+        Scope the workflow before calculating its activation confirmation.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : typing.Optional[int]
+            Revision of the draft being reviewed. Use draft_revision from the last configuration read to detect intervening edits.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyActivationPreflight
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.activation_preflight_retrieve(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                expected_draft_revision=9,
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().activation_preflight_retrieve)(
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def bulk_runs_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        idempotency_key: str,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[Union[PublicBulkRunResult, PublicBulkRunResult]]:  # type: ignore[override]
+        """
+        Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata.
+
+        Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        timezone : str
+            IANA timezone used to interpret local dates and times.
+
+        spacing : BulkRunSpacing
+            One-time scheduling controls, interpreted before workflow input defaults.
+
+        rows : typing.Sequence[BulkRunRow]
+            Ordered batch entries with each row's selection and scheduling information.
+
+        automation_version : int
+            Numbered, published automation configuration to execute or inspect.
+
+        idempotency_key : str
+            Stable 1–255 character key. An exact retry returns the original receipt.
+
+        group_name : typing.Optional[str]
+            Optional workflow group name; blank uses the workflow name and import time.
+
+        metadata : typing.Optional[typing.Dict[str, str]]
+            Optional string pairs attached to the entire accepted batch.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Union[PublicBulkRunResult, PublicBulkRunResult]
+            The batch receipt includes its group ID and row-to-run mapping. A replay returns the original receipt.
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.bulk_runs_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                idempotency_key="Idempotency-Key",
+                timezone="timezone",
+                spacing={},
+                rows=[
+                    {
+                        "row_id": "row_id",
+                        "position": 9,
+                        "inputs": {}
+                    }
+                ],
+                automation_version=5,
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().bulk_runs_create)(
+            automation_id,
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def bulk_runs_validate_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicBulkRunPreview]:  # type: ignore[override]
+        """
+        Preview selected rows, row errors, and effective schedules before submission.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        timezone : str
+            IANA timezone used to interpret local dates and times.
+
+        spacing : BulkRunSpacing
+            One-time scheduling controls, interpreted before workflow input defaults.
+
+        rows : typing.Sequence[BulkRunRow]
+            Ordered batch entries with each row's selection and scheduling information.
+
+        automation_version : int
+            Numbered, published automation configuration to execute or inspect.
+
+        group_name : typing.Optional[str]
+            Optional workflow group name; blank uses the workflow name and import time.
+
+        metadata : typing.Optional[typing.Dict[str, str]]
+            Optional string pairs attached to the entire accepted batch.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicBulkRunPreview
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.bulk_runs_validate_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                timezone="timezone",
+                spacing={},
+                rows=[
+                    {
+                        "row_id": "row_id",
+                        "position": 9,
+                        "inputs": {}
+                    }
+                ],
+                automation_version=5,
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().bulk_runs_validate_create)(
+            automation_id,
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def configuration_retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> Awaitable[StrategyConfigurationState]:  # type: ignore[override]
+        """
+        Read published and draft views; secrets remain write-only.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationState
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.configuration_retrieve(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().configuration_retrieve)(
+            automation_id, request_options=request_options
+        )
+
+    def configuration_update(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        configuration: StrategyConfiguration,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[StrategyConfigurationState]:  # type: ignore[override]
+        """
+        Save a shared draft after checking its optimistic authoring token.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : int
+            Copy draft_revision from the configuration you reviewed. If someone saves another edit first, refresh the draft and review the changes before submitting again.
+
+        configuration : StrategyConfiguration
+            Workflow settings saved independently of the live identity.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationState
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.configuration_update(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                expected_draft_revision=2,
+                configuration={
+                    "config": {
+                        "inputs": [
+                            {
+                                "key": "key",
+                                "label": "label",
+                                "type": "string"
+                            }
+                        ],
+                        "trigger": {},
+                        "pursuit": {
+                            "destinations": {},
+                            "steps": [
+                                {
+                                    "key": "key",
+                                    "body": "body"
+                                }
+                            ]
+                        },
+                        "completion": {},
+                        "completion_action": {
+                            "http_request": {
+                                "success_codes": "200-299"
+                            }
+                        },
+                        "completion_actions": [
+                            {
+                                "http_request": {
+                                    "success_codes": "200-299"
+                                },
+                                "key": "key"
+                            }
+                        ]
+                    },
+                    "draft_setup": {
+                        "input_fields": [
+                            {
+                                "value_type": "string",
+                                "key": "key",
+                                "action_key": "action_key",
+                                "path": [
+                                    "path"
+                                ]
+                            }
+                        ]
+                    }
+                },
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().configuration_update)(
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            configuration=configuration,
+            request_options=request_options,
+        )
+
+    def configuration_preflight_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[ConfigurationPreflight]:  # type: ignore[override]
+        """
+        Return named publication blockers for the draft the user reviewed.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : int
+            Copy draft_revision from the configuration you reviewed. If someone saves another edit first, refresh the draft and review the changes before submitting again.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ConfigurationPreflight
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.configuration_preflight_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                expected_draft_revision=0,
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().configuration_preflight_create)(
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            request_options=request_options,
+        )
+
+    def configuration_publish_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        idempotency_key: str,
+        activate: Optional[bool] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[StrategyConfigurationState]:  # type: ignore[override]
+        """
+        Publish the reviewed draft and optionally enable the automation.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_draft_revision : int
+            Copy draft_revision from the configuration you reviewed. If someone saves another edit first, refresh the draft and review the changes before submitting again.
+
+        idempotency_key : str
+            Generate a UUID for this publication. If a response is lost, retry the same publication with the same UUID to retrieve its outcome. Use a new UUID for a different publication.
+
+        activate : typing.Optional[bool]
+            True enables the automation during successful publication after its activation checks pass. An already enabled automation stays enabled. False, the default, publishes while retaining the current enabled or disabled state. Failed activation leaves the previous published configuration in place.
+
+        dependency_versions : typing.Optional[typing.Dict[str, int]]
+            Optional map with configured capability UUIDs as keys and their reviewed positive integer versions as values. When supplied, cover the dependencies reported by preflight. An omitted map leaves publication to run its normal dependency and readiness checks without a caller-supplied version comparison.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationState
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.configuration_publish_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                expected_draft_revision=7,
+                idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().configuration_publish_create)(
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "activate": activate,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def configuration_versions_retrieve(
+        self,
+        automation_id: str,
+        version: int,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[StrategyConfigurationVersion]:  # type: ignore[override]
+        """
+        Retrieve the exact published configuration of this automation in your organization. Published versions remain available after later edits or disabling.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        version : int
+            Positive integer version from this automation’s published configuration history.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyConfigurationVersion
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.configuration_versions_retrieve(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                version=1,
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().configuration_versions_retrieve)(
+            automation_id, version, request_options=request_options
+        )
+
+    def disable_create(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> Awaitable[PublicAutomationDetail]:  # type: ignore[override]
+        """
+        Apply a transition and return the updated safe Strategy view.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationDetail
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.disable_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().disable_create)(
+            automation_id, request_options=request_options
+        )
+
+    def enable_create(
+        self,
+        automation_id: str,
+        *,
+        expected_version: Optional[int] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicAutomationDetail]:  # type: ignore[override]
+        """
+        Activate only the saved workflow version the user reviewed.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        expected_version : typing.Optional[int]
+            Reviewed version to compare with the saved resource before applying the operation.
+
+        dependency_versions : typing.Optional[typing.Dict[str, int]]
+            Map each configured capability ID to its version from activation preflight. Pass the reviewed versions to detect changes before enabling the automation.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicAutomationDetail
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.enable_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().enable_create)(
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_version": expected_version,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def runs_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        idempotency_key: str,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        scheduled_at: Union[str, None] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:  # type: ignore[override]
+        """
+        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+
+        Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        inputs : typing.Dict[str, typing.Optional[typing.Any]]
+            Values keyed by declared automation input names. Use the selected automation's input types and requiredness.
+
+        idempotency_key : str
+            Stable retry key of 1 to 255 characters. Reuse it with the same inputs, timing, and metadata.
+
+        metadata : typing.Optional[typing.Dict[str, str]]
+            Optional string pairs attached to this run for lookup or use as external references.
+
+        scheduled_at : typing.Optional[str]
+            Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]
+            The automation run receipt. A replay returns the original receipt.
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.runs_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                idempotency_key="Idempotency-Key",
+                inputs={},
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().runs_create)(
+            automation_id,
+            inputs=inputs,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "metadata": metadata,
+                        "scheduled_at": scheduled_at,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def setup_options_create(
+        self,
+        *,
+        slot: RecipeSlot,
+        bindings: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[List[RecipeSlotOption]]:  # type: ignore[override]
+        """
+        Use the same scoped choices as recipe preparation for copied definitions.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        slot : RecipeSlot
+            A named resource selection supplied by each receiving organization.
+
+            connection_slot links provider-owned resources to another selected slot.
+            Component identity restricts event/action choices without copying credentials.
+
+        bindings : typing.Optional[typing.Dict[str, str]]
+            Map from slot names or local aliases to the chosen resource IDs or value sources.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.List[RecipeSlotOption]
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.setup_options_create(
+                slot={
+                    "key": "key",
+                    "label": "label",
+                    "kind": "connection"
+                },
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().setup_options_create)(
+            slot=slot,
+            **dict[str, Any](
+                {k: v for k, v in {"bindings": bindings}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
+        )
+
+    def validate_create(
+        self,
+        *,
+        config: StrategyDraftConfigSchema,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[StrategyValidationResponse]:  # type: ignore[override]
+        """
+        Return canonical config or a structured HTTP 400 validation response.
+
+        Minimum key scope is **Read/Run/Create**.
+
+        Parameters
+        ----------
+        config : StrategyDraftConfigSchema
+            A complete authoring definition with explicit pending resource references.
+
+        draft_setup : typing.Optional[StrategyDraftSetupSchema]
+            Setup resources and bindings that still need to be reviewed for this draft.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        StrategyValidationResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.validate_create(
+                config={
+                    "inputs": [
+                        {
+                            "key": "key",
+                            "label": "label",
+                            "type": "string"
+                        }
+                    ],
+                    "trigger": {},
+                    "pursuit": {
+                        "destinations": {},
+                        "steps": [
+                            {
+                                "key": "key",
+                                "body": "body"
+                            }
+                        ]
+                    },
+                    "completion": {},
+                    "completion_action": {
+                        "http_request": {
+                            "success_codes": "200-299"
+                        }
+                    },
+                    "completion_actions": [
+                        {
+                            "http_request": {
+                                "success_codes": "200-299"
+                            },
+                            "key": "key"
+                        }
+                    ]
+                },
+                draft_setup={
+                    "input_fields": [
+                        {
+                            "value_type": "string",
+                            "key": "key",
+                            "action_key": "action_key",
+                            "path": [
+                                "path"
+                            ]
+                        }
+                    ]
+                },
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().validate_create)(
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"draft_setup": draft_setup}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+
+class AsyncRawAutomationsClient:
+    """
+    Async raw-response client for AsyncAutomationsClient.
+    """
+
+    def __init__(self, client: AsyncAutomationsClient):
+        self._client = client
+        self._client_wrapper = client._client_wrapper
+
+    async def list(
+        self,
+        *,
+        limit: Optional[int] = SENTINEL,
+        offset: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PaginatedPublicAutomationSummaryList]:
+        data = await AsyncAutomationsClient.list(
+            self._client,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"limit": limit, "offset": offset}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def create(
+        self,
+        *,
+        name: str,
+        status: Status082Enum,
+        config: StrategyDraftConfigSchema,
+        id: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        recipe_source: Optional[RecipeSource] = SENTINEL,
+        creation_key: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicAutomationSummary]:
+        data = await AsyncAutomationsClient.create(
+            self._client,
+            name=name,
+            status=status,
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "description": description,
+                        "version": version,
+                        "draft_setup": draft_setup,
+                        "recipe_source": recipe_source,
+                        "creation_key": creation_key,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[PublicAutomationDetail]:
+        data = await AsyncAutomationsClient.retrieve(
+            self._client, automation_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def partial_update(
+        self,
+        automation_id: str,
+        *,
+        id: Optional[str] = SENTINEL,
+        name: Optional[str] = SENTINEL,
+        description: Optional[str] = SENTINEL,
+        status: Optional[Status082Enum] = SENTINEL,
+        version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicAutomationMetadata]:
+        data = await AsyncAutomationsClient.partial_update(
+            self._client,
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "id": id,
+                        "name": name,
+                        "description": description,
+                        "status": status,
+                        "version": version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def activation_preflight_retrieve(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyActivationPreflight]:
+        data = await AsyncAutomationsClient.activation_preflight_retrieve(
+            self._client,
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def bulk_runs_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        idempotency_key: str,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
+        data = await AsyncAutomationsClient.bulk_runs_create(
+            self._client,
+            automation_id,
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def bulk_runs_validate_create(
+        self,
+        automation_id: str,
+        *,
+        timezone: str,
+        spacing: BulkRunSpacing,
+        rows: List[BulkRunRow],
+        automation_version: int,
+        group_name: Optional[str] = SENTINEL,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicBulkRunPreview]:
+        data = await AsyncAutomationsClient.bulk_runs_validate_create(
+            self._client,
+            automation_id,
+            timezone=timezone,
+            spacing=spacing,
+            rows=rows,
+            automation_version=automation_version,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def configuration_retrieve(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[StrategyConfigurationState]:
+        data = await AsyncAutomationsClient.configuration_retrieve(
+            self._client, automation_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def configuration_update(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        configuration: StrategyConfiguration,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyConfigurationState]:
+        data = await AsyncAutomationsClient.configuration_update(
+            self._client,
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            configuration=configuration,
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def configuration_preflight_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[ConfigurationPreflight]:
+        data = await AsyncAutomationsClient.configuration_preflight_create(
+            self._client,
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def configuration_publish_create(
+        self,
+        automation_id: str,
+        *,
+        expected_draft_revision: int,
+        idempotency_key: str,
+        activate: Optional[bool] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyConfigurationState]:
+        data = await AsyncAutomationsClient.configuration_publish_create(
+            self._client,
+            automation_id,
+            expected_draft_revision=expected_draft_revision,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "activate": activate,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def configuration_versions_retrieve(
+        self,
+        automation_id: str,
+        version: int,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyConfigurationVersion]:
+        data = await AsyncAutomationsClient.configuration_versions_retrieve(
+            self._client, automation_id, version, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def disable_create(
+        self, automation_id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[PublicAutomationDetail]:
+        data = await AsyncAutomationsClient.disable_create(
+            self._client, automation_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def enable_create(
+        self,
+        automation_id: str,
+        *,
+        expected_version: Optional[int] = SENTINEL,
+        dependency_versions: Optional[Dict[str, int]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicAutomationDetail]:
+        data = await AsyncAutomationsClient.enable_create(
+            self._client,
+            automation_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_version": expected_version,
+                        "dependency_versions": dependency_versions,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def runs_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        idempotency_key: str,
+        metadata: Optional[Dict[str, str]] = SENTINEL,
+        scheduled_at: Union[str, None] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
+        data = await AsyncAutomationsClient.runs_create(
+            self._client,
+            automation_id,
+            inputs=inputs,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "metadata": metadata,
+                        "scheduled_at": scheduled_at,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def setup_options_create(
+        self,
+        *,
+        slot: RecipeSlot,
+        bindings: Optional[Dict[str, str]] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[List[RecipeSlotOption]]:
+        data = await AsyncAutomationsClient.setup_options_create(
+            self._client,
+            slot=slot,
+            **dict[str, Any](
+                {k: v for k, v in {"bindings": bindings}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def validate_create(
+        self,
+        *,
+        config: StrategyDraftConfigSchema,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[StrategyValidationResponse]:
+        data = await AsyncAutomationsClient.validate_create(
+            self._client,
+            config=config,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"draft_setup": draft_setup}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
