@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -90,6 +91,47 @@ def project_request_bodies(document):
                 operation["requestBody"] = project(operation["requestBody"], set())
 
 
+def write_query_templates(document, destination):
+    """Teach the pinned generator to honor Tremi's declared wire styles."""
+    styles = {}
+    for path, item in document["paths"].items():
+        for method, operation in item.items():
+            if method not in METHODS:
+                continue
+            route = styles.setdefault(method, {}).setdefault(path, {})
+            for parameter in [*item.get("parameters", []), *operation.get("parameters", [])]:
+                if parameter.get("in") != "query":
+                    continue
+                style = parameter.get("style", "form")
+                explode = parameter.get("explode", style == "form")
+                if style == "deepObject" and explode:
+                    route[parameter["name"]] = "deepObject"
+                elif style == "form" and not explode and parameter["schema"].get("type") == "array":
+                    route[parameter["name"]] = "commaSeparated"
+                elif style != "form" or not explode:
+                    raise ValueError(f"Unsupported query parameter style: {method} {path} {parameter['name']}")
+                else:
+                    route.pop(parameter["name"], None)
+
+    template = files("openapi_python_client").joinpath("templates", "endpoint_macros.py.jinja").read_text()
+    marker = "{%- if not property.json_is_dict %}"
+    if template.count(marker) != 1:
+        raise RuntimeError("The SDK generator's query template changed. Review its encoding before upgrading.")
+    patched = template.replace(marker, """{% set encoding = query_styles.get(endpoint.method, {}).get(
+        endpoint.path.get_untrusted_value(), {}).get(property.name.get_untrusted_value()) %}
+    {% if encoding == "deepObject" %}
+{{ guarded_statement(property, destination,
+    'params.update({"' + (property.name | in_double_quote_literal) + '[" + key + "]": value for key, value in ' + destination + '.items()})') }}
+    {% elif encoding == "commaSeparated" %}
+{{ guarded_statement(property, destination,
+    'params["' + (property.name | in_double_quote_literal) + '"] = ",".join(str(value) for value in ' + destination + ')') }}
+    {% elif not property.json_is_dict %}""")
+    destination.mkdir()
+    (destination / "endpoint_macros.py.jinja").write_text(
+        "{% set query_styles = " + repr(styles) + " %}\n" + patched
+    )
+
+
 def check_provenance(schema, provenance, *, require_production=False):
     """Verify that the recorded digest matches the package's schema snapshot."""
     source_commit = provenance.get("source_commit")
@@ -143,12 +185,15 @@ def generate(schema_path, source_commit, source_ref):
         normalized.write_text(json.dumps(document, ensure_ascii=False))
         config = workspace / "config.yml"
         config.write_text("package_name_override: tremi_sdk\n")
+        templates = workspace / "templates"
+        write_query_templates(document, templates)
         generated = workspace / "tremi_sdk"
         subprocess.run(
             [
                 sys.executable, "-m", "openapi_python_client", "generate",
                 "--path", str(normalized), "--config", str(config), "--meta", "none",
-                "--output-path", str(generated), "--fail-on-warning",
+                "--output-path", str(generated), "--custom-template-path", str(templates),
+                "--fail-on-warning",
             ],
             check=True,
         )

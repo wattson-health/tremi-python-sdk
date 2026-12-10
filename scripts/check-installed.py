@@ -42,7 +42,15 @@ def reply(request):
                 "started_at": None,
             },
         )
-    assert request.url.path == "/api/public/v1/automations/"
+    if request.url.path == "/api/public/v1/runs/":
+        assert sorted(request.url.params.multi_items()) == [
+            ("metadata[external_id]", "0012"),
+            ("ordering", "-created_at,updated_at"),
+            ("status", "active"),
+            ("status", "completed"),
+        ]
+    else:
+        assert request.url.path == "/api/public/v1/automations/"
     return httpx2.Response(200, json={"count": 0, "next": None, "previous": None, "results": []})
 
 
@@ -63,11 +71,23 @@ with AuthenticatedClient(
             automations_list,
             automations_runs_create,
         )
+        from tremi_sdk.api.runs import runs_list
         from tremi_sdk.models.public_automation_create_input import PublicAutomationCreateInput
         from tremi_sdk.models.public_automation_run_request import PublicAutomationRunRequest
         from tremi_sdk.models.public_bulk_run_preview import PublicBulkRunPreview
         from tremi_sdk.models.public_bulk_run_request import PublicBulkRunRequest
 
+        from tremi_sdk.models.runs_list_metadata import RunsListMetadata
+        from tremi_sdk.models.runs_list_ordering_item import RunsListOrderingItem
+        from tremi_sdk.models.runs_list_status_item import RunsListStatusItem
+
+        filtered = runs_list.sync_detailed(
+            client=client,
+            metadata=RunsListMetadata.from_dict({"external_id": "0012"}),
+            ordering=[RunsListOrderingItem.VALUE_0, RunsListOrderingItem.UPDATED_AT],
+            status=[RunsListStatusItem.ACTIVE, RunsListStatusItem.COMPLETED],
+        )
+        assert filtered.status_code == 200
         assert "id" not in [field.name for field in PublicAutomationCreateInput.__attrs_attrs__]
         response = automations_list.sync_detailed(client=client)
         assert response.status_code == 200 and response.parsed.next_ is None
