@@ -1,118 +1,160 @@
-"""Exercise the installed client with deterministic Tremi API response fixtures."""
-
 import json
+from collections import defaultdict
 from importlib.resources import files
-from uuid import UUID
 
-import httpx2
-from tremi_sdk import AuthenticatedClient
+import httpx
+from tremi_sdk import TremiApi
+from tremi_sdk.errors import ApiError
 
-AUTOMATION = UUID("b5656554-ddb4-4553-a1fe-6f6cbc755201")
-RUN = UUID("64fd279f-fc49-41b4-bd7a-434ca6491741")
-attempts = 0
+ID = "00000000-0000-4000-8000-000000000001"
+ACTION = "00000000-0000-4000-8000-000000000002"
+RUN = "00000000-0000-4000-8000-000000000003"
+RUN_PATH = f"/api/public/v1/automations/{ID}/runs/"
+RERUN_PATH = f"/api/public/v1/actions/{ACTION}/rerun/"
+PAGE = {"count": 0, "next": None, "previous": None, "results": []}
+ERROR = {"inputs": {"email": ["Required"]}}
+RECEIPT = {
+  "id": RUN,
+  "automation_id": ID,
+  "automation_version": 1,
+  "metadata": {},
+  "status": "pending",
+  "effective_scheduled_at": None,
+  "scheduled_at": None,
+  "started_at": None,
+}
+requests = defaultdict(list)
+expected_host = "app.tremi.ai"
 
 
-def reply(request):
-  """Check bearer and idempotency headers while exercising documented response shapes."""
-  global attempts
-  assert request.headers["Authorization"] == "Bearer test-key"
-  if request.url.path == "/__tremi_sdk_example__/":
-    return httpx2.Response(200, json={"status": "ok"})
-  if request.url.path == f"/api/public/v1/automations/{AUTOMATION}/bulk-runs/":
-    return httpx2.Response(
-      400, json={"valid": False, "metadata": {}, "errors": ["Invalid rows"], "rows": []}
+def response_for(request):
+  assert request.url.host == expected_host
+  assert request.headers["Authorization"] == "Bearer mock-token"
+  key = request.headers.get("Idempotency-Key")
+  body = json.loads(request.content) if request.content else None
+  path = request.url.path
+  count = len(requests[(path, key)])
+  requests[(path, key)].append(
+    {
+      "key": key,
+      "query": request.url.params.multi_items(),
+      "body": body,
+    }
+  )
+  if path == "/__tremi_sdk_example__/":
+    return httpx.Response(200, json={"status": "ok"})
+  if path == "/api/public/v1/automations/":
+    return httpx.Response(200, json=PAGE)
+  if path in {"/api/public/v1/runs/", "/api/public/v1/run-groups/"}:
+    return httpx.Response(200, json=PAGE)
+  if path == RUN_PATH and key == "run-validation":
+    return httpx.Response(400, json=ERROR)
+  if path == RUN_PATH:
+    if count == 0:
+      return httpx.Response(503, json={"detail": "Transient"}, headers={"Retry-After": "0"})
+    replay = count >= 2
+    return httpx.Response(
+      200 if replay else 201, json=RECEIPT, headers={"Idempotent-Replay": str(replay).lower()}
     )
-  if request.url.path == f"/api/public/v1/automations/{AUTOMATION}/runs/":
-    assert request.headers["Idempotency-Key"] == "tremi-test"
-    if json.loads(request.content)["inputs"] == {"required_field": None}:
-      return httpx2.Response(400, json={"inputs": {"required_field": ["Required"]}})
-    attempts += 1
-    return httpx2.Response(
-      201 if attempts == 1 else 200,
-      headers={"Idempotent-Replay": "false" if attempts == 1 else "true"},
-      json={
-        "id": str(RUN),
-        "automation_id": str(AUTOMATION),
-        "automation_version": 1,
-        "metadata": {},
-        "status": "pending",
-        "effective_scheduled_at": None,
-        "scheduled_at": None,
-        "started_at": None,
-      },
-    )
-  if request.url.path == "/api/public/v1/runs/":
-    assert sorted(request.url.params.multi_items()) == [
-      ("metadata[external_id]", "0012"),
-      ("ordering", "-created_at,updated_at"),
-      ("status", "active"),
-      ("status", "completed"),
-    ]
-  else:
-    assert request.url.path == "/api/public/v1/automations/"
-  return httpx2.Response(200, json={"count": 0, "next": None, "previous": None, "results": []})
+  assert path == RERUN_PATH
+  return httpx.Response(503, json={"detail": "Permanent"}, headers={"Retry-After": "0"})
 
 
-source = json.loads(files("tremi_sdk").joinpath("provenance.json").read_text())
-with AuthenticatedClient(
-  base_url="https://example.invalid",
-  token="test-key",
-  httpx_args={"transport": httpx2.MockTransport(reply)},
-) as client:
+with httpx.Client(transport=httpx.MockTransport(response_for)) as http:
+  sdk = TremiApi(token="mock-token", httpx_client=http)
+  source = json.loads(files("tremi_sdk").joinpath("provenance.json").read_text())
   if source["source_ref"] == "bootstrap":
-    from tremi_sdk.api.example import synthetic_sdk_probe
+    assert sdk.example.synthetic_sdk_probe().status == "ok"
+    expected_host = "api.example.test"
+    overridden = TremiApi(
+      token="mock-token", base_url="https://api.example.test", httpx_client=http
+    )
+    assert overridden.example.synthetic_sdk_probe().status == "ok"
+    raise SystemExit(0)
+  page = sdk.automations.list(limit=10)
+  assert page.count == 0 and page.next is None and page.previous is None
+  assert len(requests[("/api/public/v1/automations/", None)]) == 1
 
-    response = synthetic_sdk_probe.sync_detailed(client=client)
-    assert response.status_code == 200 and response.parsed.status == "ok"
+  queried = sdk.runs.list(
+    metadata={"external_id": "0012"},
+    ordering=["-created_at", "updated_at"],
+    status=["active", "completed"],
+  )
+  assert queried.count == 0
+  params = requests[("/api/public/v1/runs/", None)][0]["query"]
+  expected = [
+    ("metadata[external_id]", "0012"),
+    ("ordering", "-created_at,updated_at"),
+    ("status", "active"),
+    ("status", "completed"),
+  ]
+
+  assert sorted(params) == sorted(expected), params
+
+  expected_host = "api.example.test"
+  overridden = TremiApi(token="mock-token", base_url="https://api.example.test", httpx_client=http)
+  assert overridden.automations.list(limit=10).count == 0
+  expected_host = "app.tremi.ai"
+
+  try:
+    sdk.automations.with_raw_response.runs_create(
+      ID,
+      idempotency_key="run-retry",
+      inputs={},
+    )
+  except ApiError as error:
+    assert error.status_code == 503 and len(requests[(RUN_PATH, "run-retry")]) == 1
   else:
-    from tremi_sdk.api.automations import (
-      automations_bulk_runs_create,
-      automations_list,
-      automations_runs_create,
-    )
-    from tremi_sdk.api.runs import runs_list
-    from tremi_sdk.models.public_automation_create_input import PublicAutomationCreateInput
-    from tremi_sdk.models.public_automation_run_request import PublicAutomationRunRequest
-    from tremi_sdk.models.public_bulk_run_preview import PublicBulkRunPreview
-    from tremi_sdk.models.public_bulk_run_request import PublicBulkRunRequest
-    from tremi_sdk.models.runs_list_metadata import RunsListMetadata
-    from tremi_sdk.models.runs_list_ordering_item import RunsListOrderingItem
-    from tremi_sdk.models.runs_list_status_item import RunsListStatusItem
+    raise AssertionError("The keyed write should send only once by default")
+  for expected_code, expected_replay in ((201, "false"), (200, "true")):
+    raw = sdk.automations.with_raw_response.runs_create(ID, idempotency_key="run-retry", inputs={})
+    assert raw.status_code == expected_code
+    assert {k.lower(): v for k, v in raw.headers.items()}["idempotent-replay"] == expected_replay
+    assert str(raw.data.id) == RUN
+  run_requests = requests[(RUN_PATH, "run-retry")]
+  assert len(run_requests) == 3 and all(req["body"] == {"inputs": {}} for req in run_requests)
 
-    filtered = runs_list.sync_detailed(
-      client=client,
-      metadata=RunsListMetadata.from_dict({"external_id": "0012"}),
-      ordering=[RunsListOrderingItem.VALUE_0, RunsListOrderingItem.UPDATED_AT],
-      status=[RunsListStatusItem.ACTIVE, RunsListStatusItem.COMPLETED],
-    )
-    assert filtered.status_code == 200
-    assert "id" not in [field.name for field in PublicAutomationCreateInput.__attrs_attrs__]
-    response = automations_list.sync_detailed(client=client)
-    assert response.status_code == 200 and response.parsed.next_ is None
-    invalid = automations_runs_create.sync_detailed(
-      AUTOMATION,
-      client=client,
-      body=PublicAutomationRunRequest.from_dict({"inputs": {"required_field": None}}),
-      idempotency_key="tremi-test",
-    )
-    assert invalid.status_code == 400
-    assert invalid.parsed.to_dict() == {"inputs": {"required_field": ["Required"]}}
-    for status, replay in ((201, "false"), (200, "true")):
-      accepted = automations_runs_create.sync_detailed(
-        AUTOMATION,
-        client=client,
-        body=PublicAutomationRunRequest.from_dict({"inputs": {}}),
-        idempotency_key="tremi-test",
-      )
-      assert accepted.status_code == status and accepted.headers["Idempotent-Replay"] == replay
-      assert accepted.parsed.id == RUN
-    batch = automations_bulk_runs_create.sync_detailed(
-      AUTOMATION,
-      client=client,
-      body=PublicBulkRunRequest.from_dict(
-        {"automation_version": 1, "timezone": "UTC", "spacing": {"mode": "normal"}, "rows": []}
-      ),
-      idempotency_key="tremi-batch-test",
-    )
-    assert batch.status_code == 400
-    assert isinstance(batch.parsed, PublicBulkRunPreview) and not batch.parsed.valid
+  try:
+    sdk.automations.runs_create(ID, idempotency_key="run-validation", inputs={"email": None})
+  except ApiError as error:
+    validation = {"class": type(error).__name__, "status": error.status_code, "body": error.body}
+    assert error.status_code == 400 and error.body == ERROR, validation
+    assert len(requests[(RUN_PATH, "run-validation")]) == 1
+  else:
+    raise AssertionError("Expected documented validation error")
+
+  try:
+    sdk.actions.rerun_create(ACTION)
+  except ApiError as error:
+    assert error.status_code == 503
+  else:
+    raise AssertionError("Expected final HTTP 503")
+
+  default_rerun_attempts = len(requests[(RERUN_PATH, None)])
+  assert default_rerun_attempts == 1, default_rerun_attempts
+  try:
+    sdk.actions.rerun_create(ACTION, request_options={"max_retries": 0})
+  except ApiError as error:
+    assert error.status_code == 503
+  else:
+    raise AssertionError("Expected final HTTP 503 with retries disabled")
+  disabled_rerun_attempts = len(requests[(RERUN_PATH, None)]) - default_rerun_attempts
+  assert disabled_rerun_attempts == 1
+
+print(
+  json.dumps(
+    {
+      "default_host_verified_via_mock": "https://app.tremi.ai",
+      "nullable_pagination": True,
+      "query_wire": params,
+      "query_matches_contract": sorted(params) == sorted(expected),
+      "url_override_verified_via_mock": "https://api.example.test",
+      "idempotency_key_and_body_preserved": True,
+      "replay_status_and_headers": [[201, "false"], [200, "true"]],
+      "validation": validation,
+      "non_keyed_post_http_503_default_attempts": default_rerun_attempts,
+      "non_keyed_post_http_503_retries_off_attempts": disabled_rerun_attempts,
+    },
+    indent=2,
+  )
+)

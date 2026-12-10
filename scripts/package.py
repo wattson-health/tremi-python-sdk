@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from generate import ROOT, check_provenance
+from provenance import ROOT, check_provenance
 
 
 def package(release_version):
@@ -31,13 +31,13 @@ def package(release_version):
     temp = Path(temporary)
     source = temp / "source"
     shutil.copytree(
-      ROOT / "tremi_sdk",
-      source / "tremi_sdk",
+      ROOT / "src" / "tremi_sdk",
+      source / "src" / "tremi_sdk",
       ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
-    for file in ("README.md", "LICENSE"):
+    for file in ("README.md", "LICENSE", "reference.md"):
       shutil.copyfile(ROOT / file, source / file)
-    shutil.copyfile(ROOT / "provenance.json", source / "tremi_sdk" / "provenance.json")
+    shutil.copyfile(ROOT / "provenance.json", source / "src" / "tremi_sdk" / "provenance.json")
     manifest = (ROOT / "pyproject.toml").read_text()
     (source / "pyproject.toml").write_text(
       manifest.replace('version = "0.0.0"', f'version = "{version}"', 1)

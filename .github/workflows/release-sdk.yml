@@ -39,11 +39,6 @@ jobs:
             echo "::error::Enter a release version in X.Y.Z format greater than 0.0.0."
             exit 1
           fi
-          ./scripts/build.sh generate openapi.yml
-          if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
-            echo "::error::The checked-in SDK must match the generated client."
-            exit 1
-          fi
           ./scripts/build.sh package "$VERSION"
       - uses: actions/upload-artifact@v7
         with:

@@ -1,7 +1,5 @@
 build==1.5.0
 hatchling==1.29.0
-openapi-python-client==0.30.0
-ruamel.yaml==0.19.1
-attrs==26.1.0
-httpx2==2.18.1
-python-dateutil==2.9.0.post0
+httpx==0.29.0
+pydantic==2.14.4
+requests==2.34.2
