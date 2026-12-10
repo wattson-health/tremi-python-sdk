@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tremi-sdk"
+version = "0.0.0"
+description = "Python client for the Tremi Automation API"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+  "attrs>=23.2.0",
+  "httpx2>=2.18.1,<3",
+  "python-dateutil>=2.8.0,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/wattson-health/tremi-python-sdk"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tremi_sdk"]

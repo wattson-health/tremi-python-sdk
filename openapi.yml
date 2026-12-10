@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: Tremi SDK bootstrap fixture
+  version: 0.0.0
+  description: Synthetic install test. The first production sync supplies the Tremi API schema.
+paths:
+  /__tremi_sdk_example__/:
+    get:
+      tags: [example]
+      operationId: synthetic_sdk_probe
+      security:
+        - organizationApiKeyAuth: []
+      responses:
+        '200':
+          description: Synthetic success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+components:
+  securitySchemes:
+    organizationApiKeyAuth:
+      type: http
+      scheme: bearer
