@@ -78,4 +78,38 @@ python -m pip install -r requirements-dev.txt
 
 The command builds and install-tests the preview wheel from the checked-in client, then writes it and `provenance.json` under `dist/`. Pull requests run the same build with `./scripts/build.sh check`. Use `./scripts/build.sh --help` for version rules and command examples. To refresh the SDK source, a maintainer runs **Sync production SDKs** from WattsonHealth `main` and merges its generated-code PR. To test a versioned package locally after a production sync, use `./scripts/build.sh package 0.1.0` with your chosen version. To publish it on GitHub, run **Release SDK** from this repository's `main` with an unused version in the same `X.Y.Z` format. The tagged GitHub Release attaches the tested wheel and provenance.
 
+## Publish a GitHub Release to PyPI
+
+In the Python SDK repository, run **Publish to PyPI** from `main`. Supply the version
+of an existing release, such as `0.1.0` for `v0.1.0`. The default verifies the
+wheel's checksum, package metadata, and provenance against the GitHub Release
+and its tag. This uses your GitHub repository access and works before PyPI setup.
+
+```bash
+gh workflow run publish-pypi.yml --repo wattson-health/tremi-python-sdk --ref main -f version=0.1.0
+```
+
+When ready to make the package available publicly:
+
+1. Create a PyPI account and enable two-factor authentication. If `tremi-sdk` has
+   no project on PyPI yet, add a pending trusted publisher from your PyPI
+   account’s Publishing settings. For a project you already own, add the
+   publisher in the project’s Publishing settings.
+2. Set the project to `tremi-sdk`, GitHub owner to `wattson-health`, repository
+   to `tremi-python-sdk`, workflow filename to `publish-pypi.yml`, and environment
+   name to `pypi`. The trusted publisher uses GitHub's temporary credentials.
+3. In GitHub, create the `pypi` environment and allow deployments from `main`. In
+   **Settings → Secrets and variables → Actions → Variables**, set the repository
+   variable `REGISTRY_PUBLISH_ENABLED` to `true`.
+4. Run **Publish to PyPI** with **Publish** checked. PyPI receives the exact
+   wheel from the GitHub Release. If an identical wheel already exists, the
+   action reports it and skips the upload. A different wheel at the same
+   version needs a new GitHub Release with an unused version.
+
+```bash
+gh workflow run publish-pypi.yml --repo wattson-health/tremi-python-sdk --ref main -f version=0.1.0 -f publish=true
+```
+
+[PyPI Trusted Publishing for new projects](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+
 [Apache 2.0 license](LICENSE)
