@@ -1,4 +1,11 @@
-"""Build a Tremi wheel and exercise it in a fresh Python installation."""
+"""Build a Tremi wheel and exercise it in a fresh Python installation.
+
+The build.sh entry point invokes this from SDK CI, SDK release builds,
+and local or WattsonHealth preview builds. An optional X.Y.Z argument
+requests a release from source synced from WattsonHealth main. The
+script checks the schema digest, stamps a temporary source copy, and
+writes the install-tested wheel and provenance to dist/.
+"""
 
 import argparse
 import json

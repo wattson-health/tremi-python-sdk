@@ -1,4 +1,10 @@
-"""Validate the source identity and schema digest of a checked-in SDK."""
+"""Validate the source identity and schema digest of a checked-in SDK.
+
+The packager passes the mirrored WattsonHealth schema, provenance data,
+and the release requirement. The helper raises on a digest mismatch or
+invalid source and never writes files. Use build.sh for the normal
+packaging entry point.
+"""
 
 import hashlib
 import re

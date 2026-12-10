@@ -1,10 +1,17 @@
+"""Smoke-test the SDK that was installed from the wheel.
+
+The packager invokes this with an isolated Python interpreter after
+installing the wheel. It takes no arguments and reads package provenance
+to choose the production or bootstrap contract. The mock transport
+checks requests without calling a Tremi deployment.
+"""
+
 import json
 from collections import defaultdict
 from importlib.metadata import version
 from importlib.resources import files
 
 import httpx
-
 from tremi_sdk import TremiApi
 from tremi_sdk.errors import ApiError
 

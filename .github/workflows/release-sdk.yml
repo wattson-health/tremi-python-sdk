@@ -1,10 +1,14 @@
+# Run manually from this SDK repository's main branch after the WattsonHealth
+# production sync PR has merged. Supply an unused three-part version to build
+# and install-test the wheel, then attach it and its provenance to a GitHub Release.
+
 name: Release SDK
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: SDK release version (X.Y.Z)
+        description: Enter an unused version such as 0.1.0 (X.Y.Z without the v prefix).
         required: true
         type: string
 
