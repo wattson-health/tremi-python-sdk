@@ -1,10 +1,12 @@
 # Reference
 
-## ExampleClient
+## ActionsClient
 
-<details><summary><code>client.example.synthetic_sdk_probe(...)</code></summary>
+<details><summary><code>client.actions.retrieve(...)</code></summary>
 
-`GET /__tremi_sdk_example__/`
+`GET /api/public/v1/actions/{action_id}/`
+
+Get an action execution
 
 #### 🔌 Usage
 
@@ -14,7 +16,1731 @@ from tremi_sdk import TremiApi
 client = TremiApi(
     token="YOUR_TOKEN",
 )
-client.example.synthetic_sdk_probe()
+client.actions.retrieve(
+    action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
 ```
+
+**Parameters:**
+
+- `action_id` (required)
+
+</details>
+
+<details><summary><code>client.actions.rerun_create(...)</code></summary>
+
+`POST /api/public/v1/actions/{action_id}/rerun/`
+
+Rerun an action
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.actions.rerun_create(
+    action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `action_id` (required)
+
+</details>
+
+<details><summary><code>client.actions.skip_retrieve(...)</code></summary>
+
+`GET /api/public/v1/actions/{action_id}/skip/`
+
+Check whether an action can be skipped
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.actions.skip_retrieve(
+    action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `action_id` (required)
+
+</details>
+
+<details><summary><code>client.actions.skip_create(...)</code></summary>
+
+`POST /api/public/v1/actions/{action_id}/skip/`
+
+Skip an action
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.actions.skip_create(
+    action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    analysis_revision=7,
+    acknowledgment_revision=1,
+    observed_action_version="observed_action_version",
+)
+```
+
+**Parameters:**
+
+- `action_id` (required)
+
+</details>
+
+## AutomationsClient
+
+<details><summary><code>client.automations.list(...)</code></summary>
+
+`GET /api/public/v1/automations/`
+
+List automations
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.list(
+    limit=2,
+    offset=8,
+)
+```
+
+**Parameters:**
+
+- `limit`
+- `offset`
+
+</details>
+
+<details><summary><code>client.automations.create(...)</code></summary>
+
+`POST /api/public/v1/automations/`
+
+Create an automation draft
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.create(
+    name='Send a follow-up email',
+    config={'schema_version': 1,
+     'inputs': [{'key': 'email', 'label': 'Email address', 'type': 'email'}],
+     'trigger': {'type': 'manual'},
+     'completion': {},
+     'pursuit': {'destinations': {'email_input': 'email'},
+                 'steps': [{'key': 'follow_up',
+                            'channel': 'email',
+                            'subject': 'Follow-up',
+                            'body': 'Thanks for your time.'}]}},
+    status='draft',
+)
+```
+
+</details>
+
+<details><summary><code>client.automations.retrieve(...)</code></summary>
+
+`GET /api/public/v1/automations/{automation_id}/`
+
+Get an automation
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.retrieve(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.partial_update(...)</code></summary>
+
+`PATCH /api/public/v1/automations/{automation_id}/`
+
+Update automation details
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.partial_update(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    name='Follow up with contacts',
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.activation_preflight_retrieve(...)</code></summary>
+
+`GET /api/public/v1/automations/{automation_id}/activation-preflight/`
+
+Check whether an automation can be enabled
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.activation_preflight_retrieve(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    expected_draft_revision=9,
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+- `expected_draft_revision`
+
+</details>
+
+<details><summary><code>client.automations.bulk_runs_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/bulk-runs/`
+
+Submit a batch of automation runs
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.bulk_runs_create(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    idempotency_key='96cc9dfc-e428-4b15-bb5f-cf552f50524f',
+    timezone='UTC',
+    spacing={'mode': 'normal'},
+    rows=[{'row_id': 'contact-1',
+      'position': 0,
+      'inputs': {'email': 'contact@example.test'}}],
+    automation_version=1,
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+- `idempotency_key` (required)
+
+</details>
+
+<details><summary><code>client.automations.bulk_runs_validate_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/bulk-runs/validate/`
+
+Validate a batch of automation runs
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.bulk_runs_validate_create(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    timezone='UTC',
+    spacing={'mode': 'normal'},
+    rows=[{'row_id': 'contact-1',
+      'position': 0,
+      'inputs': {'email': 'contact@example.test'}}],
+    automation_version=1,
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.configuration_retrieve(...)</code></summary>
+
+`GET /api/public/v1/automations/{automation_id}/configuration/`
+
+Get an automation's configuration
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.configuration_retrieve(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.configuration_update(...)</code></summary>
+
+`PUT /api/public/v1/automations/{automation_id}/configuration/`
+
+Save an automation draft
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.configuration_update(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    expected_draft_revision=1,
+    configuration={'config': {'schema_version': 1,
+                'inputs': [{'key': 'email',
+                            'label': 'Email address',
+                            'type': 'email'}],
+                'trigger': {'type': 'manual'},
+                'completion': {},
+                'pursuit': {'destinations': {'email_input': 'email'},
+                            'steps': [{'key': 'follow_up',
+                                       'channel': 'email',
+                                       'subject': 'Follow-up',
+                                       'body': 'Thanks for your time.'}]}}},
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.configuration_preflight_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/configuration/preflight/`
+
+Check whether a draft can be published
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.configuration_preflight_create(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    expected_draft_revision=1,
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.configuration_publish_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/configuration/publish/`
+
+Publish an automation draft
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.configuration_publish_create(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    expected_draft_revision=7,
+    idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.configuration_versions_retrieve(...)</code></summary>
+
+`GET /api/public/v1/automations/{automation_id}/configuration/versions/{version}/`
+
+Read a published configuration version
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.configuration_versions_retrieve(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    version=1,
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+- `version` (required)
+
+</details>
+
+<details><summary><code>client.automations.disable_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/disable/`
+
+Disable an automation
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.disable_create(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.enable_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/enable/`
+
+Enable an automation
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.enable_create(
+    automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+
+</details>
+
+<details><summary><code>client.automations.runs_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/runs/`
+
+Start an automation run
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.runs_create(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    idempotency_key='96cc9dfc-e428-4b15-bb5f-cf552f50524f',
+    inputs={'email': 'contact@example.test'},
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+- `idempotency_key` (required)
+
+</details>
+
+<details><summary><code>client.automations.setup_options_create(...)</code></summary>
+
+`POST /api/public/v1/automations/setup-options/`
+
+Find compatible setup resources
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.setup_options_create(
+    slot={
+        "key": "key",
+        "label": "label",
+        "kind": "connection"
+    },
+)
+```
+
+</details>
+
+<details><summary><code>client.automations.validate_create(...)</code></summary>
+
+`POST /api/public/v1/automations/validate/`
+
+Validate an automation configuration
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.validate_create(
+    config={'schema_version': 1,
+     'inputs': [{'key': 'email', 'label': 'Email address', 'type': 'email'}],
+     'trigger': {'type': 'manual'},
+     'completion': {},
+     'pursuit': {'destinations': {'email_input': 'email'},
+                 'steps': [{'key': 'follow_up',
+                            'channel': 'email',
+                            'subject': 'Follow-up',
+                            'body': 'Thanks for your time.'}]}},
+)
+```
+
+</details>
+
+## CapabilitiesClient
+
+<details><summary><code>client.capabilities.apps_retrieve(...)</code></summary>
+
+`GET /api/public/v1/capabilities/apps/`
+
+Find provider apps
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.capabilities.apps_retrieve(
+    provider="provider",
+    connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    cursor="cursor",
+    limit=5,
+    search="search",
+)
+```
+
+**Parameters:**
+
+- `provider` (required)
+- `connection`
+- `cursor`
+- `limit`
+- `search`
+
+</details>
+
+<details><summary><code>client.capabilities.components_retrieve(...)</code></summary>
+
+`GET /api/public/v1/capabilities/components/`
+
+Find available actions and triggers
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+from tremi_sdk.types import CapabilitiesComponentsRetrieveRequestKind
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.capabilities.components_retrieve(
+    kind="event",
+    provider="provider",
+    app_key="app_key",
+    connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    search="search",
+)
+```
+
+**Parameters:**
+
+- `kind` (required)
+- `provider` (required)
+- `app_key`
+- `connection`
+- `search`
+
+</details>
+
+<details><summary><code>client.capabilities.components_configuration_retrieve(...)</code></summary>
+
+`GET /api/public/v1/capabilities/components/{component_key}/configuration/`
+
+Get configuration fields for a component
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.capabilities.components_configuration_retrieve(
+    component_key="component_key",
+    provider="provider",
+    version="version",
+    connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `component_key` (required)
+- `provider` (required)
+- `version` (required)
+- `connection`
+
+</details>
+
+<details><summary><code>client.capabilities.components_configuration_bundle_retrieve(...)</code></summary>
+
+`GET /api/public/v1/capabilities/components/{component_key}/configuration-bundle/`
+
+Get configuration fields and choices
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.capabilities.components_configuration_bundle_retrieve(
+    component_key="component_key",
+    connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    provider="provider",
+    version="version",
+    configuration_state_id="configuration_state_id",
+    configured_properties="configured_properties",
+)
+```
+
+**Parameters:**
+
+- `component_key` (required)
+- `connection` (required)
+- `provider` (required)
+- `version` (required)
+- `configuration_state_id`
+- `configured_properties`
+
+</details>
+
+<details><summary><code>client.capabilities.components_properties_options_retrieve(...)</code></summary>
+
+`GET /api/public/v1/capabilities/components/{component_key}/properties/{property_key}/options/`
+
+List choices for a configuration field
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.capabilities.components_properties_options_retrieve(
+    component_key="component_key",
+    property_key="property_key",
+    provider="provider",
+    version="version",
+    configuration_state_id="configuration_state_id",
+    configured_properties="configured_properties",
+    connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    search="search",
+)
+```
+
+**Parameters:**
+
+- `component_key` (required)
+- `property_key` (required)
+- `provider` (required)
+- `version` (required)
+- `configuration_state_id`
+- `configured_properties`
+- `connection`
+- `search`
+
+</details>
+
+<details><summary><code>client.capabilities.providers_retrieve(...)</code></summary>
+
+`GET /api/public/v1/capabilities/providers/`
+
+List capability providers
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.capabilities.providers_retrieve()
+```
+
+</details>
+
+## CommunicationRecordsClient
+
+<details><summary><code>client.communication_records.retrieve(...)</code></summary>
+
+`GET /api/public/v1/communication-records/{communication_record_id}/`
+
+Get a communication record
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.communication_records.retrieve(
+    communication_record_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `communication_record_id` (required)
+
+</details>
+
+## ConfiguredCapabilitiesClient
+
+<details><summary><code>client.configured_capabilities.list(...)</code></summary>
+
+`GET /api/public/v1/configured-capabilities/`
+
+List configured actions and triggers
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.configured_capabilities.list(
+    app_key="app_key",
+    component_key="component_key",
+    connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    include_archived=False,
+    kind=[
+        "action"
+    ],
+    limit=2,
+    offset=10,
+    ordering=[
+        "-created_at"
+    ],
+    provider="provider",
+    search="search",
+    status=[
+        "active"
+    ],
+    strategy="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    strategy_run="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `app_key`
+- `component_key`
+- `connection`
+- `id`
+- `include_archived`
+- `kind`
+- `limit`
+- `offset`
+- `ordering`
+- `provider`
+- `search`
+- `status`
+- `strategy`
+- `strategy_run`
+
+</details>
+
+<details><summary><code>client.configured_capabilities.create(...)</code></summary>
+
+`POST /api/public/v1/configured-capabilities/`
+
+Create a configured action or trigger
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.configured_capabilities.create(
+    connection="28223ad1-5890-4a0a-9ac4-1ba341b2406d",
+    name="name",
+    kind="event",
+    status="draft",
+    app_key="app_key",
+    app_name="app_name",
+    component_key="component_key",
+    component_name="component_name",
+    component_version="component_version",
+)
+```
+
+</details>
+
+<details><summary><code>client.configured_capabilities.retrieve(...)</code></summary>
+
+`GET /api/public/v1/configured-capabilities/{configured_capability_id}/`
+
+Get a configured action or trigger
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.configured_capabilities.retrieve(
+    configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `configured_capability_id` (required)
+
+</details>
+
+<details><summary><code>client.configured_capabilities.partial_update(...)</code></summary>
+
+`PATCH /api/public/v1/configured-capabilities/{configured_capability_id}/`
+
+Update a configured action or trigger
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.configured_capabilities.partial_update(
+    configured_capability_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    name='Incoming support ticket',
+)
+```
+
+**Parameters:**
+
+- `configured_capability_id` (required)
+
+</details>
+
+<details><summary><code>client.configured_capabilities.deploy_create(...)</code></summary>
+
+`POST /api/public/v1/configured-capabilities/{configured_capability_id}/deploy/`
+
+Deploy a configured action or trigger
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.configured_capabilities.deploy_create(
+    configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `configured_capability_id` (required)
+
+</details>
+
+## ConnectionsClient
+
+<details><summary><code>client.connections.list(...)</code></summary>
+
+`GET /api/public/v1/connections/`
+
+List connections
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.connections.list(
+    environment=[
+        "production"
+    ],
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    include_archived=True,
+    limit=3,
+    offset=2,
+    ordering=[
+        "-created_at"
+    ],
+    provider=[
+        "autotask"
+    ],
+    search="search",
+    status=[
+        "active"
+    ],
+)
+```
+
+**Parameters:**
+
+- `environment`
+- `id`
+- `include_archived`
+- `limit`
+- `offset`
+- `ordering`
+- `provider`
+- `search`
+- `status`
+
+</details>
+
+<details><summary><code>client.connections.create(...)</code></summary>
+
+`POST /api/public/v1/connections/`
+
+Create a provider connection
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.connections.create(
+    name="Service desk",
+    provider="autotask",
+    external_account_id="api@example.com",
+    external_app_key="tracking-identifier",
+    config={
+        "api_root_url": "https://webservices.example.autotask.net/atservicesrest/",
+        "api_config": {}
+    },
+)
+```
+
+</details>
+
+<details><summary><code>client.connections.retrieve(...)</code></summary>
+
+`GET /api/public/v1/connections/{connection_id}/`
+
+Get a connection
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.connections.retrieve(
+    connection_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `connection_id` (required)
+
+</details>
+
+<details><summary><code>client.connections.secret_update(...)</code></summary>
+
+`PUT /api/public/v1/connections/{connection_id}/secret/`
+
+Set or replace a connection credential
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.connections.secret_update(
+    connection_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    secret="secret",
+)
+```
+
+**Parameters:**
+
+- `connection_id` (required)
+
+</details>
+
+<details><summary><code>client.connections.validate_create(...)</code></summary>
+
+`POST /api/public/v1/connections/{connection_id}/validate/`
+
+Validate a provider connection
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.connections.validate_create(
+    connection_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `connection_id` (required)
+
+</details>
+
+## PipedreamClient
+
+<details><summary><code>client.pipedream.accounts_sync_create(...)</code></summary>
+
+`POST /api/public/v1/pipedream/accounts/sync/`
+
+Sync a connected account
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.pipedream.accounts_sync_create(
+    account_id="account_id",
+    name="name",
+    session_id="66cfe747-9df2-424a-aa8a-ed95ae705e26",
+)
+```
+
+</details>
+
+<details><summary><code>client.pipedream.apps_catalog_retrieve(...)</code></summary>
+
+`GET /api/public/v1/pipedream/apps/catalog/`
+
+List apps you can connect
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.pipedream.apps_catalog_retrieve()
+```
+
+</details>
+
+<details><summary><code>client.pipedream.connect_sessions_retrieve(...)</code></summary>
+
+`GET /api/public/v1/pipedream/connect-sessions/{session_id}/`
+
+Check a provider sign-in session
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.pipedream.connect_sessions_retrieve(
+    session_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `session_id` (required)
+
+</details>
+
+<details><summary><code>client.pipedream.connect_token_create(...)</code></summary>
+
+`POST /api/public/v1/pipedream/connect-token/`
+
+Create a provider sign-in link
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.pipedream.connect_token_create()
+```
+
+</details>
+
+## RecipesClient
+
+<details><summary><code>client.recipes.strategy_recipe_list(...)</code></summary>
+
+`GET /api/public/v1/recipes/`
+
+List recipes
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.recipes.strategy_recipe_list()
+```
+
+</details>
+
+<details><summary><code>client.recipes.strategy_recipe_retrieve(...)</code></summary>
+
+`GET /api/public/v1/recipes/{recipe_key}/`
+
+Get a recipe
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.recipes.strategy_recipe_retrieve(
+    recipe_key="recipe_key",
+)
+```
+
+**Parameters:**
+
+- `recipe_key` (required)
+
+</details>
+
+<details><summary><code>client.recipes.create(...)</code></summary>
+
+`POST /api/public/v1/recipes/{recipe_key}/`
+
+Create a draft from a recipe
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.recipes.create(
+    recipe_key="recipe_key",
+    version=9,
+)
+```
+
+**Parameters:**
+
+- `recipe_key` (required)
+
+</details>
+
+<details><summary><code>client.recipes.prepare_create(...)</code></summary>
+
+`POST /api/public/v1/recipes/{recipe_key}/prepare/`
+
+Preview a draft from a recipe
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.recipes.prepare_create(
+    recipe_key="recipe_key",
+    version=4,
+)
+```
+
+**Parameters:**
+
+- `recipe_key` (required)
+
+</details>
+
+<details><summary><code>client.recipes.slot_options_create(...)</code></summary>
+
+`POST /api/public/v1/recipes/{recipe_key}/slot-options/`
+
+Find compatible resources for a recipe
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.recipes.slot_options_create(
+    recipe_key="recipe_key",
+    version=8,
+    slot="slot",
+)
+```
+
+**Parameters:**
+
+- `recipe_key` (required)
+
+</details>
+
+## RunGroupsClient
+
+<details><summary><code>client.run_groups.list(...)</code></summary>
+
+`GET /api/public/v1/run-groups/`
+
+List run groups
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+from tremi_sdk.types import RunGroupsListRequestStatus
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.list(
+    limit=25,
+    metadata={'external_id': 'group-001'},
+)
+```
+
+**Parameters:**
+
+- `created_at_after`
+- `created_at_before`
+- `limit`
+- `metadata`
+- `offset`
+- `ordering`
+- `search`
+- `status`
+
+</details>
+
+<details><summary><code>client.run_groups.retrieve(...)</code></summary>
+
+`GET /api/public/v1/run-groups/{group_id}/`
+
+Read a run group
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.retrieve(
+    group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `group_id` (required)
+
+</details>
+
+<details><summary><code>client.run_groups.cancel_create(...)</code></summary>
+
+`POST /api/public/v1/run-groups/{group_id}/cancel/`
+
+Cancel eligible runs in a group
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.cancel_create(
+    group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `group_id` (required)
+
+</details>
+
+<details><summary><code>client.run_groups.pause_create(...)</code></summary>
+
+`POST /api/public/v1/run-groups/{group_id}/pause/`
+
+Pause eligible runs in a group
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.pause_create(
+    group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `group_id` (required)
+
+</details>
+
+<details><summary><code>client.run_groups.resume_create(...)</code></summary>
+
+`POST /api/public/v1/run-groups/{group_id}/resume/`
+
+Resume paused runs in a group
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.resume_create(
+    group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `group_id` (required)
+
+</details>
+
+<details><summary><code>client.run_groups.rows_list(...)</code></summary>
+
+`GET /api/public/v1/run-groups/{group_id}/rows/`
+
+List accepted rows in a run group
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.rows_list(
+    group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    limit=2,
+    offset=3,
+)
+```
+
+**Parameters:**
+
+- `group_id` (required)
+- `limit`
+- `offset`
+
+</details>
+
+## RunsClient
+
+<details><summary><code>client.runs.list(...)</code></summary>
+
+`GET /api/public/v1/runs/`
+
+List automation runs
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.list(
+    limit=25,
+    metadata={'external_id': 'run-001'},
+    ordering=['-created_at'],
+)
+```
+
+**Parameters:**
+
+- `automation`
+- `group`
+- `limit`
+- `metadata`
+- `offset`
+- `ordering`
+- `status`
+
+</details>
+
+<details><summary><code>client.runs.retrieve(...)</code></summary>
+
+`GET /api/public/v1/runs/{run_id}/`
+
+Get an automation run
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.retrieve(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+
+</details>
+
+<details><summary><code>client.runs.acknowledge_create(...)</code></summary>
+
+`POST /api/public/v1/runs/{run_id}/acknowledge/`
+
+Acknowledge a run review
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.acknowledge_create(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    acknowledgment_revision=4,
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+
+</details>
+
+<details><summary><code>client.runs.actions_list(...)</code></summary>
+
+`GET /api/public/v1/runs/{run_id}/actions/`
+
+List a run's actions
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.actions_list(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    limit=2,
+    offset=4,
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+- `limit`
+- `offset`
+
+</details>
+
+<details><summary><code>client.runs.analysis_retrieve(...)</code></summary>
+
+`GET /api/public/v1/runs/{run_id}/analysis/`
+
+Read a run's analysis
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.analysis_retrieve(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+
+</details>
+
+<details><summary><code>client.runs.analysis_partial_update(...)</code></summary>
+
+`PATCH /api/public/v1/runs/{run_id}/analysis/`
+
+Correct a run's analysis
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.analysis_partial_update(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+
+</details>
+
+<details><summary><code>client.runs.cancel_create(...)</code></summary>
+
+`POST /api/public/v1/runs/{run_id}/cancel/`
+
+Cancel an automation run
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.cancel_create(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+
+</details>
+
+<details><summary><code>client.runs.dispatches_list(...)</code></summary>
+
+`GET /api/public/v1/runs/{run_id}/dispatches/`
+
+List a run's outreach dispatches
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.dispatches_list(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    limit=6,
+    offset=3,
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
+- `limit`
+- `offset`
+
+</details>
+
+<details><summary><code>client.runs.resume_review_create(...)</code></summary>
+
+`POST /api/public/v1/runs/{run_id}/resume-review/`
+
+Resume a run after review
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.resume_review_create(
+    run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    acknowledgment_revision=3,
+    analysis_revision=0,
+    review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
 
 </details>

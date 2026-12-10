@@ -1,5 +1,7 @@
 {
-  "schema_sha256": "d77adcdb13b65fffab3a66072e3ddff65f38f666b71b3cba3dafba6a0eadeb3a",
-  "source_commit": null,
-  "source_ref": "bootstrap"
+  "source_commit": "7d92f5bb7b633b3c7ac9fa168a6c7142fce8f104",
+  "source_ref": "refs/heads/main",
+  "schema_sha256": "19b90d6d64b2cc38d257fad914f6bd8c7a45e44745c964477463a98dd7183036",
+  "fern_cli": "5.245.1",
+  "fern_generator": "6.25.0"
 }

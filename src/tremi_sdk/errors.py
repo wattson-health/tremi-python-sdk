@@ -10,7 +10,125 @@ from .net.transport.api_error import (
 from typing import Any, Dict, Optional, Type
 
 
-_STATUS_TO_ERROR: Dict[int, Type[ApiError]] = {}
+class BadRequestError(ApiError):
+    """Raised on HTTP 400 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=400,
+            status_code=400,
+            headers=headers,
+            body=body,
+        )
+
+
+class UnauthorizedError(ApiError):
+    """Raised on HTTP 401 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=401,
+            status_code=401,
+            headers=headers,
+            body=body,
+        )
+
+
+class ForbiddenError(ApiError):
+    """Raised on HTTP 403 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=403,
+            status_code=403,
+            headers=headers,
+            body=body,
+        )
+
+
+class NotFoundError(ApiError):
+    """Raised on HTTP 404 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=404,
+            status_code=404,
+            headers=headers,
+            body=body,
+        )
+
+
+class NotAcceptableError(ApiError):
+    """Raised on HTTP 406 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=406,
+            status_code=406,
+            headers=headers,
+            body=body,
+        )
+
+
+class ConflictError(ApiError):
+    """Raised on HTTP 409 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=409,
+            status_code=409,
+            headers=headers,
+            body=body,
+        )
+
+
+class UnsupportedMediaTypeError(ApiError):
+    """Raised on HTTP 415 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=415,
+            status_code=415,
+            headers=headers,
+            body=body,
+        )
+
+
+class TooManyRequestsError(ApiError):
+    """Raised on HTTP 429 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=429,
+            status_code=429,
+            headers=headers,
+            body=body,
+        )
+
+
+class ServiceUnavailableError(ApiError):
+    """Raised on HTTP 503 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=503,
+            status_code=503,
+            headers=headers,
+            body=body,
+        )
+
+
+_STATUS_TO_ERROR: Dict[int, Type[ApiError]] = {
+    400: BadRequestError,
+    401: UnauthorizedError,
+    403: ForbiddenError,
+    404: NotFoundError,
+    406: NotAcceptableError,
+    409: ConflictError,
+    415: UnsupportedMediaTypeError,
+    429: TooManyRequestsError,
+    503: ServiceUnavailableError,
+}
 
 
 def subclass_for_code(status_code: int) -> Type[ApiError]:

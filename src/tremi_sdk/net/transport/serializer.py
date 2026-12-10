@@ -46,14 +46,14 @@ class Serializer:
         self.errors: dict[int, Any] = {}
         self.config: Optional["SdkConfig"] = config
 
-        self.headers["User-Agent"] = "tremi-sdk/0.0.0"
+        self.headers["User-Agent"] = "tremi-sdk/0.1.0"
         self.headers["X-Fern-Language"] = "Python"
         self.headers["X-Fern-Runtime"] = f"python/{platform.python_version()}"
         self.headers["X-Fern-Platform"] = (
             f"{platform.system().lower()}/{platform.release()}"
         )
         self.headers["X-Fern-SDK-Name"] = "tremi-sdk"
-        self.headers["X-Fern-SDK-Version"] = "0.0.0"
+        self.headers["X-Fern-SDK-Version"] = "0.1.0"
 
         # Apply default headers, FIRST contributor of a header name winning (FSDK-1671).
         #

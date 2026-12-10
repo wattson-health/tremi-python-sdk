@@ -9,7 +9,22 @@ from typing import Awaitable
 
 if TYPE_CHECKING:
     from .core.httpx_session import HttpxSessionLike
-    from .example.client import ExampleClient, AsyncExampleClient
+    from .actions.client import ActionsClient, AsyncActionsClient
+    from .automations.client import AutomationsClient, AsyncAutomationsClient
+    from .capabilities.client import CapabilitiesClient, AsyncCapabilitiesClient
+    from .communication_records.client import (
+        CommunicationRecordsClient,
+        AsyncCommunicationRecordsClient,
+    )
+    from .configured_capabilities.client import (
+        ConfiguredCapabilitiesClient,
+        AsyncConfiguredCapabilitiesClient,
+    )
+    from .connections.client import ConnectionsClient, AsyncConnectionsClient
+    from .pipedream.client import PipedreamClient, AsyncPipedreamClient
+    from .recipes.client import RecipesClient, AsyncRecipesClient
+    from .run_groups.client import RunGroupsClient, AsyncRunGroupsClient
+    from .runs.client import RunsClient, AsyncRunsClient
 
 
 class TremiApi(BaseService):
@@ -48,7 +63,16 @@ class TremiApi(BaseService):
             follow_redirects=follow_redirects,
             logger=logger,
         )
-        self._example: Any = None
+        self._actions: Any = None
+        self._automations: Any = None
+        self._capabilities: Any = None
+        self._communication_records: Any = None
+        self._configured_capabilities: Any = None
+        self._connections: Any = None
+        self._pipedream: Any = None
+        self._recipes: Any = None
+        self._run_groups: Any = None
+        self._runs: Any = None
         self.set_access_token(token)
         if httpx_client is not None:
             from .core.httpx_session import HttpxSession
@@ -105,8 +129,26 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_base_url(base_url)
-        if self._example is not None:
-            self._example.set_base_url(base_url)
+        if self._actions is not None:
+            self._actions.set_base_url(base_url)
+        if self._automations is not None:
+            self._automations.set_base_url(base_url)
+        if self._capabilities is not None:
+            self._capabilities.set_base_url(base_url)
+        if self._communication_records is not None:
+            self._communication_records.set_base_url(base_url)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_base_url(base_url)
+        if self._connections is not None:
+            self._connections.set_base_url(base_url)
+        if self._pipedream is not None:
+            self._pipedream.set_base_url(base_url)
+        if self._recipes is not None:
+            self._recipes.set_base_url(base_url)
+        if self._run_groups is not None:
+            self._run_groups.set_base_url(base_url)
+        if self._runs is not None:
+            self._runs.set_base_url(base_url)
 
         return self
 
@@ -128,8 +170,26 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_config(config)
-        if self._example is not None:
-            self._example.set_config(config)
+        if self._actions is not None:
+            self._actions.set_config(config)
+        if self._automations is not None:
+            self._automations.set_config(config)
+        if self._capabilities is not None:
+            self._capabilities.set_config(config)
+        if self._communication_records is not None:
+            self._communication_records.set_config(config)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_config(config)
+        if self._connections is not None:
+            self._connections.set_config(config)
+        if self._pipedream is not None:
+            self._pipedream.set_config(config)
+        if self._recipes is not None:
+            self._recipes.set_config(config)
+        if self._run_groups is not None:
+            self._run_groups.set_config(config)
+        if self._runs is not None:
+            self._runs.set_config(config)
 
         return self
 
@@ -145,8 +205,26 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_timeout(timeout)
-        if self._example is not None:
-            self._example.set_timeout(timeout)
+        if self._actions is not None:
+            self._actions.set_timeout(timeout)
+        if self._automations is not None:
+            self._automations.set_timeout(timeout)
+        if self._capabilities is not None:
+            self._capabilities.set_timeout(timeout)
+        if self._communication_records is not None:
+            self._communication_records.set_timeout(timeout)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_timeout(timeout)
+        if self._connections is not None:
+            self._connections.set_timeout(timeout)
+        if self._pipedream is not None:
+            self._pipedream.set_timeout(timeout)
+        if self._recipes is not None:
+            self._recipes.set_timeout(timeout)
+        if self._run_groups is not None:
+            self._run_groups.set_timeout(timeout)
+        if self._runs is not None:
+            self._runs.set_timeout(timeout)
 
         return self
 
@@ -164,8 +242,26 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_http_client(http_client)
-        if self._example is not None:
-            self._example.set_http_client(http_client)
+        if self._actions is not None:
+            self._actions.set_http_client(http_client)
+        if self._automations is not None:
+            self._automations.set_http_client(http_client)
+        if self._capabilities is not None:
+            self._capabilities.set_http_client(http_client)
+        if self._communication_records is not None:
+            self._communication_records.set_http_client(http_client)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_http_client(http_client)
+        if self._connections is not None:
+            self._connections.set_http_client(http_client)
+        if self._pipedream is not None:
+            self._pipedream.set_http_client(http_client)
+        if self._recipes is not None:
+            self._recipes.set_http_client(http_client)
+        if self._run_groups is not None:
+            self._run_groups.set_http_client(http_client)
+        if self._runs is not None:
+            self._runs.set_http_client(http_client)
 
         return self
 
@@ -178,8 +274,26 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_follow_redirects(follow_redirects)
-        if self._example is not None:
-            self._example.set_follow_redirects(follow_redirects)
+        if self._actions is not None:
+            self._actions.set_follow_redirects(follow_redirects)
+        if self._automations is not None:
+            self._automations.set_follow_redirects(follow_redirects)
+        if self._capabilities is not None:
+            self._capabilities.set_follow_redirects(follow_redirects)
+        if self._communication_records is not None:
+            self._communication_records.set_follow_redirects(follow_redirects)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_follow_redirects(follow_redirects)
+        if self._connections is not None:
+            self._connections.set_follow_redirects(follow_redirects)
+        if self._pipedream is not None:
+            self._pipedream.set_follow_redirects(follow_redirects)
+        if self._recipes is not None:
+            self._recipes.set_follow_redirects(follow_redirects)
+        if self._run_groups is not None:
+            self._run_groups.set_follow_redirects(follow_redirects)
+        if self._runs is not None:
+            self._runs.set_follow_redirects(follow_redirects)
 
         return self
 
@@ -193,8 +307,26 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_logging(logger)
-        if self._example is not None:
-            self._example.set_logging(logger)
+        if self._actions is not None:
+            self._actions.set_logging(logger)
+        if self._automations is not None:
+            self._automations.set_logging(logger)
+        if self._capabilities is not None:
+            self._capabilities.set_logging(logger)
+        if self._communication_records is not None:
+            self._communication_records.set_logging(logger)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_logging(logger)
+        if self._connections is not None:
+            self._connections.set_logging(logger)
+        if self._pipedream is not None:
+            self._pipedream.set_logging(logger)
+        if self._recipes is not None:
+            self._recipes.set_logging(logger)
+        if self._run_groups is not None:
+            self._run_groups.set_logging(logger)
+        if self._runs is not None:
+            self._runs.set_logging(logger)
 
         return self
 
@@ -211,18 +343,36 @@ class TremiApi(BaseService):
         :return: The SDK instance.
         """
         super().set_access_token(access_token)
-        if self._example is not None:
-            self._example.set_access_token(access_token)
+        if self._actions is not None:
+            self._actions.set_access_token(access_token)
+        if self._automations is not None:
+            self._automations.set_access_token(access_token)
+        if self._capabilities is not None:
+            self._capabilities.set_access_token(access_token)
+        if self._communication_records is not None:
+            self._communication_records.set_access_token(access_token)
+        if self._configured_capabilities is not None:
+            self._configured_capabilities.set_access_token(access_token)
+        if self._connections is not None:
+            self._connections.set_access_token(access_token)
+        if self._pipedream is not None:
+            self._pipedream.set_access_token(access_token)
+        if self._recipes is not None:
+            self._recipes.set_access_token(access_token)
+        if self._run_groups is not None:
+            self._run_groups.set_access_token(access_token)
+        if self._runs is not None:
+            self._runs.set_access_token(access_token)
 
         return self
 
     @property
-    def example(self) -> "ExampleClient":
-        """Lazily construct and return the example resource client."""
-        if self._example is None:
-            from .example.client import ExampleClient
+    def actions(self) -> "ActionsClient":
+        """Lazily construct and return the actions resource client."""
+        if self._actions is None:
+            from .actions.client import ActionsClient
 
-            _child = ExampleClient(base_url=self.base_url)
+            _child = ActionsClient(base_url=self.base_url)
             _child._default_headers = self._default_headers.copy()
             _child._timeout = self._timeout
             _child._http_client = self._http_client
@@ -230,8 +380,161 @@ class TremiApi(BaseService):
             _child._logger = self._logger
             _child._service_config = self._service_config
             _child._update_request_handler()
-            self._example = _child
-        return self._example
+            self._actions = _child
+        return self._actions
+
+    @property
+    def automations(self) -> "AutomationsClient":
+        """Lazily construct and return the automations resource client."""
+        if self._automations is None:
+            from .automations.client import AutomationsClient
+
+            _child = AutomationsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._automations = _child
+        return self._automations
+
+    @property
+    def capabilities(self) -> "CapabilitiesClient":
+        """Lazily construct and return the capabilities resource client."""
+        if self._capabilities is None:
+            from .capabilities.client import CapabilitiesClient
+
+            _child = CapabilitiesClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._capabilities = _child
+        return self._capabilities
+
+    @property
+    def communication_records(self) -> "CommunicationRecordsClient":
+        """Lazily construct and return the communication_records resource client."""
+        if self._communication_records is None:
+            from .communication_records.client import CommunicationRecordsClient
+
+            _child = CommunicationRecordsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._communication_records = _child
+        return self._communication_records
+
+    @property
+    def configured_capabilities(self) -> "ConfiguredCapabilitiesClient":
+        """Lazily construct and return the configured_capabilities resource client."""
+        if self._configured_capabilities is None:
+            from .configured_capabilities.client import ConfiguredCapabilitiesClient
+
+            _child = ConfiguredCapabilitiesClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._configured_capabilities = _child
+        return self._configured_capabilities
+
+    @property
+    def connections(self) -> "ConnectionsClient":
+        """Lazily construct and return the connections resource client."""
+        if self._connections is None:
+            from .connections.client import ConnectionsClient
+
+            _child = ConnectionsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._connections = _child
+        return self._connections
+
+    @property
+    def pipedream(self) -> "PipedreamClient":
+        """Lazily construct and return the pipedream resource client."""
+        if self._pipedream is None:
+            from .pipedream.client import PipedreamClient
+
+            _child = PipedreamClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._pipedream = _child
+        return self._pipedream
+
+    @property
+    def recipes(self) -> "RecipesClient":
+        """Lazily construct and return the recipes resource client."""
+        if self._recipes is None:
+            from .recipes.client import RecipesClient
+
+            _child = RecipesClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._recipes = _child
+        return self._recipes
+
+    @property
+    def run_groups(self) -> "RunGroupsClient":
+        """Lazily construct and return the run_groups resource client."""
+        if self._run_groups is None:
+            from .run_groups.client import RunGroupsClient
+
+            _child = RunGroupsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._run_groups = _child
+        return self._run_groups
+
+    @property
+    def runs(self) -> "RunsClient":
+        """Lazily construct and return the runs resource client."""
+        if self._runs is None:
+            from .runs.client import RunsClient
+
+            _child = RunsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._runs = _child
+        return self._runs
 
     @property
     def with_raw_response(self) -> "RawTremiApi":
@@ -299,12 +602,12 @@ class AsyncTremiApi(TremiApi):
         )
 
     @property
-    def example(self) -> "AsyncExampleClient":
-        """Lazily construct and return the async example resource client."""
-        if self._example is None:
-            from .example.client import AsyncExampleClient
+    def actions(self) -> "AsyncActionsClient":
+        """Lazily construct and return the async actions resource client."""
+        if self._actions is None:
+            from .actions.client import AsyncActionsClient
 
-            _child = AsyncExampleClient(base_url=self.base_url)
+            _child = AsyncActionsClient(base_url=self.base_url)
             _child._default_headers = self._default_headers.copy()
             _child._timeout = self._timeout
             _child._http_client = self._http_client
@@ -312,8 +615,163 @@ class AsyncTremiApi(TremiApi):
             _child._logger = self._logger
             _child._service_config = self._service_config
             _child._update_request_handler()
-            self._example = _child
-        return self._example
+            self._actions = _child
+        return self._actions
+
+    @property
+    def automations(self) -> "AsyncAutomationsClient":
+        """Lazily construct and return the async automations resource client."""
+        if self._automations is None:
+            from .automations.client import AsyncAutomationsClient
+
+            _child = AsyncAutomationsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._automations = _child
+        return self._automations
+
+    @property
+    def capabilities(self) -> "AsyncCapabilitiesClient":
+        """Lazily construct and return the async capabilities resource client."""
+        if self._capabilities is None:
+            from .capabilities.client import AsyncCapabilitiesClient
+
+            _child = AsyncCapabilitiesClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._capabilities = _child
+        return self._capabilities
+
+    @property
+    def communication_records(self) -> "AsyncCommunicationRecordsClient":
+        """Lazily construct and return the async communication_records resource client."""
+        if self._communication_records is None:
+            from .communication_records.client import AsyncCommunicationRecordsClient
+
+            _child = AsyncCommunicationRecordsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._communication_records = _child
+        return self._communication_records
+
+    @property
+    def configured_capabilities(self) -> "AsyncConfiguredCapabilitiesClient":
+        """Lazily construct and return the async configured_capabilities resource client."""
+        if self._configured_capabilities is None:
+            from .configured_capabilities.client import (
+                AsyncConfiguredCapabilitiesClient,
+            )
+
+            _child = AsyncConfiguredCapabilitiesClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._configured_capabilities = _child
+        return self._configured_capabilities
+
+    @property
+    def connections(self) -> "AsyncConnectionsClient":
+        """Lazily construct and return the async connections resource client."""
+        if self._connections is None:
+            from .connections.client import AsyncConnectionsClient
+
+            _child = AsyncConnectionsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._connections = _child
+        return self._connections
+
+    @property
+    def pipedream(self) -> "AsyncPipedreamClient":
+        """Lazily construct and return the async pipedream resource client."""
+        if self._pipedream is None:
+            from .pipedream.client import AsyncPipedreamClient
+
+            _child = AsyncPipedreamClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._pipedream = _child
+        return self._pipedream
+
+    @property
+    def recipes(self) -> "AsyncRecipesClient":
+        """Lazily construct and return the async recipes resource client."""
+        if self._recipes is None:
+            from .recipes.client import AsyncRecipesClient
+
+            _child = AsyncRecipesClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._recipes = _child
+        return self._recipes
+
+    @property
+    def run_groups(self) -> "AsyncRunGroupsClient":
+        """Lazily construct and return the async run_groups resource client."""
+        if self._run_groups is None:
+            from .run_groups.client import AsyncRunGroupsClient
+
+            _child = AsyncRunGroupsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._run_groups = _child
+        return self._run_groups
+
+    @property
+    def runs(self) -> "AsyncRunsClient":
+        """Lazily construct and return the async runs resource client."""
+        if self._runs is None:
+            from .runs.client import AsyncRunsClient
+
+            _child = AsyncRunsClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._runs = _child
+        return self._runs
 
     @property
     def with_raw_response(self) -> "AsyncRawTremiApi":  # type: ignore[override]
