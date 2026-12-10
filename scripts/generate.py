@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -224,6 +225,9 @@ def generate(schema_path, source_commit, source_ref):
         "--fail-on-warning",
       ],
       check=True,
+      # The generator runs Ruff inside its output tree. Keep the tool cache
+      # alongside the temporary schema rather than exporting it with the client.
+      env={**os.environ, "RUFF_CACHE_DIR": str(workspace / "ruff-cache")},
     )
     endpoint_count = sum(file.name != "__init__.py" for file in (generated / "api").glob("*/*.py"))
     if endpoint_count != len(operations):
