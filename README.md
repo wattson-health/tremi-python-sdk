@@ -1,1 +1,81 @@
-# tremi-python-sdk
+# Tremi Python SDK
+
+Use Python 3.11 or newer to build automations and start and inspect runs with the Tremi Automation API. The client offers synchronous and asynchronous methods and exposes HTTP status, headers, and parsed responses.
+
+## Install
+
+Download the wheel from [Releases](https://github.com/wattson-health/tremi-python-sdk/releases), then install it in your application's environment.
+
+```bash
+python -m pip install ./tremi_sdk-0.1.0-py3-none-any.whl
+```
+
+Replace the filename with your downloaded wheel. While this repository is private, sign in with an account that has read access. To download from a terminal, run `gh auth login`, then use `gh release download v0.1.0 --repo wattson-health/tremi-python-sdk --pattern '*.whl'` with the desired tag.
+
+For a preview, open the **Build SDK preview** run in [WattsonHealth Actions](https://github.com/wattson-health/WattsonHealth/actions) with your app repository access. Download and unzip the Python artifact, or run `gh run download RUN_ID --repo wattson-health/WattsonHealth`. Install the extracted wheel with the same pip command. The preview filename and package version include the source commit. Check its bundled `provenance.json` for the source branch, commit, and schema digest. The bootstrap checkout contains a synthetic test client until the first production sync.
+
+### Google Colab
+
+Download and, for Actions previews, unzip the wheel locally. Upload it with the notebook's file picker and install it in the notebook runtime.
+
+```python
+from pathlib import Path
+from google.colab import files
+
+wheel_name, = files.upload()
+assert Path(wheel_name).suffix == ".whl"
+%pip install {wheel_name}
+```
+
+Add `TREMI_API_KEY` in Colab's **Secrets** panel and grant the notebook access. Read it with `from google.colab import userdata` and `userdata.get("TREMI_API_KEY")` instead of the environment lookup below.
+
+## First API call
+
+Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in your application environment. The examples use a package generated from the Tremi production schema.
+
+```python
+import os
+
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token=os.environ["TREMI_API_KEY"],
+    base_url=os.environ.get("TREMI_BASE_URL", "https://app.tremi.ai"),
+)
+page = client.automations.list(limit=10)
+print(page.results)
+```
+
+The client defaults to `https://app.tremi.ai`. Set `TREMI_BASE_URL=https://api.example.test` with your API origin to use the same SDK against a different deployment.
+
+Use `AsyncTremiApi` and `await client.automations.list(limit=10)` in asynchronous applications.
+
+## Run an automation
+
+Use an enabled automation ID, a key with Read/Run scope, and a dictionary of its declared inputs. The empty inputs below apply to a workflow with no required inputs. Store the idempotency key for this logical run and reuse the same key and body if you retry.
+
+```python
+accepted = client.automations.with_raw_response.runs_create(
+    os.environ["TREMI_AUTOMATION_ID"],
+    idempotency_key="example-run-unique-per-logical-run",
+    inputs={},
+)
+print(accepted.status_code, accepted.headers.get("idempotent-replay"), accepted.data.id)
+```
+
+The SDK raises `tremi_sdk.errors.ApiError` for API errors. Inspect `status_code` and `body` for the HTTP failure and validation details. SDK calls send one attempt by default. See the [SDK method reference](reference.md) for the available generated methods and the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/) for input shapes and scopes.
+
+## Package locally
+
+From a checkout with Python 3.12 and Bash:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+./scripts/build.sh
+```
+
+The command builds and install-tests the preview wheel from the checked-in client, then writes it and `provenance.json` under `dist/`. Pull requests run the same build with `./scripts/build.sh check`. Use `./scripts/build.sh --help` for version rules and command examples. To refresh the SDK source, a maintainer runs **Sync production SDKs** from WattsonHealth `main` and merges its generated-code PR. To test a versioned package locally after a production sync, use `./scripts/build.sh package 0.1.0` with your chosen version. To publish it on GitHub, run **Release SDK** from this repository's `main` with an unused version in the same `X.Y.Z` format. The tagged GitHub Release attaches the tested wheel and provenance.
+
+[Apache 2.0 license](LICENSE)
