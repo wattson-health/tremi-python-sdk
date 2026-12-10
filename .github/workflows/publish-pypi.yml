@@ -1,0 +1,99 @@
+# Run from the Python SDK's main branch after Release SDK publishes a tested
+# GitHub wheel. Leave publish unchecked to verify the private release. Uploads
+# require the repository variable and the trusted publisher in the pypi environment.
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: GitHub release version such as 0.1.0 without the v prefix.
+        required: true
+        type: string
+      publish:
+        description: Upload this release to public PyPI. Leave unchecked for verification only.
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: publish-pypi-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.release.outputs.digest }}
+    steps:
+      - name: Check the dispatch settings
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          ENABLED: ${{ vars.REGISTRY_PUBLISH_ENABLED }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Run Publish to PyPI from the SDK main branch."
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$ENABLED" != true ]]; then
+            echo "::error::Set the repository variable REGISTRY_PUBLISH_ENABLED=true to enable public publishing."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Download and verify the private GitHub Release wheel
+        id: release
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/verify-pypi-release.py verify "$VERSION" dist
+      - name: Check PyPI package metadata
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python -m pip install twine==7.0.0
+          python -m twine check --strict "dist/tremi_sdk-${VERSION}-py3-none-any.whl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.publish
+        with:
+          name: verified-pypi-wheel
+          path: dist/*.whl
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.publish && vars.REGISTRY_PUBLISH_ENABLED == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: verified-pypi-wheel
+          path: dist
+      - name: Check whether the exact wheel already exists
+        id: registry
+        env:
+          VERSION: ${{ inputs.version }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          python3 scripts/verify-pypi-release.py registry "$VERSION" "dist/tremi_sdk-${VERSION}-py3-none-any.whl" "$DIGEST"
+      - name: Publish the tested wheel with PyPI Trusted Publishing
+        if: steps.registry.outputs.upload == 'true'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
