@@ -65,6 +65,83 @@ print(accepted.status_code, accepted.headers.get("idempotent-replay"), accepted.
 
 The SDK raises `tremi_sdk.errors.ApiError` for API errors. Inspect `status_code` and `body` for the HTTP failure and validation details. SDK calls send one attempt by default. See the [SDK method reference](reference.md) for the available generated methods and the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/) for input shapes and scopes.
 
+## Watch resource changes
+
+Check the release notes for the first version with realtime support, or use a
+WattsonHealth preview build with realtime enabled. Use the same organization API key as
+for REST. A Read key receives events for readable resources such as runs and
+actions. Configuration, connection, and configured capability events require
+Read/Run/Create. Organization and object-level access rules apply to every
+event.
+
+Use `AsyncTremiApi` in an async worker or a notebook. In a notebook, start the
+coroutine with top-level `await` and cancel or interrupt it when you finish.
+The ready callback refreshes the list and open run after initial authentication
+and each reconnect. An event with `id is None` signals a collection refresh. A particular
+ID can be used in a detail request.
+
+```python
+from tremi_sdk import AsyncTremiApi
+
+
+async def watch_runs(client: AsyncTremiApi, open_run_id: str) -> None:
+    async def refresh_list() -> None:
+        page = await client.runs.list(limit=25)
+        print(page.results)
+
+    async def refresh_visible() -> None:
+        await refresh_list()
+        print(await client.runs.retrieve(run_id=open_run_id))
+
+    async with client.realtime.events(on_ready=refresh_visible) as events:
+        async for event in events:
+            if event.resource != "runs":
+                continue
+            if event.id is None:
+                await refresh_list()
+            elif event.id == open_run_id:
+                print(await client.runs.retrieve(run_id=event.id))
+```
+
+Use `TremiApi` with the blocking iterator in a synchronous CLI or worker.
+
+```python
+from tremi_sdk import TremiApi
+
+
+def watch_runs(client: TremiApi, open_run_id: str) -> None:
+    def refresh_list() -> None:
+        page = client.runs.list(limit=25)
+        print(page.results)
+
+    def refresh_visible() -> None:
+        refresh_list()
+        print(client.runs.retrieve(run_id=open_run_id))
+
+    with client.realtime.events(on_ready=refresh_visible) as events:
+        for event in events:
+            if event.resource != "runs":
+                continue
+            if event.id is None:
+                refresh_list()
+            elif event.id == open_run_id:
+                print(client.runs.retrieve(run_id=event.id))
+```
+
+Both context managers release their listener on exit, including when the loop
+breaks or the async task is cancelled. A client shares one socket across its
+active listeners and closes it when the last one exits. You can also call
+`client.realtime.close()` or `await client.realtime.aclose()` to shut down the
+sync or async feed explicitly.
+
+Transient failures reconnect with backoff and jitter. An invalid, expired,
+revoked, or rotated key stops retries and raises `TremiRealtimeError` from the
+iterator. Use a current key to resume. Events are best-effort signals to read
+current state. On ready, refresh the lists and known IDs you need. When your
+application has overlapping refreshes for a view, track the latest request and
+ignore late results from older requests.
+See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
+
 ## Package locally
 
 From a checkout with Python 3.12 and Bash:
