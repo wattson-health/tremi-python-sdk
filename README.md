@@ -76,56 +76,94 @@ event.
 
 Use `AsyncTremiApi` in an async worker or a notebook. In a notebook, start the
 coroutine with top-level `await` and cancel or interrupt it when you finish.
-The ready callback refreshes the list and open run after initial authentication
-and each reconnect. An event with `id is None` signals a collection refresh. A particular
-ID can be used in a detail request.
+The ready callback refreshes the list and open run after authentication and
+each reconnect. Every run event refreshes the list. An event with a matching
+ID or with `id is None` also refreshes the open run. Each query tracks its
+most recent request, so a late response cannot replace fresher output.
 
 ```python
 from tremi_sdk import AsyncTremiApi
 
 
 async def watch_runs(client: AsyncTremiApi, open_run_id: str) -> None:
-    async def refresh_list() -> None:
-        page = await client.runs.list(limit=25)
-        print(page.results)
+  """Refresh the run list and open run without publishing stale responses."""
+  list_generation = 0
+  run_generation = 0
 
-    async def refresh_visible() -> None:
+  async def refresh_list() -> None:
+    nonlocal list_generation
+    list_generation += 1
+    generation = list_generation
+    page = await client.runs.list(limit=25)
+    if generation == list_generation:
+      print(page.results)
+
+  async def refresh_run() -> None:
+    nonlocal run_generation
+    run_generation += 1
+    generation = run_generation
+    run = await client.runs.retrieve(run_id=open_run_id)
+    if generation == run_generation:
+      print(run)
+
+  async def refresh_visible() -> None:
+    await refresh_list()
+    await refresh_run()
+
+  async with client.events.stream(on_ready=refresh_visible) as events:
+    async for event in events:
+      if event.resource == "runs":
         await refresh_list()
-        print(await client.runs.retrieve(run_id=open_run_id))
-
-    async with client.events.stream(on_ready=refresh_visible) as events:
-        async for event in events:
-            if event.resource != "runs":
-                continue
-            if event.id is None:
-                await refresh_list()
-            elif event.id == open_run_id:
-                print(await client.runs.retrieve(run_id=event.id))
+        if event.id is None or event.id == open_run_id:
+          await refresh_run()
 ```
 
-Use `TremiApi` with the blocking iterator in a synchronous CLI or worker.
+Use `TremiApi` with the blocking iterator in a synchronous CLI or worker. Its
+ready callback can overlap work on the iterator thread. The example uses a
+lock to guard request counters and output while allowing reads to overlap.
 
 ```python
+from threading import Lock
+
 from tremi_sdk import TremiApi
 
 
 def watch_runs(client: TremiApi, open_run_id: str) -> None:
-    def refresh_list() -> None:
-        page = client.runs.list(limit=25)
+  """Refresh the run list and open run without publishing stale responses."""
+  lock = Lock()
+  list_generation = 0
+  run_generation = 0
+
+  def refresh_list() -> None:
+    nonlocal list_generation
+    with lock:
+      list_generation += 1
+      generation = list_generation
+    page = client.runs.list(limit=25)
+    with lock:
+      if generation == list_generation:
         print(page.results)
 
-    def refresh_visible() -> None:
-        refresh_list()
-        print(client.runs.retrieve(run_id=open_run_id))
+  def refresh_run() -> None:
+    nonlocal run_generation
+    with lock:
+      run_generation += 1
+      generation = run_generation
+    run = client.runs.retrieve(run_id=open_run_id)
+    with lock:
+      if generation == run_generation:
+        print(run)
 
-    with client.events.stream(on_ready=refresh_visible) as events:
-        for event in events:
-            if event.resource != "runs":
-                continue
-            if event.id is None:
-                refresh_list()
-            elif event.id == open_run_id:
-                print(client.runs.retrieve(run_id=event.id))
+  def refresh_visible() -> None:
+    refresh_list()
+    refresh_run()
+
+  with client.events.stream(on_ready=refresh_visible) as events:
+    for event in events:
+      if event.resource == "runs":
+        refresh_list()
+        if event.id is None or event.id == open_run_id:
+          refresh_run()
 ```
 
 Both context managers release their listener on exit, including when the loop
@@ -137,9 +175,7 @@ sync or async event stream explicitly.
 Transient failures reconnect with backoff and jitter. An invalid, expired,
 revoked, or rotated key stops retries and raises `TremiEventError` from the
 iterator. Use a current key to resume. Events are best-effort signals to read
-current state. On ready, refresh the lists and known IDs you need. When your
-application has overlapping refreshes for a view, track the latest request and
-ignore late results from older requests.
+current state. On ready, refresh the lists and known IDs you need.
 See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
 
 ## Package locally
