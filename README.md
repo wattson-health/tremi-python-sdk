@@ -67,8 +67,8 @@ The SDK raises `tremi_sdk.errors.ApiError` for API errors. Inspect `status_code`
 
 ## Watch resource changes
 
-Check the release notes for the first version with realtime support, or use a
-WattsonHealth preview build with realtime enabled. Use the same organization API key as
+Use an SDK release that supports resource events or a WattsonHealth preview
+build with the event stream enabled. Use the same organization API key as
 for REST. A Read key receives events for readable resources such as runs and
 actions. Configuration, connection, and configured capability events require
 Read/Run/Create. Organization and object-level access rules apply to every
@@ -93,7 +93,7 @@ async def watch_runs(client: AsyncTremiApi, open_run_id: str) -> None:
         await refresh_list()
         print(await client.runs.retrieve(run_id=open_run_id))
 
-    async with client.realtime.events(on_ready=refresh_visible) as events:
+    async with client.events.stream(on_ready=refresh_visible) as events:
         async for event in events:
             if event.resource != "runs":
                 continue
@@ -118,7 +118,7 @@ def watch_runs(client: TremiApi, open_run_id: str) -> None:
         refresh_list()
         print(client.runs.retrieve(run_id=open_run_id))
 
-    with client.realtime.events(on_ready=refresh_visible) as events:
+    with client.events.stream(on_ready=refresh_visible) as events:
         for event in events:
             if event.resource != "runs":
                 continue
@@ -131,11 +131,11 @@ def watch_runs(client: TremiApi, open_run_id: str) -> None:
 Both context managers release their listener on exit, including when the loop
 breaks or the async task is cancelled. A client shares one socket across its
 active listeners and closes it when the last one exits. You can also call
-`client.realtime.close()` or `await client.realtime.aclose()` to shut down the
-sync or async feed explicitly.
+`client.events.close()` or `await client.events.aclose()` to shut down the
+sync or async event stream explicitly.
 
 Transient failures reconnect with backoff and jitter. An invalid, expired,
-revoked, or rotated key stops retries and raises `TremiRealtimeError` from the
+revoked, or rotated key stops retries and raises `TremiEventError` from the
 iterator. Use a current key to resume. Events are best-effort signals to read
 current state. On ready, refresh the lists and known IDs you need. When your
 application has overlapping refreshes for a view, track the latest request and
