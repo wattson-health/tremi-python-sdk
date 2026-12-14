@@ -109,7 +109,8 @@ class HttpxSession:
                 timeout=timeout,
             )
             send = self.client.send(
-                request, stream=stream, follow_redirects=allow_redirects
+                request, stream=stream, follow_redirects=allow_redirects,
+                **({"auth": None} if headers and any(name.lower() == "authorization" for name in headers) else {}),
             )
             response = self.run(send) if self.is_async else send
         return HttpxResponse(response, self)

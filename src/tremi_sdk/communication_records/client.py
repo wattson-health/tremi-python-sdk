@@ -3,7 +3,7 @@ from ..services.utils.validator import Validator
 from ..services.utils.base_service import BaseService
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
-from ..types import ApiErrorDetail, PublicCommunicationRecord
+from ..types import ApiErrorDetail, PublicApiSuspensionError, PublicCommunicationRecord
 from ..net.transport.serializer import Serializer
 from ..net.transport.http_response import HttpResponse
 from ..net.sdk_config import should_validate_response

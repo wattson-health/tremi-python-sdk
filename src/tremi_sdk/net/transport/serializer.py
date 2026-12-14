@@ -7,6 +7,7 @@ from .utils import extract_original_data
 from ...types.utils.sentinel import was_value_set
 from ...net.headers.base_header import BaseHeader
 from ...net.transport.api_error import ApiError
+from ..._environment import authorization_header, bearer_token, resolve_api_origin, with_api_origin
 
 if TYPE_CHECKING:
     from ...net.sdk_config import SdkConfig
@@ -363,6 +364,10 @@ class Serializer:
             self.headers["Cookie"] = ";".join(self.cookies)
 
         self._apply_additional_headers()
+        # Select the origin after Fern resolves the bearer and applies request overrides.
+        token = bearer_token(authorization_header(self.headers))
+        origin = resolve_api_origin(token, (self.config or {}).get("base_url"))
+        final_url = with_api_origin(final_url, origin)
 
         return (
             Request()

@@ -20,10 +20,10 @@ class PublicAutomationRun(BaseModel):
     :type automation_id: str, optional
     :param automation_version: Numbered, published automation configuration to execute or inspect., defaults to None
     :type automation_version: int, optional
-    :param group_id: UUID of the batch associated with these runs., defaults to None
+    :param group_id: UUID of the containing batch, or null for a run outside a batch., defaults to None
     :type group_id: str, optional
-    :param metadata: String keys and values supplied by the caller for this run. Batch metadata is stored separately on the group., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: Current caller-supplied metadata on this run. Keys map to JSON values. Batch metadata is stored separately on the group., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param status: * `pending` - Pending * `active` - Active * `completed` - Completed * `unsatisfied` - Unsatisfied * `cancelling` - Cancelling * `cancelled` - Cancelled * `failed` - Failed * `expired` - Expired
     :type status: Status572Enum
     :param pursuit_status: * `pending` - Pending * `active` - Active * `stopping` - Stopping * `stopped` - Stopped * `exhausted` - Exhausted * `cancelled` - Cancelled * `failed` - Failed
@@ -52,7 +52,7 @@ class PublicAutomationRun(BaseModel):
     :type analysis_revision: int, optional
     :param acknowledgment_revision: Monotonic release revision protecting against stale acknowledgments., defaults to None
     :type acknowledgment_revision: int, optional
-    :param acknowledgment: Safe release eligibility and the confirmation required for a manual retry.
+    :param acknowledgment: Safe release eligibility and confirmation required for retrying failed effects.
     :type acknowledgment: StrategyRunAcknowledgmentState
     :param action_controls: Expose the waiting checkpoint and whether its review can continue.
     :type action_controls: PublicRunReviewControls
@@ -70,11 +70,12 @@ class PublicAutomationRun(BaseModel):
         description="Numbered, published automation configuration to execute or inspect.",
     )
     group_id: Optional[str] = Field(
-        default=None, description="UUID of the batch associated with these runs."
-    )
-    metadata: Optional[Dict[str, str]] = Field(
         default=None,
-        description="String keys and values supplied by the caller for this run. Batch metadata is stored separately on the group.",
+        description="UUID of the containing batch, or null for a run outside a batch.",
+    )
+    metadata: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Current caller-supplied metadata on this run. Keys map to JSON values. Batch metadata is stored separately on the group.",
     )
     status: Status572Enum = Field(
         description="* `pending` - Pending * `active` - Active * `completed` - Completed * `unsatisfied` - Unsatisfied * `cancelling` - Cancelling * `cancelled` - Cancelled * `failed` - Failed * `expired` - Expired"
@@ -125,7 +126,7 @@ class PublicAutomationRun(BaseModel):
         description="Monotonic release revision protecting against stale acknowledgments.",
     )
     acknowledgment: StrategyRunAcknowledgmentState = Field(
-        description="Safe release eligibility and the confirmation required for a manual retry."
+        description="Safe release eligibility and confirmation required for retrying failed effects."
     )
     action_controls: PublicRunReviewControls = Field(
         description="Expose the waiting checkpoint and whether its review can continue."

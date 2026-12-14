@@ -6,20 +6,26 @@ to choose the production or bootstrap contract. The mock transport
 checks requests without calling a Tremi deployment.
 """
 
+import asyncio
 import json
 from collections import defaultdict
 from importlib.metadata import version
 from importlib.resources import files
+from pathlib import Path
 
 import httpx
-from tremi_sdk import TremiApi
+from pydantic import ValidationError
+from tremi_sdk import AsyncTremiApi, TremiApi
 from tremi_sdk.errors import ApiError
 
+KEYS = json.loads(Path(__file__).with_name("environment-fixtures.json").read_text())["keys"]
 ID = "00000000-0000-4000-8000-000000000001"
 ACTION = "00000000-0000-4000-8000-000000000002"
 RUN = "00000000-0000-4000-8000-000000000003"
 RUN_PATH = f"/api/public/v1/automations/{ID}/runs/"
 RERUN_PATH = f"/api/public/v1/actions/{ACTION}/rerun/"
+RUN_METADATA_PATH = f"/api/public/v1/runs/{RUN}/metadata/"
+GROUP_METADATA_PATH = f"/api/public/v1/run-groups/{RUN}/metadata/"
 PAGE = {"count": 0, "next": None, "previous": None, "results": []}
 ERROR = {"inputs": {"email": ["Required"]}}
 RECEIPT = {
@@ -40,7 +46,8 @@ expected_host = "app.tremi.ai"
 def response_for(request):
   """Serve synthetic Tremi responses and check the installed client request."""
   assert request.url.host == expected_host
-  assert request.headers["Authorization"] == "Bearer mock-token"
+  token = KEYS["live"] if expected_host == "app.tremi.ai" else KEYS["local"]
+  assert request.headers["Authorization"] == f"Bearer {token}"
   assert request.headers["X-Fern-SDK-Version"] == installed_version
   assert request.headers["User-Agent"] == f"tremi-sdk/{installed_version}"
   key = request.headers.get("Idempotency-Key")
@@ -60,6 +67,9 @@ def response_for(request):
     return httpx.Response(200, json=PAGE)
   if path in {"/api/public/v1/runs/", "/api/public/v1/run-groups/"}:
     return httpx.Response(200, json=PAGE)
+  if path in {RUN_METADATA_PATH, GROUP_METADATA_PATH}:
+    assert request.method == "PATCH"
+    return httpx.Response(200, json=body)
   if path == RUN_PATH and key == "run-validation":
     return httpx.Response(400, json=ERROR)
   if path == RUN_PATH:
@@ -73,14 +83,141 @@ def response_for(request):
   return httpx.Response(503, json={"detail": "Permanent"}, headers={"Retry-After": "0"})
 
 
+async def check_nullable_responses(client_type):
+  """Exercise required nullable objects through the installed sync or async client."""
+  from tremi_sdk.types import StrategyConfiguration
+
+  async def check_response(route, call, payload, field, *, control=None):
+    """Accept explicit null or a typed object and reject missing or malformed values."""
+
+    def respond(request):
+      assert (request.method, request.url.path) == route
+      return httpx.Response(200, json=wire_response)
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as http:
+      client = client_type(token=KEYS["live"], httpx_client=http)
+
+      async def invoke():
+        response = call(client)
+        return await response if client_type is AsyncTremiApi else response
+
+      wire_response = payload
+      result = await invoke()
+      assert field in result.model_fields_set
+      invalid_responses = [
+        ({key: value for key, value in payload.items() if key != field}, field),
+        ({**payload, field: "not an object"}, field),
+      ]
+      if control:
+        invalid_responses.append(control)
+      for invalid, invalid_field in invalid_responses:
+        wire_response = invalid
+        try:
+          await invoke()
+        except ValidationError as error:
+          (failure,) = error.errors()
+          assert failure["loc"] == (invalid_field,), (route, failure)
+          assert (failure["type"] == "missing") == (invalid_field not in invalid), (route, failure)
+        else:
+          raise AssertionError(f"{route} accepted an invalid {invalid_field}")
+    return result
+
+  configuration = {
+    "config": {
+      "inputs": [],
+      "trigger": {"type": "manual"},
+      "pursuit": {"destinations": {}, "steps": []},
+      "completion": {},
+    },
+  }
+  state = {
+    "published_version": None,
+    "draft_revision": 0,
+    "has_draft": False,
+    "is_dirty": False,
+    "publication": None,
+    "published": configuration,
+    "draft": None,
+  }
+  config_path = f"/api/public/v1/automations/{ID}/configuration/"
+  retrieved = await check_response(
+    ("GET", config_path),
+    lambda client: client.automations.configuration_retrieve(ID),
+    state,
+    "draft",
+    control=({**state, "published": None}, "published"),
+  )
+  assert retrieved.draft is None and retrieved.publication is None
+
+  updated = await check_response(
+    ("PUT", config_path),
+    lambda client: client.automations.configuration_update(
+      ID,
+      expected_draft_revision=0,
+      configuration=StrategyConfiguration.model_validate(configuration),
+    ),
+    {**state, "draft_revision": 1, "has_draft": True, "is_dirty": True, "draft": configuration},
+    "draft",
+  )
+  assert isinstance(updated.draft, StrategyConfiguration)
+  assert updated.draft.config.trigger.type == "manual" and updated.publication is None
+
+  published = await check_response(
+    ("POST", f"{config_path}publish/"),
+    lambda client: client.automations.configuration_publish_create(
+      ID, expected_draft_revision=1, idempotency_key="publish-mock"
+    ),
+    {
+      **state,
+      "published_version": 1,
+      "draft_revision": 1,
+      "publication": {"id": ACTION, "status": "published", "error_code": "", "error_message": ""},
+    },
+    "draft",
+  )
+  assert published.draft is None and published.publication.status == "published"
+
+  session_route = ("GET", f"/api/public/v1/pipedream/connect-sessions/{ID}/")
+  pending = await check_response(
+    session_route,
+    lambda client: client.pipedream.connect_sessions_retrieve(ID),
+    {"status": "pending", "connection": None},
+    "connection",
+    control=({"connection": None}, "status"),
+  )
+  assert pending.status == "pending" and pending.connection is None
+  connected = await check_response(
+    session_route,
+    lambda client: client.pipedream.connect_sessions_retrieve(ID),
+    {
+      "status": "connected",
+      "connection": {
+        "id": ACTION,
+        "name": "Sample Pipedream connection",
+        "provider": "pipedream",
+        "environment": "test",
+        "status": "active",
+        "external_app_key": "example",
+        "external_app_name": "Example",
+        "external_account_id": "example-account",
+        "validated_at": None,
+        "error_code": "",
+        "webhook_url": None,
+      },
+    },
+    "connection",
+  )
+  assert connected.status == "connected" and connected.connection.id == ACTION
+
+
 with httpx.Client(transport=httpx.MockTransport(response_for)) as http:
-  sdk = TremiApi(token="mock-token", httpx_client=http)
+  sdk = TremiApi(token=KEYS["live"], httpx_client=http)
   source = json.loads(files("tremi_sdk").joinpath("provenance.json").read_text())
   if source["source_ref"] == "bootstrap":
     assert sdk.example.synthetic_sdk_probe().status == "ok"
     expected_host = "api.example.test"
     overridden = TremiApi(
-      token="mock-token", base_url="https://api.example.test", httpx_client=http
+      token=KEYS["local"], base_url="https://api.example.test", httpx_client=http
     )
     assert overridden.example.synthetic_sdk_probe().status == "ok"
     raise SystemExit(0)
@@ -88,15 +225,16 @@ with httpx.Client(transport=httpx.MockTransport(response_for)) as http:
   assert page.count == 0 and page.next is None and page.previous is None
   assert len(requests[("/api/public/v1/automations/", None)]) == 1
 
+  metadata = json.dumps({"source": {"system": "crm"}, "reviewed": False})
   queried = sdk.runs.list(
-    metadata={"external_id": "0012"},
+    metadata=metadata,
     ordering=["-created_at", "updated_at"],
     status=["active", "completed"],
   )
   assert queried.count == 0
   params = requests[("/api/public/v1/runs/", None)][0]["query"]
   expected = [
-    ("metadata[external_id]", "0012"),
+    ("metadata", metadata),
     ("ordering", "-created_at,updated_at"),
     ("status", "active"),
     ("status", "completed"),
@@ -104,8 +242,17 @@ with httpx.Client(transport=httpx.MockTransport(response_for)) as http:
 
   assert sorted(params) == sorted(expected), params
 
+  assert sdk.run_groups.list(metadata=metadata).count == 0
+  assert requests[("/api/public/v1/run-groups/", None)][-1]["query"] == [("metadata", metadata)]
+
+  update = {"source": {"system": "crm"}, "values": ["0012", False, 0, None]}
+  assert sdk.runs.metadata_partial_update(RUN, metadata=update).metadata == update
+  assert sdk.run_groups.metadata_partial_update(RUN, metadata=update).metadata == update
+  for path in (RUN_METADATA_PATH, GROUP_METADATA_PATH):
+    assert requests[(path, None)][-1]["body"] == {"metadata": update}
+
   expected_host = "api.example.test"
-  overridden = TremiApi(token="mock-token", base_url="https://api.example.test", httpx_client=http)
+  overridden = TremiApi(token=KEYS["local"], base_url="https://api.example.test", httpx_client=http)
   assert overridden.automations.list(limit=10).count == 0
   expected_host = "app.tremi.ai"
 
@@ -154,11 +301,15 @@ with httpx.Client(transport=httpx.MockTransport(response_for)) as http:
   disabled_rerun_attempts = len(requests[(RERUN_PATH, None)]) - default_rerun_attempts
   assert disabled_rerun_attempts == 1
 
+for client_type in (TremiApi, AsyncTremiApi):
+  asyncio.run(check_nullable_responses(client_type))
+
 print(
   json.dumps(
     {
       "default_host_verified_via_mock": "https://app.tremi.ai",
       "nullable_pagination": True,
+      "nullable_configuration_and_connect_sessions": ["sync", "async"],
       "query_wire": params,
       "query_matches_contract": sorted(params) == sorted(expected),
       "url_override_verified_via_mock": "https://api.example.test",

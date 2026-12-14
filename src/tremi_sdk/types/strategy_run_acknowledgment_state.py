@@ -6,7 +6,7 @@ from .utils.base_model import BaseModel
 
 
 class StrategyRunAcknowledgmentState(BaseModel):
-    """Safe release eligibility and the confirmation required for a manual retry.
+    """Safe release eligibility and confirmation required for retrying failed effects.
 
     :param can_acknowledge: Whether the current review revision can be acknowledged.
     :type can_acknowledge: bool

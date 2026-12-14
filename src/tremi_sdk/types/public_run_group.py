@@ -16,8 +16,8 @@ class PublicRunGroup(BaseModel):
     :type id: str, optional
     :param name: Display name used to identify the selected resource to a person., defaults to None
     :type name: str, optional
-    :param metadata: String keys and values attached to the whole batch at submission. Individual runs in the batch can carry their own separate metadata., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: Current caller-owned JSON metadata attached to the whole batch. Individual runs in the batch can carry their own separate metadata., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param automation_id: UUID of the automation that owns this resource or configuration., defaults to None
     :type automation_id: str, optional
     :param automation_name: Display name of the automation at the time represented by this response., defaults to None
@@ -66,9 +66,9 @@ class PublicRunGroup(BaseModel):
         default=None,
         description="Display name used to identify the selected resource to a person.",
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="String keys and values attached to the whole batch at submission. Individual runs in the batch can carry their own separate metadata.",
+        description="Current caller-owned JSON metadata attached to the whole batch. Individual runs in the batch can carry their own separate metadata.",
     )
     automation_id: Optional[str] = Field(
         default=None,

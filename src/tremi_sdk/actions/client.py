@@ -4,6 +4,18 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.actions_skip_create_forbidden_response import (
+    ActionsSkipCreateForbiddenResponse_adapter,
+)
+from ..types.actions_resume_create_forbidden_response import (
+    ActionsResumeCreateForbiddenResponse_adapter,
+)
+from ..types.actions_resume_create_bad_request_response import (
+    ActionsResumeCreateBadRequestResponse_adapter,
+)
+from ..types.actions_rerun_create_forbidden_response import (
+    ActionsRerunCreateForbiddenResponse_adapter,
+)
 from ..types.actions_rerun_create_bad_request_response import (
     ActionsRerunCreateBadRequestResponse_adapter,
 )
@@ -11,10 +23,17 @@ from ..types import (
     ActionReplacementError,
     ActionSkipRequest,
     ActionsRerunCreateBadRequestResponse,
+    ActionsRerunCreateForbiddenResponse,
+    ActionsRerunCreateRequest,
     ActionsRerunCreateServiceUnavailableResponse,
+    ActionsResumeCreateBadRequestResponse,
+    ActionsResumeCreateForbiddenResponse,
+    ActionsSkipCreateForbiddenResponse,
     ApiErrorDetail,
     PublicActionExecution,
     PublicActionSkipContext,
+    PublicApiSuspensionError,
+    StrategyActionExecutionResumeRequest,
 )
 from ..net.transport.serializer import Serializer
 from ..net.transport.http_response import HttpResponse
@@ -40,6 +59,7 @@ class ActionsClient(BaseService):
         self._raw_client = self.with_raw_response
         self._retrieve_config: SdkConfig = {}
         self._rerun_create_config: SdkConfig = {}
+        self._resume_create_config: SdkConfig = {}
         self._skip_retrieve_config: SdkConfig = {}
         self._skip_create_config: SdkConfig = {}
 
@@ -61,6 +81,16 @@ class ActionsClient(BaseService):
         :return: The service instance for method chaining.
         """
         self._rerun_create_config = config
+        return self
+
+    def set_resume_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for resume_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._resume_create_config = config
         return self
 
     def set_skip_retrieve_config(self, config: SdkConfig):
@@ -165,7 +195,7 @@ class ActionsClient(BaseService):
         self, action_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicActionExecution:
         """
-        Deliberately replay one eligible action. Each accepted request can execute again.
+        Deliberately replay one eligible action with no body or an empty object. Each accepted replay can repeat the external effect.
 
         Minimum key scope is **Read/Run**.
 
@@ -180,6 +210,7 @@ class ActionsClient(BaseService):
         Returns
         -------
         PublicActionExecution
+            The newly created replay.
 
         Examples
         --------
@@ -199,6 +230,10 @@ class ActionsClient(BaseService):
             self._rerun_create_config, request_options
         )
 
+        request_body = ActionsRerunCreateRequest()
+        Validator(ActionsRerunCreateRequest).is_optional().validate(
+            request_body, "request_body"
+        )
         serialized_request = (
             Serializer(
                 f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/actions/{{action_id}}/rerun/",
@@ -207,12 +242,99 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicActionExecution,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicActionExecution.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicActionExecution, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def resume_create(
+        self,
+        action_id: str,
+        *,
+        suspension_paused_at: str,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicActionExecution:
+        """
+        After organization reinstatement, continue the original action using its saved request and schedule. Send its exact suspension pause timestamp. Repeating the same request returns the original execution. A separate credit hold continues to apply.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        action_id : str
+            UUID of a specific action execution. Obtain it from the action list for the run.
+
+        suspension_paused_at : str
+            The exact pause timestamp returned by Get an action execution.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicActionExecution
+            The existing execution after resume.
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.actions.resume_create(
+            action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            suspension_paused_at="2026-12-12T09:03:00.987654Z",
+        )
+        """
+
+        Validator(str).validate(action_id, "action_id")
+
+        resolved_config = self._get_resolved_config(
+            self._resume_create_config, request_options
+        )
+
+        request_body = StrategyActionExecutionResumeRequest(
+            suspension_paused_at=suspension_paused_at
+        )
+        Validator(StrategyActionExecutionResumeRequest).validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/actions/{{action_id}}/resume/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("action_id", action_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(409, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
         )
 
         response, status, content = self.send_request(serialized_request)
@@ -346,8 +468,8 @@ class ActionsClient(BaseService):
         )
         client.actions.skip_create(
             action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            analysis_revision=7,
-            acknowledgment_revision=1,
+            analysis_revision=5,
+            acknowledgment_revision=10,
             observed_action_version="observed_action_version",
         )
         """
@@ -379,7 +501,6 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -431,6 +552,21 @@ class RawActionsClient:
     ) -> HttpResponse[PublicActionExecution]:
         data = ActionsClient.rerun_create(
             self._client, action_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def resume_create(
+        self,
+        action_id: str,
+        *,
+        suspension_paused_at: str,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicActionExecution]:
+        data = ActionsClient.resume_create(
+            self._client,
+            action_id,
+            suspension_paused_at=suspension_paused_at,
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
@@ -529,7 +665,7 @@ class AsyncActionsClient(ActionsClient):
         self, action_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicActionExecution]:  # type: ignore[override]
         """
-        Deliberately replay one eligible action. Each accepted request can execute again.
+        Deliberately replay one eligible action with no body or an empty object. Each accepted replay can repeat the external effect.
 
         Minimum key scope is **Read/Run**.
 
@@ -544,6 +680,7 @@ class AsyncActionsClient(ActionsClient):
         Returns
         -------
         PublicActionExecution
+            The newly created replay.
 
         Examples
         --------
@@ -566,6 +703,60 @@ class AsyncActionsClient(ActionsClient):
         """
         return to_async(super().rerun_create)(
             action_id, request_options=request_options
+        )
+
+    def resume_create(
+        self,
+        action_id: str,
+        *,
+        suspension_paused_at: str,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicActionExecution]:  # type: ignore[override]
+        """
+        After organization reinstatement, continue the original action using its saved request and schedule. Send its exact suspension pause timestamp. Repeating the same request returns the original execution. A separate credit hold continues to apply.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        action_id : str
+            UUID of a specific action execution. Obtain it from the action list for the run.
+
+        suspension_paused_at : str
+            The exact pause timestamp returned by Get an action execution.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicActionExecution
+            The existing execution after resume.
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.actions.resume_create(
+                action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                suspension_paused_at="2026-12-12T09:03:00.987654Z",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().resume_create)(
+            action_id,
+            suspension_paused_at=suspension_paused_at,
+            request_options=request_options,
         )
 
     def skip_retrieve(
@@ -664,8 +855,8 @@ class AsyncActionsClient(ActionsClient):
         async def main() -> None:
             await client.actions.skip_create(
                 action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                analysis_revision=7,
-                acknowledgment_revision=1,
+                analysis_revision=5,
+                acknowledgment_revision=10,
                 observed_action_version="observed_action_version",
             )
 
@@ -710,6 +901,21 @@ class AsyncRawActionsClient:
     ) -> HttpResponse[PublicActionExecution]:
         data = await AsyncActionsClient.rerun_create(
             self._client, action_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def resume_create(
+        self,
+        action_id: str,
+        *,
+        suspension_paused_at: str,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicActionExecution]:
+        data = await AsyncActionsClient.resume_create(
+            self._client,
+            action_id,
+            suspension_paused_at=suspension_paused_at,
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 

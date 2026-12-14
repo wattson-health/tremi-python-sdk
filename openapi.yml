@@ -9,12 +9,18 @@ info:
 
     1. [Create an organization API key](https://app.tremi.ai/settings/api) and choose the scope you need.
     2. Send the key in the `Authorization: Bearer <key>` header.
-    3. [List your automations](#tag/automations/operation/automations_list) to verify access.
+    3. Optionally [get your organization](#tag/organization/operation/organization_retrieve) to confirm the workspace and key scope, and find the hosted app URL.
+
+    Organization API keys issued on local, staging, and production deployments start with
+    `wk_local_`, `wk_staging_`, and `wk_live_` respectively. Use the key with its issuing
+    deployment. Environment-aware SDKs use these prefixes to choose the API origin. Keys without an
+    environment prefix are invalid. Rotate them in **Settings → API access** and replace
+    the stored key in each integration. Adding a prefix to an old key will not work.
 
     ### Key scopes
 
     - **Read** lets you view automations, runs, groups, actions, results, dispatches, and communication content.
-    - **Read/Run** also lets you start or schedule runs, manage groups, and review or correct results.
+    - **Read/Run** also lets you start or schedule runs, edit run and group metadata, manage groups, and review or correct results.
     - **Read/Run/Create** also lets you edit drafts, connect providers, configure actions and triggers,
       and publish or read saved versions.
 
@@ -36,11 +42,36 @@ info:
        [read its analysis](#tag/runs/operation/runs_analysis_retrieve), or
        [inspect its actions](#tag/runs/operation/runs_actions_list).
 
+    ### Resource events
+
+    Receive organization resource changes on `wss://app.tremi.ai/ws/api/public/v1/events/`.
+    Send `{"type":"authenticate","api_key":"<your-key>"}` as the first frame.
+    After `{"type":"ready","version":1}`, subscribe locally through an SDK listener or consume
+    `resource.changed` frames directly. Each frame carries a public resource name and optional ID.
+    The key must have the same scope and object access required by the REST read.
+
+    Read keys receive actions, automations, communication records, organization, run dispatches, run
+    groups, and runs. A run dispatch event carries the owning run ID when an ID is present. Use it to
+    [list that run's dispatches](#tag/runs/operation/runs_dispatches_list).
+    Read/Run/Create keys also receive automation configurations, configured capabilities, and connections.
+
+    Use the SDK's ready callback to refresh current state after initial authentication and each reconnect.
+    Client-visible close codes `4400`, `4401`, and `4403` mark terminal protocol, key, or availability failures.
+    Retry after the connection recycles (`4500`) or a handshake must be retried (`4503`).
+    Events are best-effort hints. When there is no ID, refresh the relevant collection or any resources
+    you are already tracking. Keep caller-supplied keys out of deployed browser and extension assets.
+
+    [Events wire schema](/api/public/v1/events-schema/)
+
     ### Error responses
 
     Check the HTTP status and the example for the operation that failed. A response may include
     a `detail` message, field errors, or a structured result such as a batch validation preview.
     When `Retry-After` is present, wait the indicated number of seconds before trying again.
+
+    A valid key receives HTTP 403 with `code: public_api_suspended` on REST and MCP while public API
+    access is suspended. Invalid, expired, and revoked keys still receive HTTP 401. Event subscriptions
+    close with `unavailable` and code `4403` while the organization cannot use the API.
 
     Use the method shown for the operation. An unsupported method can return `405 Method Not Allowed`.
     Unexpected service or infrastructure failures, such as an HTTP 500, can return a different response format.
@@ -118,6 +149,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -141,7 +184,7 @@ paths:
     post:
       operationId: actions_rerun_create
       description: |-
-        Deliberately replay one eligible action. Each accepted request can execute again.
+        Deliberately replay one eligible action with no body or an empty object. Each accepted replay can repeat the external effect.
 
         Minimum key scope is **Read/Run**.
       summary: Rerun an action
@@ -156,6 +199,14 @@ paths:
           list for the run.
       tags:
       - actions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: An empty object requests a deliberate replay.
+              additionalProperties: false
+              maxProperties: 0
       security:
       - organizationApiKeyAuth: []
       responses:
@@ -164,13 +215,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicActionExecution'
-          description: ''
+          description: The newly created replay.
         '400':
           content:
             application/json:
               schema:
                 anyOf:
                 - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
                 - type: object
                   required:
                   - detail
@@ -184,8 +248,19 @@ paths:
                       $ref: '#/components/schemas/PublicActionExecution'
                       description: Policy governing when the action can run and how
                         it retries.
-          description: The action cannot be rerun, or the provider rejected the new
-            attempt.
+              examples:
+                MalformedJSON:
+                  value:
+                    detail: 'JSON parse error - Expecting property name enclosed in
+                      double quotes: line 1 column 2 (char 1)'
+                  summary: Malformed JSON
+                RerunBodyContainsFields:
+                  value:
+                    detail: Rerun accepts an empty request. Use Resume for paused
+                      actions.
+                  summary: Rerun body contains fields
+          description: The request contains fields, the action cannot be rerun, or
+            the provider rejects the replay.
         '503':
           content:
             application/json:
@@ -254,13 +329,213 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedContentType:
+                  value:
+                    detail: Unsupported media type "text/plain" in request.
+                  summary: Unsupported content type
+          description: The request body is not sent as JSON.
+        '429':
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying, when a wait time is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                RequestRateLimitExceeded:
+                  value:
+                    detail: Request was throttled. Expected available in 60 seconds.
+                  summary: Request rate limit exceeded
+          description: The request rate limit was exceeded.
+        default:
+          description: An unexpected error occurred. The response format can vary.
+      x-required-scope: read_run
+  /api/public/v1/actions/{action_id}/resume/:
+    post:
+      operationId: actions_resume_create
+      description: |-
+        After organization reinstatement, continue the original action using its saved request and schedule. Send its exact suspension pause timestamp. Repeating the same request returns the original execution. A separate credit hold continues to apply.
+
+        Minimum key scope is **Read/Run**.
+      summary: Resume a suspended manual action
+      parameters:
+      - in: path
+        name: action_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: UUID of a specific action execution. Obtain it from the action
+          list for the run.
+      tags:
+      - actions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StrategyActionExecutionResumeRequest'
+            examples:
+              ResumeTheOriginalManualAction:
+                value:
+                  suspension_paused_at: '2026-12-12T09:03:00.987654Z'
+                summary: Resume the original manual action
+        required: true
+      security:
+      - organizationApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicActionExecution'
+          description: The existing execution after resume.
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                MalformedJSON:
+                  value:
+                    detail: 'JSON parse error - Expecting property name enclosed in
+                      double quotes: line 1 column 2 (char 1)'
+                  summary: Malformed JSON
+                InvalidResumeCommand:
+                  value:
+                    detail: Supply the exact suspension_paused_at timestamp.
+                  summary: Invalid resume command
+          description: The timestamp is missing or invalid, or this action cannot
+            be resumed.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                StaleActionPause:
+                  value:
+                    detail: This action was paused again. Refresh before resuming.
+                  summary: Stale action pause
+                StaleResume:
+                  value:
+                    detail: Organization access changed. Review the current work and
+                      try again.
+                  summary: Stale resume
+          description: A later suspension changed the action's pause or organization
+            access.
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                enum:
+                - Bearer
+              description: Bearer authentication challenge.
+              required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                MissingOrganizationKey:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: Missing organization key
+                InvalidOrganizationKey:
+                  value:
+                    detail: Invalid organization API key.
+                  summary: Invalid organization key
+          description: Missing or invalid organization API key.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                NotFound:
+                  value:
+                    detail: Not found.
+                  summary: Not found
+          description: The resource is unavailable to this caller or the API is unavailable.
+        '406':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedAcceptHeader:
+                  value:
+                    detail: Could not satisfy the request Accept header.
+                  summary: Unsupported Accept header
+          description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+                InsufficientKeyScope:
+                  value:
+                    detail: You do not have permission to perform this action.
+                  summary: Insufficient key scope
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedContentType:
+                  value:
+                    detail: Unsupported media type "text/plain" in request.
+                  summary: Unsupported content type
+          description: The request body is not sent as JSON.
         '429':
           headers:
             Retry-After:
@@ -353,6 +628,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -488,13 +775,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -584,13 +879,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks permission to read automations.
+          description: The organization's public API access is suspended. The key
+            lacks permission to read automations.
         '404':
           content:
             application/json:
@@ -645,7 +948,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PublicAutomationCreate'
+              $ref: '#/components/schemas/PublicAutomationCreateRequest'
             examples:
               DraftAutomation:
                 value:
@@ -756,13 +1059,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -892,6 +1203,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -933,7 +1256,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedPublicAutomationMetadata'
+              $ref: '#/components/schemas/PatchedPublicAutomationMetadataRequest'
       security:
       - organizationApiKeyAuth: []
       responses:
@@ -992,13 +1315,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -1159,13 +1490,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -1378,13 +1717,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -1482,13 +1829,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -1622,13 +1977,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -1780,13 +2143,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -1930,13 +2301,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -2081,13 +2460,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -2206,13 +2593,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -2329,13 +2724,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -2437,13 +2840,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -2504,7 +2915,7 @@ paths:
     post:
       operationId: automations_runs_create
       description: |-
-        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
 
         Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
 
@@ -2630,13 +3041,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks permission to run automations.
+          description: The organization's public API access is suspended. The key
+            lacks permission to run automations.
         '404':
           content:
             application/json:
@@ -2794,13 +3213,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -2943,13 +3370,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -3154,13 +3589,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -3333,13 +3776,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -3501,13 +3952,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -3684,13 +4143,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -3880,13 +4347,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -3974,13 +4449,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -4073,6 +4556,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -4293,13 +4788,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -4352,7 +4855,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PublicConfiguredCapability'
+              $ref: '#/components/schemas/PublicConfiguredCapabilityRequest'
         required: true
       security:
       - organizationApiKeyAuth: []
@@ -4412,13 +4915,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -4552,13 +5063,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -4600,7 +5119,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedPublicConfiguredCapability'
+              $ref: '#/components/schemas/PatchedPublicConfiguredCapabilityRequest'
       security:
       - organizationApiKeyAuth: []
       responses:
@@ -4659,13 +5178,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -4845,13 +5372,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -5074,13 +5609,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -5256,13 +5799,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -5370,13 +5921,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -5515,13 +6074,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '415':
           content:
             application/json:
@@ -5670,13 +6237,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -5696,6 +6271,121 @@ paths:
         default:
           description: An unexpected error occurred. The response format can vary.
       x-required-scope: read_run_create
+  /api/public/v1/organization/:
+    get:
+      operationId: organization_retrieve
+      description: |-
+        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
+
+        Minimum key scope is **Read**.
+      summary: Get your organization
+      tags:
+      - organization
+      security:
+      - organizationApiKeyAuth: []
+      responses:
+        '200':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: The value is no-store because the response describes the
+                caller's API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicOrganization'
+              examples:
+                OrganizationAndCallingKey:
+                  value:
+                    id: a1841527-1a36-4b6e-a82e-dc3129b986f3
+                    name: Example Workspace
+                    timezone: US/Eastern
+                    access_key:
+                      name: Run dashboard
+                      scope: read
+                      expires_at: null
+                    environment:
+                      name: staging
+                      app_url: https://staging.tremi.ai
+                  summary: Organization and calling key
+          description: ''
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                enum:
+                - Bearer
+              description: Bearer authentication challenge.
+              required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                MissingOrganizationKey:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: Missing organization key
+                InvalidOrganizationKey:
+                  value:
+                    detail: Invalid organization API key.
+                  summary: Invalid organization key
+          description: Missing or invalid organization API key.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                NotFound:
+                  value:
+                    detail: Not found.
+                  summary: Not found
+          description: The API is unavailable.
+        '406':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedAcceptHeader:
+                  value:
+                    detail: Could not satisfy the request Accept header.
+                  summary: Unsupported Accept header
+          description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
+        '429':
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying, when a wait time is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                RequestRateLimitExceeded:
+                  value:
+                    detail: Request was throttled. Expected available in 60 seconds.
+                  summary: Request rate limit exceeded
+          description: The request rate limit was exceeded.
+        default:
+          description: An unexpected error occurred. The response format can vary.
+      x-required-scope: read
   /api/public/v1/pipedream/accounts/sync/:
     post:
       operationId: pipedream_accounts_sync_create
@@ -5781,13 +6471,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -5923,13 +6621,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -6037,13 +6743,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -6147,13 +6861,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -6274,6 +6996,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -6365,6 +7099,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -6490,13 +7236,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -6660,13 +7414,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -6832,13 +7594,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -6926,16 +7696,16 @@ paths:
       - in: query
         name: metadata
         schema:
-          type: object
-          additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
-        description: Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012.
-          All supplied pairs must match. Encode keys and values as query parameters.
-          Send each nonempty key once, without nested brackets.
-        explode: true
-        style: deepObject
+          type: string
+        description: URL-encoded JSON object for typed or nested matches. Every supplied
+          value must be contained in saved metadata. Objects may have extra keys.
+          Arrays may have extra elements, and element order and duplicates do not
+          affect the match. A JSON string is distinct from a number, boolean or null.
+          Send one metadata filter per request.
+        examples:
+          NestedMetadataFilter:
+            value: '{"source":{"system":"crm"},"tags":["follow-up"],"reviewed":false}'
+            summary: Nested metadata filter
       - name: offset
         required: false
         in: query
@@ -7048,6 +7818,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '400':
           content:
             application/json:
@@ -7160,6 +7942,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -7256,13 +8050,191 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
+        '429':
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying, when a wait time is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                RequestRateLimitExceeded:
+                  value:
+                    detail: Request was throttled. Expected available in 60 seconds.
+                  summary: Request rate limit exceeded
+          description: The request rate limit was exceeded.
+        default:
+          description: An unexpected error occurred. The response format can vary.
+      x-required-scope: read_run
+  /api/public/v1/run-groups/{group_id}/metadata/:
+    patch:
+      operationId: run_groups_metadata_partial_update
+      description: |-
+        Set caller-chosen metadata keys on this run group at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+
+        Minimum key scope is **Read/Run**.
+      summary: Update run group metadata
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: UUID of the run group. Use the group_id returned by batch submission
+          or the id from the run group list.
+      tags:
+      - run-groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRunMetadataPatch'
+            examples:
+              IntegrationProcessingDetails:
+                value:
+                  metadata:
+                    reviewed: true
+                    source:
+                      record_id: '0012'
+                summary: Integration processing details
+      security:
+      - organizationApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunMetadataPatch'
+              examples:
+                IntegrationProcessingDetails:
+                  value:
+                    metadata:
+                      reviewed: true
+                      source:
+                        record_id: '0012'
+                  summary: Integration processing details
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                MetadataIsNotAnObject:
+                  value:
+                    metadata:
+                    - Metadata must be a JSON object.
+                  summary: Metadata is not an object
+          description: The request is malformed or metadata could not be stored as
+            a JSON object.
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                enum:
+                - Bearer
+              description: Bearer authentication challenge.
+              required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                MissingOrganizationKey:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: Missing organization key
+                InvalidOrganizationKey:
+                  value:
+                    detail: Invalid organization API key.
+                  summary: Invalid organization key
+          description: Missing or invalid organization API key.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                NotFound:
+                  value:
+                    detail: Not found.
+                  summary: Not found
+          description: The resource is unavailable to this caller or the API is unavailable.
+        '406':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedAcceptHeader:
+                  value:
+                    detail: Could not satisfy the request Accept header.
+                  summary: Unsupported Accept header
+          description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+                InsufficientKeyScope:
+                  value:
+                    detail: You do not have permission to perform this action.
+                  summary: Insufficient key scope
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedContentType:
+                  value:
+                    detail: Unsupported media type "text/plain" in request.
+                  summary: Unsupported content type
+          description: The request body is not sent as JSON.
         '429':
           headers:
             Retry-After:
@@ -7359,13 +8331,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -7413,6 +8393,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicRunGroupAction'
           description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                StaleResume:
+                  value:
+                    detail: Organization access changed. Review the current work and
+                      try again.
+                  summary: Stale resume
+          description: The organization was reinstated after the request began. Review
+            the group before retrying.
         '401':
           headers:
             WWW-Authenticate:
@@ -7462,13 +8455,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -7573,6 +8574,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -7622,16 +8635,16 @@ paths:
       - in: query
         name: metadata
         schema:
-          type: object
-          additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
-        description: Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012.
-          All supplied pairs must match. Encode keys and values as query parameters.
-          Send each nonempty key once, without nested brackets.
-        explode: true
-        style: deepObject
+          type: string
+        description: URL-encoded JSON object for typed or nested matches. Every supplied
+          value must be contained in saved metadata. Objects may have extra keys.
+          Arrays may have extra elements, and element order and duplicates do not
+          affect the match. A JSON string is distinct from a number, boolean or null.
+          Send one metadata filter per request.
+        examples:
+          NestedMetadataFilter:
+            value: '{"source":{"system":"crm"},"tags":["follow-up"],"reviewed":false}'
+            summary: Nested metadata filter
       - name: offset
         required: false
         in: query
@@ -7742,6 +8755,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '400':
           content:
             application/json:
@@ -7854,6 +8879,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -7877,7 +8914,7 @@ paths:
     post:
       operationId: runs_acknowledge_create
       description: |-
-        Acknowledge or retry without allowing stale requests to release new work.
+        Release the displayed follow-up actions. If a previously acknowledged stage was paused by organization suspension, this continues its pending or scheduled work. Earlier failures keep their recorded outcomes. Confirm possible duplicate effects only when the run's acknowledgment state requires it for a retry.
 
         Minimum key scope is **Read/Run**.
       summary: Acknowledge a run review
@@ -7918,8 +8955,13 @@ paths:
                     detail: Analysis changed. Refresh and review the values before
                       acknowledging.
                   summary: Analysis changed
-          description: The review state changed or possible duplicate effects need
-            confirmation.
+                StaleAcknowledgment:
+                  value:
+                    detail: Organization access changed. Review the current work and
+                      try again.
+                  summary: Stale acknowledgment
+          description: The review state or organization access changed, or a retry
+            needs confirmation.
         '401':
           headers:
             WWW-Authenticate:
@@ -7969,13 +9011,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -8117,6 +9167,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -8209,6 +9271,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -8321,13 +9395,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -8461,13 +9543,21 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '429':
           headers:
             Retry-After:
@@ -8572,6 +9662,18 @@ paths:
                     detail: Could not satisfy the request Accept header.
                   summary: Unsupported Accept header
           description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicApiSuspensionError'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+          description: The organization's public API access is suspended.
         '429':
           headers:
             Retry-After:
@@ -8591,14 +9693,14 @@ paths:
         default:
           description: An unexpected error occurred. The response format can vary.
       x-required-scope: read
-  /api/public/v1/runs/{run_id}/resume-review/:
-    post:
-      operationId: runs_resume_review_create
+  /api/public/v1/runs/{run_id}/metadata/:
+    patch:
+      operationId: runs_metadata_partial_update
       description: |-
-        Resume the displayed gate without retrying earlier actions.
+        Set caller-chosen metadata keys on this run at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
 
         Minimum key scope is **Read/Run**.
-      summary: Resume a run after review
+      summary: Update run metadata
       parameters:
       - in: path
         name: run_id
@@ -8614,8 +9716,15 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StrategyRunResumeReview'
-        required: true
+              $ref: '#/components/schemas/PatchedRunMetadataPatch'
+            examples:
+              IntegrationProcessingDetails:
+                value:
+                  metadata:
+                    reviewed: true
+                    source:
+                      record_id: '0012'
+                summary: Integration processing details
       security:
       - organizationApiKeyAuth: []
       responses:
@@ -8623,21 +9732,43 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PublicAutomationRun'
+                $ref: '#/components/schemas/RunMetadataPatch'
+              examples:
+                IntegrationProcessingDetails:
+                  value:
+                    metadata:
+                      reviewed: true
+                      source:
+                        record_id: '0012'
+                  summary: Integration processing details
           description: ''
-        '409':
+        '400':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
               examples:
-                ReviewStateChanged:
+                MetadataIsNotAnObject:
                   value:
-                    detail: Workflow results or acknowledgment changed. Refresh and
-                      review them before resuming.
-                  summary: Review state changed
-          description: Review state changed, actions are cancelled, or an action is
-            still finishing.
+                    metadata:
+                    - Metadata must be a JSON object.
+                  summary: Metadata is not an object
+          description: The request is malformed or metadata could not be stored as
+            a JSON object.
         '401':
           headers:
             WWW-Authenticate:
@@ -8687,13 +9818,167 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
               examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
                 InsufficientKeyScope:
                   value:
                     detail: You do not have permission to perform this action.
                   summary: Insufficient key scope
-          description: The key lacks the required scope.
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedContentType:
+                  value:
+                    detail: Unsupported media type "text/plain" in request.
+                  summary: Unsupported content type
+          description: The request body is not sent as JSON.
+        '429':
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying, when a wait time is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                RequestRateLimitExceeded:
+                  value:
+                    detail: Request was throttled. Expected available in 60 seconds.
+                  summary: Request rate limit exceeded
+          description: The request rate limit was exceeded.
+        default:
+          description: An unexpected error occurred. The response format can vary.
+      x-required-scope: read_run
+  /api/public/v1/runs/{run_id}/resume-review/:
+    post:
+      operationId: runs_resume_review_create
+      description: |-
+        Resume the displayed gate without retrying earlier actions.
+
+        Minimum key scope is **Read/Run**.
+      summary: Resume a run after review
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: UUID of the automation run. Use the id returned when you start
+          or list runs, or the run_id from a batch row.
+      tags:
+      - runs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StrategyRunResumeReview'
+        required: true
+      security:
+      - organizationApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicAutomationRun'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                ReviewStateChanged:
+                  value:
+                    detail: Workflow results or acknowledgment changed. Refresh and
+                      review them before resuming.
+                  summary: Review state changed
+                StaleReviewApproval:
+                  value:
+                    detail: Organization access changed. Review the current work and
+                      try again.
+                  summary: Stale review approval
+          description: Review state or organization access changed, actions are cancelled,
+            or an action is still finishing.
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                enum:
+                - Bearer
+              description: Bearer authentication challenge.
+              required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                MissingOrganizationKey:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: Missing organization key
+                InvalidOrganizationKey:
+                  value:
+                    detail: Invalid organization API key.
+                  summary: Invalid organization key
+          description: Missing or invalid organization API key.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                NotFound:
+                  value:
+                    detail: Not found.
+                  summary: Not found
+          description: The resource is unavailable to this caller or the API is unavailable.
+        '406':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedAcceptHeader:
+                  value:
+                    detail: Could not satisfy the request Accept header.
+                  summary: Unsupported Accept header
+          description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+                InsufficientKeyScope:
+                  value:
+                    detail: You do not have permission to perform this action.
+                  summary: Insufficient key scope
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
         '400':
           content:
             application/json:
@@ -8762,6 +10047,33 @@ components:
         * `known` - known
         * `mixed` - mixed
         * `unknown` - unknown
+    AccessKeyIdentity:
+      type: object
+      description: Describe the key used on the request without exposing its credential.
+      properties:
+        name:
+          type: string
+          description: Label assigned to this key in organization settings.
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ScopeEnum'
+          description: |-
+            Cumulative permission level granted to this key.
+
+            * `read` - Read
+            * `read_run` - Read/Run
+            * `read_run_create` - Read/Run/Create
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Instant at which this key stops authenticating, or null if
+            it has no expiry.
+      required:
+      - expires_at
+      - name
+      - scope
     ActionReplacementError:
       type: object
       description: Safe validation feedback locates missing data without echoing its
@@ -9245,11 +10557,11 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
-          description: String keys and values to store on the run created for this
-            selected row. Use these to associate the run with an external record.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          description: Caller-chosen keys and JSON values to store on the run created
+            for this selected row. Use these to associate the run with an external
+            record.
         scheduled_at:
           type:
           - string
@@ -11074,16 +12386,10 @@ components:
           items:
             $ref: '#/components/schemas/PublicRunGroupRow'
           description: Entries returned on this page or in the current discovery result.
-    PatchedPublicAutomationMetadata:
+    PatchedPublicAutomationMetadataRequest:
       type: object
-      description: Edit display metadata without changing the published executable
-        configuration.
+      description: Describe the writable metadata of an existing automation.
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-          description: Stable UUID for this Strategy resource.
         name:
           type: string
           description: Organization-visible name for this Strategy blueprint.
@@ -11091,40 +12397,15 @@ components:
         description:
           type: string
           description: Optional explanation of the objective and intended use.
-        status:
-          allOf:
-          - $ref: '#/components/schemas/Status082Enum'
-          readOnly: true
-          description: |-
-            Current authoring and activation lifecycle state.
-
-            * `draft` - Draft
-            * `activating` - Activating
-            * `enabled` - Enabled
-            * `activation_failed` - Activation failed
-            * `archived` - Archived
-        version:
-          type: integer
-          readOnly: true
-          description: Monotonic executable-config version managed by StrategyManager.
-    PatchedPublicConfiguredCapability:
+    PatchedPublicConfiguredCapabilityRequest:
       type: object
-      description: Discover or configure a reusable component without exposing provider
-        receipts.
+      description: Describe authored provider configuration fields for a reusable
+        capability.
       properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-          description: Stable UUID for this Strategy resource.
         connection:
           type: string
           format: uuid
           description: Authorized provider account used by this capability.
-        provider:
-          type: string
-          readOnly: true
-          description: Integration that owns the selected app, account or component.
         name:
           type: string
           description: Organization-visible name used in Strategy capability selectors.
@@ -11140,22 +12421,6 @@ components:
 
             * `event` - Event
             * `action` - Action
-        status:
-          allOf:
-          - $ref: '#/components/schemas/PublicConfiguredCapabilityStatusEnum'
-          readOnly: true
-          description: |-
-            Whether the capability is a draft, active, disabled, or archived.
-
-            * `draft` - Draft
-            * `active` - Active
-            * `disabled` - Disabled
-            * `archived` - Archived
-        version:
-          type: integer
-          readOnly: true
-          description: Monotonic provider-configuration version managed by the model
-            manager.
         app_key:
           type: string
           description: Provider-stable application identifier.
@@ -11196,10 +12461,18 @@ components:
           writeOnly: true
           description: Provider state token that links dependent option lookups to
             the configuration being edited.
-        activation_error_code:
-          type: string
-          readOnly: true
-          description: Stable non-secret code for the latest deployment failure.
+    PatchedRunMetadataPatch:
+      type: object
+      description: Carry the metadata updates that will replace the supplied top-level
+        values.
+      properties:
+        metadata:
+          type: object
+          additionalProperties:
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          description: Caller-chosen keys and JSON values. Each supplied value replaces
+            its prior value.
     PatchedStrategyAnalysisCorrection:
       type: object
       description: Atomically save additions and corrections against viewed revision
@@ -11445,6 +12718,14 @@ components:
             * `skipped` - Skipped
             * `exhausted` - Exhausted
             * `cancelled` - Cancelled
+        suspension_paused_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+          description: When organization suspension paused this manual request. The
+            organization may explicitly resume it after reinstatement.
         attempt_count:
           type: integer
           readOnly: true
@@ -11498,6 +12779,7 @@ components:
       - step_index
       - step_key
       - strategy_run
+      - suspension_paused_at
       - workflow_actions_cancelled
     PublicActionExecutionStatusEnum:
       enum:
@@ -11573,16 +12855,27 @@ components:
       - action_version
       - can_skip
       - unavailable_reason
-    PublicAutomationCreate:
+    PublicApiSuspensionError:
       type: object
-      description: Create a scoped draft using the same canonical configuration as
-        the builder.
+      description: Describe the shared suspension body returned for a verified key.
       properties:
-        id:
+        detail:
           type: string
-          format: uuid
-          readOnly: true
-          description: Stable UUID for this Strategy resource.
+          description: Explanation of the request failure in a form suitable for display
+            or logging.
+        code:
+          type: string
+          const: public_api_suspended
+          description: Identifies a valid key whose organization has suspended API
+            access.
+      required:
+      - code
+      - detail
+    PublicAutomationCreateRequest:
+      type: object
+      description: Describe the authored fields accepted when creating an automation
+        draft.
+      properties:
         name:
           type: string
           description: Organization-visible name for this Strategy blueprint.
@@ -11590,22 +12883,6 @@ components:
         description:
           type: string
           description: Optional explanation of the objective and intended use.
-        status:
-          allOf:
-          - $ref: '#/components/schemas/Status082Enum'
-          readOnly: true
-          description: |-
-            Current authoring and activation lifecycle state.
-
-            * `draft` - Draft
-            * `activating` - Activating
-            * `enabled` - Enabled
-            * `activation_failed` - Activation failed
-            * `archived` - Archived
-        version:
-          type: integer
-          readOnly: true
-          description: Monotonic executable-config version managed by StrategyManager.
         config:
           allOf:
           - $ref: '#/components/schemas/StrategyDraftConfigSchema'
@@ -11632,10 +12909,7 @@ components:
             without creating duplicates.
       required:
       - config
-      - id
       - name
-      - status
-      - version
     PublicAutomationDetail:
       type: object
       description: Expose published input metadata without disclosing draft configuration
@@ -11817,19 +13091,20 @@ components:
           description: Numbered, published automation configuration to execute or
             inspect.
         group_id:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uuid
           readOnly: true
-          description: UUID of the batch associated with these runs.
+          description: UUID of the containing batch, or null for a run outside a batch.
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
           readOnly: true
-          description: String keys and values supplied by the caller for this run.
-            Batch metadata is stored separately on the group.
+          description: Current caller-supplied metadata on this run. Keys map to JSON
+            values. Batch metadata is stored separately on the group.
         status:
           allOf:
           - $ref: '#/components/schemas/Status572Enum'
@@ -11975,12 +13250,11 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
           readOnly: true
-          description: Caller-supplied string pairs saved with this run. The same
-            values are available from the run list and detail endpoints.
+          description: Metadata supplied when starting this run, including on an exact
+            retry. Run list and detail return the current metadata.
         automation_id:
           type: string
           format: uuid
@@ -12043,11 +13317,10 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
-          description: Optional string pairs attached to this run for lookup or use
-            as external references.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          description: Optional caller-chosen keys and JSON values attached to this
+            run for lookup or use as external references.
         scheduled_at:
           type:
           - string
@@ -12107,12 +13380,11 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
           readOnly: true
-          description: The batch-level string pairs included in this preview. On submission,
-            they are stored on the group.
+          description: The batch-level JSON metadata included in this preview. On
+            submission, they are stored on the group.
         errors:
           type: array
           items:
@@ -12145,11 +13417,10 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
           readOnly: true
-          description: The row-level string pairs that will be attached to this run
+          description: The row-level JSON metadata that will be attached to this run
             if you submit the batch.
         errors:
           type: object
@@ -12195,10 +13466,10 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
-          description: Optional string pairs attached to the entire accepted batch.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          description: Optional caller-chosen keys and JSON values attached to the
+            entire accepted batch.
         timezone:
           type: string
           maxLength: 100
@@ -12460,6 +13731,79 @@ components:
       description: |-
         * `event` - Event
         * `action` - Action
+    PublicConfiguredCapabilityRequest:
+      type: object
+      description: Describe authored provider configuration fields for a reusable
+        capability.
+      properties:
+        connection:
+          type: string
+          format: uuid
+          description: Authorized provider account used by this capability.
+        name:
+          type: string
+          description: Organization-visible name used in Strategy capability selectors.
+          maxLength: 255
+        description:
+          type: string
+          description: Optional explanation of the external event or action.
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PublicConfiguredCapabilityKindEnum'
+          description: |-
+            Whether the configured component receives events or executes actions.
+
+            * `event` - Event
+            * `action` - Action
+        app_key:
+          type: string
+          description: Provider-stable application identifier.
+          maxLength: 255
+        app_name:
+          type: string
+          description: Provider application display name captured during authoring.
+          maxLength: 255
+        component_key:
+          type: string
+          description: Provider-stable event or action component identifier.
+          maxLength: 255
+        component_name:
+          type: string
+          description: Provider component display name captured during authoring.
+          maxLength: 255
+        component_version:
+          type: string
+          description: Exact provider component version configured for deployment.
+          maxLength: 100
+        configured_properties:
+          type: object
+          additionalProperties:
+            description: Use the provider property key and the value accepted by that
+              property.
+          writeOnly: true
+          description: Values supplied for the selected component's configurable properties.
+        configured_property_labels:
+          type: object
+          additionalProperties:
+            type: string
+            description: Each value is the provider's display label for the option
+              stored under the corresponding property key.
+          writeOnly: true
+          description: Display labels saved for the selected option values.
+        configuration_state_id:
+          type: string
+          writeOnly: true
+          description: Provider state token that links dependent option lookups to
+            the configuration being edited.
+      required:
+      - app_key
+      - app_name
+      - component_key
+      - component_name
+      - component_version
+      - connection
+      - kind
+      - name
     PublicConfiguredCapabilityStatusEnum:
       enum:
       - draft
@@ -12639,6 +13983,57 @@ components:
         * `error` - Error
         * `disabled` - Disabled
         * `archived` - Archived
+    PublicDeployment:
+      type: object
+      description: Expose the deployment and its app URL for links into hosted Tremi.
+      properties:
+        name:
+          allOf:
+          - $ref: '#/components/schemas/TremiEnvironmentNameEnum'
+          description: |-
+            Deployment serving this request, independent of where the client runs.
+
+            * `local` - Local
+            * `staging` - Staging
+            * `production` - Production
+        app_url:
+          type: string
+          format: uri
+          description: Canonical hosted Tremi frontend URL for links to resources
+            in this deployment.
+      required:
+      - app_url
+      - name
+    PublicOrganization:
+      type: object
+      description: Identify the organization authorized by this request.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Stable identifier of the organization that owns the API key.
+        name:
+          type: string
+          description: Display name configured by the organization.
+        timezone:
+          type: string
+          description: Stored time zone name the organization uses for local time,
+            such as US/Eastern.
+        access_key:
+          allOf:
+          - $ref: '#/components/schemas/AccessKeyIdentity'
+          description: Metadata for the key used on this request.
+        environment:
+          allOf:
+          - $ref: '#/components/schemas/PublicDeployment'
+          description: Environment and hosted frontend for the server that handled
+            this request.
+      required:
+      - access_key
+      - environment
+      - id
+      - name
+      - timezone
     PublicPipedreamAccountSync:
       type: object
       description: Complete the sign-in using the local session issued to the same
@@ -12753,11 +14148,10 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
-            description: Values are strings as submitted, including leading zeros
-              and whitespace. Keys are caller-chosen labels without brackets.
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
           readOnly: true
-          description: String keys and values attached to the whole batch at submission.
+          description: Current caller-owned JSON metadata attached to the whole batch.
             Individual runs in the batch can carry their own separate metadata.
         automation_id:
           type: string
@@ -13435,6 +14829,30 @@ components:
       - resource_id
       title: ResolvedSetupReference
       type: object
+    RunMetadataPatch:
+      type: object
+      description: Carry the metadata updates that will replace the supplied top-level
+        values.
+      properties:
+        metadata:
+          type: object
+          additionalProperties:
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          description: Caller-chosen keys and JSON values. Each supplied value replaces
+            its prior value.
+      required:
+      - metadata
+    ScopeEnum:
+      enum:
+      - read
+      - read_run
+      - read_run_create
+      type: string
+      description: |-
+        * `read` - Read
+        * `read_run` - Read/Run
+        * `read_run_create` - Read/Run/Create
     SecretEnum:
       enum:
       - false
@@ -13567,6 +14985,16 @@ components:
       - value
       title: StrategyActionDelaySchema
       type: object
+    StrategyActionExecutionResumeRequest:
+      type: object
+      description: Identify the exact suspension hold selected for release.
+      properties:
+        suspension_paused_at:
+          type: string
+          format: date-time
+          description: The exact pause timestamp returned by Get an action execution.
+      required:
+      - suspension_paused_at
     StrategyActionFollowUpSchema:
       additionalProperties: false
       description: |-
@@ -16569,8 +17997,8 @@ components:
       - acknowledgment_revision
     StrategyRunAcknowledgmentState:
       type: object
-      description: Safe release eligibility and the confirmation required for a manual
-        retry.
+      description: Safe release eligibility and confirmation required for retrying
+        failed effects.
       properties:
         can_acknowledge:
           type: boolean
@@ -16624,8 +18052,8 @@ components:
           title: Contact Name Fallback
         badges:
           description: Ordered field references for automation badges. A run_metadata
-            source displays a value from the run's own metadata. Missing or blank
-            values are omitted.
+            source displays a string from the run's own metadata. Missing, blank and
+            non-string values are omitted.
           items:
             discriminator:
               mapping:
@@ -16677,7 +18105,7 @@ components:
     StrategyRunMetadataSourceSchema:
       additionalProperties: false
       description: |-
-        Display one metadata value supplied when a run starts.
+        Display the current string value of one caller-owned metadata key.
 
         The key can be chosen before any run exists. Each run supplies its own value.
       properties:
@@ -16691,12 +18119,11 @@ components:
           type: string
         metadata_key:
           description: Exact, case-sensitive key in the run's metadata object. Choose
-            any nonblank key without brackets or NUL. A missing or blank value is
-            skipped.
+            any nonblank key without NUL. A missing or blank value is skipped.
           examples:
           - external_id
           minLength: 1
-          pattern: ^[^\[\]\x00]+$
+          pattern: ^[^\x00]+$
           title: Metadata Key
           type: string
       required:
@@ -17022,6 +18449,16 @@ components:
             conversation.
       required:
       - transcript
+    TremiEnvironmentNameEnum:
+      enum:
+      - local
+      - staging
+      - production
+      type: string
+      description: |-
+        * `local` - Local
+        * `staging` - Staging
+        * `production` - Production
     Type394Enum:
       enum:
       - string
@@ -17069,9 +18506,12 @@ tags:
 
     Start by [listing the run's actions](#tag/runs/operation/runs_actions_list) to get an action ID.
     [Get the action execution](#tag/actions/operation/actions_retrieve) before deciding whether to
-    [skip it](#tag/actions/operation/actions_skip_retrieve) or
-    [rerun it](#tag/actions/operation/actions_rerun_create). Rerunning can repeat the action's external
-    effect, so confirm the last outcome before submitting it again.
+    [skip it](#tag/actions/operation/actions_skip_retrieve),
+    [resume it](#tag/actions/operation/actions_resume_create), or
+    [rerun it](#tag/actions/operation/actions_rerun_create). After reinstatement, send the action's
+    `suspension_paused_at` value to Resume to continue the original request and keep its schedule.
+    Rerunning creates a new attempt and can repeat the external effect. Check the last outcome
+    before submitting a replay.
 - name: automations
   x-displayName: Automations
   description: |-
@@ -17113,7 +18553,7 @@ tags:
 
     ### Display run metadata
 
-    Choose exact keys from each run's metadata to use as an automation badge or as the
+    Choose exact keys with string values from each run's metadata to use as an automation badge or as the
     displayed name when the contact has no saved name. Add the references to `run_display`
     in the draft configuration, then publish. For example:
 
@@ -17228,6 +18668,15 @@ tags:
       "bindings": {"account": "<connection_id>"}
     }
     ```
+- name: organization
+  x-displayName: Organization
+  description: |-
+    [Get your organization](#tag/organization/operation/organization_retrieve)
+    to confirm which workspace owns the API key and review the key's scope and expiration.
+    An expiration of null means the key has no scheduled expiry. The environment describes the
+    deployment that handled the request. To link to an automation in Tremi, append
+    `/automations/{id}` to `environment.app_url` using the automation's ID. Other API calls and
+    event subscriptions authenticate independently, so you can call this endpoint when you need these details.
 - name: pipedream
   x-displayName: Pipedream
   description: |-
@@ -17290,9 +18739,10 @@ tags:
        outcomes. Group controls let you pause, resume, or cancel eligible runs. Operations on
        completed or otherwise ineligible runs may leave those runs as they are.
 
-    Group metadata stays with the batch. Each row can save its own metadata on the accepted run.
-    [Filter groups](#tag/run-groups/operation/run_groups_list) using
-    `metadata[campaign_id]=campaign-04` to find the batch by its external reference.
+    Group metadata belongs to the batch. Each row can save its own metadata on the accepted run.
+    [Update group metadata](#tag/run-groups/operation/run_groups_metadata_partial_update) at any
+    stage. PATCH replaces the complete value of each supplied key and preserves other keys.
+    To [filter groups](#tag/run-groups/operation/run_groups_list), send the URL-encoded JSON object `{"campaign_id":"campaign-04"}` in `metadata` to find the batch by its external reference.
 - name: runs
   x-displayName: Runs
   description: |-
@@ -17311,6 +18761,16 @@ tags:
     the actual content of a sent message. The [action list](#tag/runs/operation/runs_actions_list)
     shows separately tracked follow-up work.
 
-    Optional `metadata` on run submission keeps external references such as `external_id`
-    with the run. Find matching runs with `metadata[external_id]=0012`. Multiple pairs must
-    all match. Values are case-sensitive strings.
+    ### Track external processing
+
+    1. [Start a run](#tag/automations/operation/automations_runs_create) with caller-chosen metadata,
+       for example `{"source":{"record_id":"0012"}}`.
+    2. After saving the results to the destination, [update the run metadata](#tag/runs/operation/runs_metadata_partial_update)
+       with a body such as `{"metadata":{"reviewed":true,"tags":["follow-up"]}}`.
+    3. [Find runs](#tag/runs/operation/runs_list) using `metadata` with the JSON object
+       `{"source":{"record_id":"0012"},"reviewed":true}`. URL-encode this value in HTTP requests.
+       A string such as `"0012"` matches that exact string, including its leading zeros.
+
+    These are example keys. Callers decide what each key means. A run's metadata can change
+    after submission. An exact submission retry returns the original metadata in the receipt.
+    List and detail return the current metadata.

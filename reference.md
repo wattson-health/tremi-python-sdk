@@ -52,6 +52,32 @@ client.actions.rerun_create(
 
 </details>
 
+<details><summary><code>client.actions.resume_create(...)</code></summary>
+
+`POST /api/public/v1/actions/{action_id}/resume/`
+
+Resume a suspended manual action
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.actions.resume_create(
+    action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    suspension_paused_at="2026-12-12T09:03:00.987654Z",
+)
+```
+
+**Parameters:**
+
+- `action_id` (required)
+
+</details>
+
 <details><summary><code>client.actions.skip_retrieve(...)</code></summary>
 
 `GET /api/public/v1/actions/{action_id}/skip/`
@@ -93,8 +119,8 @@ client = TremiApi(
 )
 client.actions.skip_create(
     action_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    analysis_revision=7,
-    acknowledgment_revision=1,
+    analysis_revision=5,
+    acknowledgment_revision=10,
     observed_action_version="observed_action_version",
 )
 ```
@@ -122,8 +148,8 @@ client = TremiApi(
     token="YOUR_TOKEN",
 )
 client.automations.list(
-    limit=2,
-    offset=8,
+    limit=9,
+    offset=6,
 )
 ```
 
@@ -159,7 +185,6 @@ client.automations.create(
                             'channel': 'email',
                             'subject': 'Follow-up',
                             'body': 'Thanks for your time.'}]}},
-    status='draft',
 )
 ```
 
@@ -232,7 +257,7 @@ client = TremiApi(
 )
 client.automations.activation_preflight_retrieve(
     automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    expected_draft_revision=9,
+    expected_draft_revision=7,
 )
 ```
 
@@ -411,7 +436,7 @@ client = TremiApi(
 )
 client.automations.configuration_publish_create(
     automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    expected_draft_revision=7,
+    expected_draft_revision=6,
     idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
 )
 ```
@@ -438,7 +463,7 @@ client = TremiApi(
 )
 client.automations.configuration_versions_retrieve(
     automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    version=1,
+    version=6,
 )
 ```
 
@@ -826,8 +851,8 @@ client.configured_capabilities.list(
     kind=[
         "action"
     ],
-    limit=2,
-    offset=10,
+    limit=7,
+    offset=7,
     ordering=[
         "-created_at"
     ],
@@ -878,7 +903,6 @@ client.configured_capabilities.create(
     connection="28223ad1-5890-4a0a-9ac4-1ba341b2406d",
     name="name",
     kind="event",
-    status="draft",
     app_key="app_key",
     app_name="app_name",
     component_key="component_key",
@@ -987,7 +1011,7 @@ client.connections.list(
     ],
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     include_archived=True,
-    limit=3,
+    limit=6,
     offset=2,
     ordering=[
         "-created_at"
@@ -1117,6 +1141,27 @@ client.connections.validate_create(
 **Parameters:**
 
 - `connection_id` (required)
+
+</details>
+
+## OrganizationClient
+
+<details><summary><code>client.organization.retrieve(...)</code></summary>
+
+`GET /api/public/v1/organization/`
+
+Get your organization
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.organization.retrieve()
+```
 
 </details>
 
@@ -1270,7 +1315,7 @@ client = TremiApi(
 )
 client.recipes.create(
     recipe_key="recipe_key",
-    version=9,
+    version=1,
 )
 ```
 
@@ -1296,7 +1341,7 @@ client = TremiApi(
 )
 client.recipes.prepare_create(
     recipe_key="recipe_key",
-    version=4,
+    version=6,
 )
 ```
 
@@ -1322,7 +1367,7 @@ client = TremiApi(
 )
 client.recipes.slot_options_create(
     recipe_key="recipe_key",
-    version=8,
+    version=5,
     slot="slot",
 )
 ```
@@ -1352,7 +1397,7 @@ client = TremiApi(
 )
 client.run_groups.list(
     limit=25,
-    metadata={'external_id': 'group-001'},
+    metadata='{"source": {"system": "crm"}, "reviewed": false}',
 )
 ```
 
@@ -1410,6 +1455,32 @@ client = TremiApi(
 )
 client.run_groups.cancel_create(
     group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `group_id` (required)
+
+</details>
+
+<details><summary><code>client.run_groups.metadata_partial_update(...)</code></summary>
+
+`PATCH /api/public/v1/run-groups/{group_id}/metadata/`
+
+Update run group metadata
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.run_groups.metadata_partial_update(
+    group_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    metadata={'reviewed': True, 'source': {'record_id': '0012'}},
 )
 ```
 
@@ -1486,7 +1557,7 @@ client = TremiApi(
 client.run_groups.rows_list(
     group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     limit=2,
-    offset=3,
+    offset=4,
 )
 ```
 
@@ -1516,7 +1587,7 @@ client = TremiApi(
 )
 client.runs.list(
     limit=25,
-    metadata={'external_id': 'run-001'},
+    metadata='{"source": {"record_id": "run-001"}}',
     ordering=['-created_at'],
 )
 ```
@@ -1574,7 +1645,7 @@ client = TremiApi(
 )
 client.runs.acknowledge_create(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    acknowledgment_revision=4,
+    acknowledgment_revision=3,
 )
 ```
 
@@ -1600,8 +1671,8 @@ client = TremiApi(
 )
 client.runs.actions_list(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=2,
-    offset=4,
+    limit=7,
+    offset=0,
 )
 ```
 
@@ -1704,8 +1775,8 @@ client = TremiApi(
 )
 client.runs.dispatches_list(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=6,
-    offset=3,
+    limit=4,
+    offset=2,
 )
 ```
 
@@ -1714,6 +1785,32 @@ client.runs.dispatches_list(
 - `run_id` (required)
 - `limit`
 - `offset`
+
+</details>
+
+<details><summary><code>client.runs.metadata_partial_update(...)</code></summary>
+
+`PATCH /api/public/v1/runs/{run_id}/metadata/`
+
+Update run metadata
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.metadata_partial_update(
+    run_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    metadata={'reviewed': True, 'source': {'record_id': '0012'}},
+)
+```
+
+**Parameters:**
+
+- `run_id` (required)
 
 </details>
 
@@ -1734,7 +1831,7 @@ client = TremiApi(
 client.runs.resume_review_create(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     acknowledgment_revision=3,
-    analysis_revision=0,
+    analysis_revision=10,
     review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
 )
 ```
@@ -1744,3 +1841,123 @@ client.runs.resume_review_create(
 - `run_id` (required)
 
 </details>
+
+## Resource events
+
+Subscribe with a caller-supplied organization API key. The SDK shares one
+socket across listeners on a client. It authenticates again after a temporary
+disconnect and signals ready after every successful organization join. Fetch
+current state on each ready signal. Events are best-effort invalidations. Use
+the REST read scopes and existing object permissions to determine access.
+The SDK stops retrying when authentication fails. Replace or reauthorize the
+key before subscribing again.
+
+| Minimum key scope | Resources                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Read              | `actions`, `automations`, `communication-records`, `organization`, `run-dispatches`, `run-groups`, `runs` |
+| Read/Run/Create   | `automation-configurations`, `configured-capabilities`, `connections`                                     |
+
+Every event has type `resource.changed` and a public resource name. When
+present, `id` gives the public identity to use for a REST refetch. When it is
+absent, refresh the relevant collection or the resources you already track.
+With the current organization-aware event contract, a `run-dispatches` event
+gives the public run ID. Refresh that run's dispatch list with
+`client.runs.dispatchesList({ run_id: event.id })` in TypeScript or
+`client.runs.dispatches_list(run_id=event.id)` in Python when the ID is present.
+
+On versions that expose the organization resource, a Read key can also
+receive `organization` events. The ID is the organization ID. Call
+`client.organization.retrieve()` when your app needs organization details,
+such as at app startup or after an organization event. Await the call in
+TypeScript and async Python. Opening an event stream and reconnecting use
+WebSocket authentication only.
+
+Reload state you need with the existing SDK methods. In concurrent readers,
+discard an older read if a newer notification starts a replacement read.
+Treat browser and extension keys as caller-managed secrets. Never embed a
+shared organization API key in distributed JavaScript or extension assets.
+
+### Asynchronous client
+
+```python
+from tremi_sdk import AsyncTremiApi
+
+
+async def watch_runs(client: AsyncTremiApi, open_run_id: str) -> None:
+  """Refresh the run list and open run without publishing stale responses."""
+  list_generation = 0
+  run_generation = 0
+
+  async def refresh_list() -> None:
+    nonlocal list_generation
+    list_generation += 1
+    generation = list_generation
+    page = await client.runs.list(limit=25)
+    if generation == list_generation:
+      print(page.results)
+
+  async def refresh_run() -> None:
+    nonlocal run_generation
+    run_generation += 1
+    generation = run_generation
+    run = await client.runs.retrieve(run_id=open_run_id)
+    if generation == run_generation:
+      print(run)
+
+  async def refresh_visible() -> None:
+    await refresh_list()
+    await refresh_run()
+
+  async with client.events.stream(on_ready=refresh_visible) as events:
+    async for event in events:
+      if event.resource == "runs":
+        await refresh_list()
+        if event.id is None or event.id == open_run_id:
+          await refresh_run()
+```
+
+### Blocking client
+
+```python
+from threading import Lock
+
+from tremi_sdk import TremiApi
+
+
+def watch_runs(client: TremiApi, open_run_id: str) -> None:
+  """Refresh the run list and open run without publishing stale responses."""
+  lock = Lock()
+  list_generation = 0
+  run_generation = 0
+
+  def refresh_list() -> None:
+    nonlocal list_generation
+    with lock:
+      list_generation += 1
+      generation = list_generation
+    page = client.runs.list(limit=25)
+    with lock:
+      if generation == list_generation:
+        print(page.results)
+
+  def refresh_run() -> None:
+    nonlocal run_generation
+    with lock:
+      run_generation += 1
+      generation = run_generation
+    run = client.runs.retrieve(run_id=open_run_id)
+    with lock:
+      if generation == run_generation:
+        print(run)
+
+  def refresh_visible() -> None:
+    refresh_list()
+    refresh_run()
+
+  with client.events.stream(on_ready=refresh_visible) as events:
+    for event in events:
+      if event.resource == "runs":
+        refresh_list()
+        if event.id is None or event.id == open_run_id:
+          refresh_run()
+```

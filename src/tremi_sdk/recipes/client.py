@@ -4,25 +4,38 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.recipes_slot_options_create_forbidden_response import (
+    RecipesSlotOptionsCreateForbiddenResponse_adapter,
+)
 from ..types.recipes_slot_options_create_bad_request_response import (
     RecipesSlotOptionsCreateBadRequestResponse_adapter,
 )
+from ..types.recipes_prepare_create_forbidden_response import (
+    RecipesPrepareCreateForbiddenResponse_adapter,
+)
 from ..types.recipes_prepare_create_bad_request_response import (
     RecipesPrepareCreateBadRequestResponse_adapter,
+)
+from ..types.recipes_create_forbidden_response import (
+    RecipesCreateForbiddenResponse_adapter,
 )
 from ..types.recipes_create_bad_request_response import (
     RecipesCreateBadRequestResponse_adapter,
 )
 from ..types import (
     ApiErrorDetail,
+    PublicApiSuspensionError,
     PublicAutomationDetail,
     RecipePrepared,
     RecipesCreateBadRequestResponse,
+    RecipesCreateForbiddenResponse,
     RecipeSetupChoices,
     RecipeSlotOption,
     RecipeSlotOptionsRequest,
     RecipesPrepareCreateBadRequestResponse,
+    RecipesPrepareCreateForbiddenResponse,
     RecipesSlotOptionsCreateBadRequestResponse,
+    RecipesSlotOptionsCreateForbiddenResponse,
     StrategyRecipe,
     StrategyRecipeCopy,
     StrategyRecipeList,
@@ -300,7 +313,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.create(
             recipe_key="recipe_key",
-            version=9,
+            version=1,
         )
         """
 
@@ -335,7 +348,6 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -405,7 +417,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.prepare_create(
             recipe_key="recipe_key",
-            version=4,
+            version=6,
         )
         """
 
@@ -434,7 +446,6 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -504,7 +515,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.slot_options_create(
             recipe_key="recipe_key",
-            version=8,
+            version=5,
             slot="slot",
         )
         """
@@ -531,7 +542,6 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -821,7 +831,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.create(
                 recipe_key="recipe_key",
-                version=9,
+                version=1,
             )
 
 
@@ -895,7 +905,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.prepare_create(
                 recipe_key="recipe_key",
-                version=4,
+                version=6,
             )
 
 
@@ -963,7 +973,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.slot_options_create(
                 recipe_key="recipe_key",
-                version=8,
+                version=5,
                 slot="slot",
             )
 

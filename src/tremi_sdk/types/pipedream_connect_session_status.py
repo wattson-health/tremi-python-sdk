@@ -22,6 +22,6 @@ class PipedreamConnectSessionStatus(BaseModel):
     status: PipedreamConnectSessionStatusStatusEnum = Field(
         description="* `pending` - pending * `connected` - connected"
     )
-    connection: PublicConnection = Field(
+    connection: PublicConnection | None = Field(
         description="ID or summary of the organization account used for this capability."
     )

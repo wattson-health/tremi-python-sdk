@@ -1,10 +1,12 @@
 from __future__ import annotations
 from typing import Union
+from typing import List
 from pydantic import Field
 from typing import Optional
 from typing import Any
 from typing import Annotated
 from pydantic import TypeAdapter
+from typing import Dict
 from .utils.base_error import BaseError
 from .utils.base_model import BaseModel
 from .api_error_detail import ApiErrorDetailData
@@ -31,7 +33,10 @@ class ActionsRerunCreateBadRequestResponseDetail(BaseModel):
 # Union type for ActionsRerunCreateBadRequestResponse
 # Pydantic will attempt to validate against each type in order
 ActionsRerunCreateBadRequestResponse = Union[
-    ApiErrorDetailData, ActionsRerunCreateBadRequestResponseDetail
+    ApiErrorDetailData,
+    Dict[str, str],
+    List[str],
+    ActionsRerunCreateBadRequestResponseDetail,
 ]
 # TypeAdapter for runtime validation of ActionsRerunCreateBadRequestResponse
 # This allows validation of Union types which are not directly instantiable

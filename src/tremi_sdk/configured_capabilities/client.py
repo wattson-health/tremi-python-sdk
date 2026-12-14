@@ -4,14 +4,29 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.configured_capabilities_retrieve_forbidden_response import (
+    ConfiguredCapabilitiesRetrieveForbiddenResponse_adapter,
+)
+from ..types.configured_capabilities_partial_update_forbidden_response import (
+    ConfiguredCapabilitiesPartialUpdateForbiddenResponse_adapter,
+)
 from ..types.configured_capabilities_partial_update_bad_request_response import (
     ConfiguredCapabilitiesPartialUpdateBadRequestResponse_adapter,
+)
+from ..types.configured_capabilities_list_forbidden_response import (
+    ConfiguredCapabilitiesListForbiddenResponse_adapter,
 )
 from ..types.configured_capabilities_list_bad_request_response import (
     ConfiguredCapabilitiesListBadRequestResponse_adapter,
 )
+from ..types.configured_capabilities_deploy_create_forbidden_response import (
+    ConfiguredCapabilitiesDeployCreateForbiddenResponse_adapter,
+)
 from ..types.configured_capabilities_deploy_create_bad_request_response import (
     ConfiguredCapabilitiesDeployCreateBadRequestResponse_adapter,
+)
+from ..types.configured_capabilities_create_forbidden_response import (
+    ConfiguredCapabilitiesCreateForbiddenResponse_adapter,
 )
 from ..types.configured_capabilities_create_bad_request_response import (
     ConfiguredCapabilitiesCreateBadRequestResponse_adapter,
@@ -19,17 +34,22 @@ from ..types.configured_capabilities_create_bad_request_response import (
 from ..types import (
     ApiErrorDetail,
     ConfiguredCapabilitiesCreateBadRequestResponse,
+    ConfiguredCapabilitiesCreateForbiddenResponse,
     ConfiguredCapabilitiesDeployCreateBadRequestResponse,
+    ConfiguredCapabilitiesDeployCreateForbiddenResponse,
     ConfiguredCapabilitiesListBadRequestResponse,
+    ConfiguredCapabilitiesListForbiddenResponse,
     ConfiguredCapabilitiesListRequestKind,
     ConfiguredCapabilitiesListRequestOrdering,
     ConfiguredCapabilitiesListRequestStatus,
     ConfiguredCapabilitiesPartialUpdateBadRequestResponse,
+    ConfiguredCapabilitiesPartialUpdateForbiddenResponse,
+    ConfiguredCapabilitiesRetrieveForbiddenResponse,
     PaginatedPublicConfiguredCapabilityList,
-    PatchedPublicConfiguredCapability,
+    PatchedPublicConfiguredCapabilityRequest,
     PublicConfiguredCapability,
     PublicConfiguredCapabilityKindEnum,
-    PublicConfiguredCapabilityStatusEnum,
+    PublicConfiguredCapabilityRequest,
     StrategyConfiguredCapabilityDeploymentError,
     StrategyConfiguredCapabilityDeployRequest,
 )
@@ -231,8 +251,8 @@ class ConfiguredCapabilitiesClient(BaseService):
             kind=[
                 "action"
             ],
-            limit=2,
-            offset=10,
+            limit=7,
+            offset=7,
             ordering=[
                 "-created_at"
             ],
@@ -290,7 +310,6 @@ class ConfiguredCapabilitiesClient(BaseService):
             .add_query("strategy", strategy)
             .add_query("strategy_run", strategy_run)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -321,20 +340,15 @@ class ConfiguredCapabilitiesClient(BaseService):
         connection: str,
         name: str,
         kind: PublicConfiguredCapabilityKindEnum,
-        status: PublicConfiguredCapabilityStatusEnum,
         app_key: str,
         app_name: str,
         component_key: str,
         component_name: str,
         component_version: str,
-        id: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicConfiguredCapability:
         """
@@ -354,12 +368,6 @@ class ConfiguredCapabilitiesClient(BaseService):
             * `event` - Event
             * `action` - Action
 
-        status : PublicConfiguredCapabilityStatusEnum
-            * `draft` - Draft
-            * `active` - Active
-            * `disabled` - Disabled
-            * `archived` - Archived
-
         app_key : str
             Provider-stable application identifier.
 
@@ -375,17 +383,8 @@ class ConfiguredCapabilitiesClient(BaseService):
         component_version : str
             Exact provider component version configured for deployment.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
-        provider : typing.Optional[str]
-            Integration that owns the selected app, account or component.
-
         description : typing.Optional[str]
             Optional explanation of the external event or action.
-
-        version : typing.Optional[int]
-            Monotonic provider-configuration version managed by the model manager.
 
         configured_properties : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
             Values supplied for the selected component's configurable properties.
@@ -395,9 +394,6 @@ class ConfiguredCapabilitiesClient(BaseService):
 
         configuration_state_id : typing.Optional[str]
             Provider state token that links dependent option lookups to the configuration being edited.
-
-        activation_error_code : typing.Optional[str]
-            Stable non-secret code for the latest deployment failure.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -417,7 +413,6 @@ class ConfiguredCapabilitiesClient(BaseService):
             connection="28223ad1-5890-4a0a-9ac4-1ba341b2406d",
             name="name",
             kind="event",
-            status="draft",
             app_key="app_key",
             app_name="app_name",
             component_key="component_key",
@@ -430,11 +425,10 @@ class ConfiguredCapabilitiesClient(BaseService):
             self._create_config, request_options
         )
 
-        request_body = PublicConfiguredCapability(
+        request_body = PublicConfiguredCapabilityRequest(
             connection=connection,
             name=name,
             kind=kind,
-            status=status,
             app_key=app_key,
             app_name=app_name,
             component_key=component_key,
@@ -444,20 +438,18 @@ class ConfiguredCapabilitiesClient(BaseService):
                 {
                     k: v
                     for k, v in {
-                        "id": id,
-                        "provider": provider,
                         "description": description,
-                        "version": version,
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
             ),
         )
-        Validator(PublicConfiguredCapability).validate(request_body, "request_body")
+        Validator(PublicConfiguredCapabilityRequest).validate(
+            request_body, "request_body"
+        )
         serialized_request = (
             Serializer(
                 f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/configured-capabilities/",
@@ -465,7 +457,6 @@ class ConfiguredCapabilitiesClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -539,7 +530,6 @@ class ConfiguredCapabilitiesClient(BaseService):
             )
             .add_path("configured_capability_id", configured_capability_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -566,14 +556,10 @@ class ConfiguredCapabilitiesClient(BaseService):
         self,
         configured_capability_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         connection: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
         kind: Optional[PublicConfiguredCapabilityKindEnum] = SENTINEL,
-        status: Optional[PublicConfiguredCapabilityStatusEnum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         app_key: Optional[str] = SENTINEL,
         app_name: Optional[str] = SENTINEL,
         component_key: Optional[str] = SENTINEL,
@@ -582,7 +568,6 @@ class ConfiguredCapabilitiesClient(BaseService):
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicConfiguredCapability:
         """
@@ -595,14 +580,8 @@ class ConfiguredCapabilitiesClient(BaseService):
         configured_capability_id : str
             UUID of the saved, configured action or trigger. Obtain it from the configured capabilities list.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
         connection : typing.Optional[str]
             Authorized provider account used by this capability.
-
-        provider : typing.Optional[str]
-            Integration that owns the selected app, account or component.
 
         name : typing.Optional[str]
             Organization-visible name used in Strategy capability selectors.
@@ -613,15 +592,6 @@ class ConfiguredCapabilitiesClient(BaseService):
         kind : typing.Optional[PublicConfiguredCapabilityKindEnum]
             * `event` - Event
             * `action` - Action
-
-        status : typing.Optional[PublicConfiguredCapabilityStatusEnum]
-            * `draft` - Draft
-            * `active` - Active
-            * `disabled` - Disabled
-            * `archived` - Archived
-
-        version : typing.Optional[int]
-            Monotonic provider-configuration version managed by the model manager.
 
         app_key : typing.Optional[str]
             Provider-stable application identifier.
@@ -646,9 +616,6 @@ class ConfiguredCapabilitiesClient(BaseService):
 
         configuration_state_id : typing.Optional[str]
             Provider state token that links dependent option lookups to the configuration being edited.
-
-        activation_error_code : typing.Optional[str]
-            Stable non-secret code for the latest deployment failure.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -675,19 +642,15 @@ class ConfiguredCapabilitiesClient(BaseService):
             self._partial_update_config, request_options
         )
 
-        request_body = PatchedPublicConfiguredCapability(
+        request_body = PatchedPublicConfiguredCapabilityRequest(
             **dict[str, Any](
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "connection": connection,
-                        "provider": provider,
                         "name": name,
                         "description": description,
                         "kind": kind,
-                        "status": status,
-                        "version": version,
                         "app_key": app_key,
                         "app_name": app_name,
                         "component_key": component_key,
@@ -696,13 +659,12 @@ class ConfiguredCapabilitiesClient(BaseService):
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
             )
         )
-        Validator(PatchedPublicConfiguredCapability).is_optional().validate(
+        Validator(PatchedPublicConfiguredCapabilityRequest).is_optional().validate(
             request_body, "request_body"
         )
         serialized_request = (
@@ -713,7 +675,6 @@ class ConfiguredCapabilitiesClient(BaseService):
             )
             .add_path("configured_capability_id", configured_capability_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -803,7 +764,6 @@ class ConfiguredCapabilitiesClient(BaseService):
             )
             .add_path("configured_capability_id", configured_capability_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -894,20 +854,15 @@ class RawConfiguredCapabilitiesClient:
         connection: str,
         name: str,
         kind: PublicConfiguredCapabilityKindEnum,
-        status: PublicConfiguredCapabilityStatusEnum,
         app_key: str,
         app_name: str,
         component_key: str,
         component_name: str,
         component_version: str,
-        id: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicConfiguredCapability]:
         data = ConfiguredCapabilitiesClient.create(
@@ -915,7 +870,6 @@ class RawConfiguredCapabilitiesClient:
             connection=connection,
             name=name,
             kind=kind,
-            status=status,
             app_key=app_key,
             app_name=app_name,
             component_key=component_key,
@@ -925,14 +879,10 @@ class RawConfiguredCapabilitiesClient:
                 {
                     k: v
                     for k, v in {
-                        "id": id,
-                        "provider": provider,
                         "description": description,
-                        "version": version,
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -956,14 +906,10 @@ class RawConfiguredCapabilitiesClient:
         self,
         configured_capability_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         connection: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
         kind: Optional[PublicConfiguredCapabilityKindEnum] = SENTINEL,
-        status: Optional[PublicConfiguredCapabilityStatusEnum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         app_key: Optional[str] = SENTINEL,
         app_name: Optional[str] = SENTINEL,
         component_key: Optional[str] = SENTINEL,
@@ -972,7 +918,6 @@ class RawConfiguredCapabilitiesClient:
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicConfiguredCapability]:
         data = ConfiguredCapabilitiesClient.partial_update(
@@ -982,14 +927,10 @@ class RawConfiguredCapabilitiesClient:
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "connection": connection,
-                        "provider": provider,
                         "name": name,
                         "description": description,
                         "kind": kind,
-                        "status": status,
-                        "version": version,
                         "app_key": app_key,
                         "app_name": app_name,
                         "component_key": component_key,
@@ -998,7 +939,6 @@ class RawConfiguredCapabilitiesClient:
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -1158,8 +1098,8 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 kind=[
                     "action"
                 ],
-                limit=2,
-                offset=10,
+                limit=7,
+                offset=7,
                 ordering=[
                     "-created_at"
                 ],
@@ -1207,20 +1147,15 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         connection: str,
         name: str,
         kind: PublicConfiguredCapabilityKindEnum,
-        status: PublicConfiguredCapabilityStatusEnum,
         app_key: str,
         app_name: str,
         component_key: str,
         component_name: str,
         component_version: str,
-        id: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicConfiguredCapability]:  # type: ignore[override]
         """
@@ -1240,12 +1175,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
             * `event` - Event
             * `action` - Action
 
-        status : PublicConfiguredCapabilityStatusEnum
-            * `draft` - Draft
-            * `active` - Active
-            * `disabled` - Disabled
-            * `archived` - Archived
-
         app_key : str
             Provider-stable application identifier.
 
@@ -1261,17 +1190,8 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         component_version : str
             Exact provider component version configured for deployment.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
-        provider : typing.Optional[str]
-            Integration that owns the selected app, account or component.
-
         description : typing.Optional[str]
             Optional explanation of the external event or action.
-
-        version : typing.Optional[int]
-            Monotonic provider-configuration version managed by the model manager.
 
         configured_properties : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
             Values supplied for the selected component's configurable properties.
@@ -1281,9 +1201,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
 
         configuration_state_id : typing.Optional[str]
             Provider state token that links dependent option lookups to the configuration being edited.
-
-        activation_error_code : typing.Optional[str]
-            Stable non-secret code for the latest deployment failure.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1308,7 +1225,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 connection="28223ad1-5890-4a0a-9ac4-1ba341b2406d",
                 name="name",
                 kind="event",
-                status="draft",
                 app_key="app_key",
                 app_name="app_name",
                 component_key="component_key",
@@ -1323,7 +1239,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
             connection=connection,
             name=name,
             kind=kind,
-            status=status,
             app_key=app_key,
             app_name=app_name,
             component_key=component_key,
@@ -1333,14 +1248,10 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 {
                     k: v
                     for k, v in {
-                        "id": id,
-                        "provider": provider,
                         "description": description,
-                        "version": version,
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -1398,14 +1309,10 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         self,
         configured_capability_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         connection: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
         kind: Optional[PublicConfiguredCapabilityKindEnum] = SENTINEL,
-        status: Optional[PublicConfiguredCapabilityStatusEnum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         app_key: Optional[str] = SENTINEL,
         app_name: Optional[str] = SENTINEL,
         component_key: Optional[str] = SENTINEL,
@@ -1414,7 +1321,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicConfiguredCapability]:  # type: ignore[override]
         """
@@ -1427,14 +1333,8 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         configured_capability_id : str
             UUID of the saved, configured action or trigger. Obtain it from the configured capabilities list.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
         connection : typing.Optional[str]
             Authorized provider account used by this capability.
-
-        provider : typing.Optional[str]
-            Integration that owns the selected app, account or component.
 
         name : typing.Optional[str]
             Organization-visible name used in Strategy capability selectors.
@@ -1445,15 +1345,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         kind : typing.Optional[PublicConfiguredCapabilityKindEnum]
             * `event` - Event
             * `action` - Action
-
-        status : typing.Optional[PublicConfiguredCapabilityStatusEnum]
-            * `draft` - Draft
-            * `active` - Active
-            * `disabled` - Disabled
-            * `archived` - Archived
-
-        version : typing.Optional[int]
-            Monotonic provider-configuration version managed by the model manager.
 
         app_key : typing.Optional[str]
             Provider-stable application identifier.
@@ -1478,9 +1369,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
 
         configuration_state_id : typing.Optional[str]
             Provider state token that links dependent option lookups to the configuration being edited.
-
-        activation_error_code : typing.Optional[str]
-            Stable non-secret code for the latest deployment failure.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1514,14 +1402,10 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "connection": connection,
-                        "provider": provider,
                         "name": name,
                         "description": description,
                         "kind": kind,
-                        "status": status,
-                        "version": version,
                         "app_key": app_key,
                         "app_name": app_name,
                         "component_key": component_key,
@@ -1530,7 +1414,6 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -1659,20 +1542,15 @@ class AsyncRawConfiguredCapabilitiesClient:
         connection: str,
         name: str,
         kind: PublicConfiguredCapabilityKindEnum,
-        status: PublicConfiguredCapabilityStatusEnum,
         app_key: str,
         app_name: str,
         component_key: str,
         component_name: str,
         component_version: str,
-        id: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicConfiguredCapability]:
         data = await AsyncConfiguredCapabilitiesClient.create(
@@ -1680,7 +1558,6 @@ class AsyncRawConfiguredCapabilitiesClient:
             connection=connection,
             name=name,
             kind=kind,
-            status=status,
             app_key=app_key,
             app_name=app_name,
             component_key=component_key,
@@ -1690,14 +1567,10 @@ class AsyncRawConfiguredCapabilitiesClient:
                 {
                     k: v
                     for k, v in {
-                        "id": id,
-                        "provider": provider,
                         "description": description,
-                        "version": version,
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -1721,14 +1594,10 @@ class AsyncRawConfiguredCapabilitiesClient:
         self,
         configured_capability_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         connection: Optional[str] = SENTINEL,
-        provider: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
         kind: Optional[PublicConfiguredCapabilityKindEnum] = SENTINEL,
-        status: Optional[PublicConfiguredCapabilityStatusEnum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         app_key: Optional[str] = SENTINEL,
         app_name: Optional[str] = SENTINEL,
         component_key: Optional[str] = SENTINEL,
@@ -1737,7 +1606,6 @@ class AsyncRawConfiguredCapabilitiesClient:
         configured_properties: Optional[dict] = SENTINEL,
         configured_property_labels: Optional[Dict[str, str]] = SENTINEL,
         configuration_state_id: Optional[str] = SENTINEL,
-        activation_error_code: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicConfiguredCapability]:
         data = await AsyncConfiguredCapabilitiesClient.partial_update(
@@ -1747,14 +1615,10 @@ class AsyncRawConfiguredCapabilitiesClient:
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "connection": connection,
-                        "provider": provider,
                         "name": name,
                         "description": description,
                         "kind": kind,
-                        "status": status,
-                        "version": version,
                         "app_key": app_key,
                         "app_name": app_name,
                         "component_key": component_key,
@@ -1763,7 +1627,6 @@ class AsyncRawConfiguredCapabilitiesClient:
                         "configured_properties": configured_properties,
                         "configured_property_labels": configured_property_labels,
                         "configuration_state_id": configuration_state_id,
-                        "activation_error_code": activation_error_code,
                     }.items()
                     if v is not SENTINEL
                 }

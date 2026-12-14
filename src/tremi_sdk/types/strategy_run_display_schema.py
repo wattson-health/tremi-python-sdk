@@ -188,7 +188,7 @@ class StrategyRunDisplaySchema(BaseModel):
 
     :param contact_name_fallback: Field used as the displayed name when the contact has no saved name. Use run_metadata to read an exact key from that run. If the field has no usable value, the run shows its phone number or email when available., defaults to None
     :type contact_name_fallback: StrategyRunDisplaySchemaContactNameFallback, optional
-    :param badges: Ordered field references for automation badges. A run_metadata source displays a value from the run's own metadata. Missing or blank values are omitted., defaults to None
+    :param badges: Ordered field references for automation badges. A run_metadata source displays a string from the run's own metadata. Missing, blank and non-string values are omitted., defaults to None
     :type badges: List[StrategyRunDisplaySchemaBadgesItem], optional
     """
 
@@ -200,5 +200,5 @@ class StrategyRunDisplaySchema(BaseModel):
     )
     badges: Optional[List[StrategyRunDisplaySchemaBadgesItem]] = Field(
         default=None,
-        description="Ordered field references for automation badges. A run_metadata source displays a value from the run's own metadata. Missing or blank values are omitted.",
+        description="Ordered field references for automation badges. A run_metadata source displays a string from the run's own metadata. Missing, blank and non-string values are omitted.",
     )

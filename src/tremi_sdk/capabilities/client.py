@@ -4,17 +4,35 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.capabilities_providers_retrieve_forbidden_response import (
+    CapabilitiesProvidersRetrieveForbiddenResponse_adapter,
+)
+from ..types.capabilities_components_retrieve_forbidden_response import (
+    CapabilitiesComponentsRetrieveForbiddenResponse_adapter,
+)
 from ..types.capabilities_components_retrieve_bad_request_response import (
     CapabilitiesComponentsRetrieveBadRequestResponse_adapter,
+)
+from ..types.capabilities_components_properties_options_retrieve_forbidden_response import (
+    CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse_adapter,
 )
 from ..types.capabilities_components_properties_options_retrieve_bad_request_response import (
     CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse_adapter,
 )
+from ..types.capabilities_components_configuration_retrieve_forbidden_response import (
+    CapabilitiesComponentsConfigurationRetrieveForbiddenResponse_adapter,
+)
 from ..types.capabilities_components_configuration_retrieve_bad_request_response import (
     CapabilitiesComponentsConfigurationRetrieveBadRequestResponse_adapter,
 )
+from ..types.capabilities_components_configuration_bundle_retrieve_forbidden_response import (
+    CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse_adapter,
+)
 from ..types.capabilities_components_configuration_bundle_retrieve_bad_request_response import (
     CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse_adapter,
+)
+from ..types.capabilities_apps_retrieve_forbidden_response import (
+    CapabilitiesAppsRetrieveForbiddenResponse_adapter,
 )
 from ..types.capabilities_apps_retrieve_bad_request_response import (
     CapabilitiesAppsRetrieveBadRequestResponse_adapter,
@@ -22,11 +40,17 @@ from ..types.capabilities_apps_retrieve_bad_request_response import (
 from ..types import (
     ApiErrorDetail,
     CapabilitiesAppsRetrieveBadRequestResponse,
+    CapabilitiesAppsRetrieveForbiddenResponse,
     CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse,
+    CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse,
     CapabilitiesComponentsConfigurationRetrieveBadRequestResponse,
+    CapabilitiesComponentsConfigurationRetrieveForbiddenResponse,
     CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse,
+    CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse,
     CapabilitiesComponentsRetrieveBadRequestResponse,
+    CapabilitiesComponentsRetrieveForbiddenResponse,
     CapabilitiesComponentsRetrieveRequestKind,
+    CapabilitiesProvidersRetrieveForbiddenResponse,
     StrategyCapabilityAppListProjection,
     StrategyCapabilityConfigurationBundleProjection,
     StrategyCapabilityListProjection,
@@ -210,7 +234,6 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("search", search)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -314,7 +337,6 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("search", search)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -407,7 +429,6 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -520,7 +541,6 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -649,7 +669,6 @@ class CapabilitiesClient(BaseService):
             .add_query("search", search)
             .add_query("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -712,7 +731,6 @@ class CapabilitiesClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)

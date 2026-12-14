@@ -1,0 +1,227 @@
+[
+  {
+    "name": "valid key",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate",
+      "api_key": "wk_local_0123456789abcdef0123456789abcdef_Ab_-0123456789xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "valid": true
+  },
+  {
+    "name": "maximum key length",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate",
+      "api_key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "valid": true
+  },
+  {
+    "name": "overlong key",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate",
+      "api_key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "valid": false
+  },
+  {
+    "name": "empty key",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate",
+      "api_key": ""
+    },
+    "valid": false
+  },
+  {
+    "name": "numeric key",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate",
+      "api_key": 42
+    },
+    "valid": false
+  },
+  {
+    "name": "missing key",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate"
+    },
+    "valid": false
+  },
+  {
+    "name": "extra authentication property",
+    "direction": "client",
+    "frame": {
+      "type": "authenticate",
+      "api_key": "wk_local_0123456789abcdef0123456789abcdef_Ab_-0123456789xxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "resource": "runs"
+    },
+    "valid": false
+  },
+  {
+    "name": "ready",
+    "direction": "server",
+    "frame": {
+      "type": "ready",
+      "version": 1
+    },
+    "valid": true
+  },
+  {
+    "name": "boolean version",
+    "direction": "server",
+    "frame": {
+      "type": "ready",
+      "version": true
+    },
+    "valid": false
+  },
+  {
+    "name": "string version",
+    "direction": "server",
+    "frame": {
+      "type": "ready",
+      "version": "1"
+    },
+    "valid": false
+  },
+  {
+    "name": "unknown version",
+    "direction": "server",
+    "frame": {
+      "type": "ready",
+      "version": 2
+    },
+    "valid": false
+  },
+  {
+    "name": "extra ready property",
+    "direction": "server",
+    "frame": {
+      "type": "ready",
+      "version": 1,
+      "id": "fixture-id"
+    },
+    "valid": false
+  },
+  {
+    "name": "resource event without id",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "runs"
+    },
+    "valid": true
+  },
+  {
+    "name": "resource event with id",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "runs",
+      "id": "fixture-id"
+    },
+    "valid": true
+  },
+  {
+    "name": "resource event with null id",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "runs",
+      "id": null
+    },
+    "valid": false
+  },
+  {
+    "name": "resource event with empty id",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "runs",
+      "id": ""
+    },
+    "valid": false
+  },
+  {
+    "name": "resource event with nonstring id",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "runs",
+      "id": 42
+    },
+    "valid": false
+  },
+  {
+    "name": "unknown resource",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "private-resource"
+    },
+    "valid": false
+  },
+  {
+    "name": "private routing metadata",
+    "direction": "server",
+    "frame": {
+      "type": "resource.changed",
+      "resource": "runs",
+      "organization_id": "fixture-org"
+    },
+    "valid": false
+  },
+  {
+    "name": "error",
+    "direction": "server",
+    "frame": {
+      "type": "error",
+      "code": "invalid_message"
+    },
+    "valid": true
+  },
+  {
+    "name": "unknown error",
+    "direction": "server",
+    "frame": {
+      "type": "error",
+      "code": "secret-leak"
+    },
+    "valid": false
+  },
+  {
+    "name": "extra error property",
+    "direction": "server",
+    "frame": {
+      "type": "error",
+      "code": "unavailable",
+      "id": "fixture-id"
+    },
+    "valid": false
+  },
+  {
+    "name": "wrong frame direction",
+    "direction": "server",
+    "frame": {
+      "type": "authenticate",
+      "api_key": "wk_local_0123456789abcdef0123456789abcdef_Ab_-0123456789xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "valid": false
+  },
+  {
+    "name": "array frame",
+    "direction": "server",
+    "frame": [
+      {
+        "type": "resource.changed",
+        "resource": "runs"
+      }
+    ],
+    "valid": false
+  }
+]

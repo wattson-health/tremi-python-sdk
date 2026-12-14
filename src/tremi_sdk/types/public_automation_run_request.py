@@ -12,8 +12,8 @@ class PublicAutomationRunRequest(BaseModel):
 
     :param inputs: Values keyed by declared automation input names. Use the selected automation's input types and requiredness.
     :type inputs: Dict[str, Any]
-    :param metadata: Optional string pairs attached to this run for lookup or use as external references., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: Optional caller-chosen keys and JSON values attached to this run for lookup or use as external references., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param scheduled_at: Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one., defaults to None
     :type scheduled_at: str, optional
     """
@@ -21,9 +21,9 @@ class PublicAutomationRunRequest(BaseModel):
     inputs: Dict[str, Any] = Field(
         description="Values keyed by declared automation input names. Use the selected automation's input types and requiredness."
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Optional string pairs attached to this run for lookup or use as external references.",
+        description="Optional caller-chosen keys and JSON values attached to this run for lookup or use as external references.",
     )
     scheduled_at: Optional[str] = Field(
         default=None,
