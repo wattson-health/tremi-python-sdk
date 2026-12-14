@@ -61,11 +61,10 @@ name in `environment.name` and the Tremi frontend URL in `environment.app_url`.
 Locally, the frontend normally runs on port 3000 and the API on port 8000. Use
 the app URL to build links for people to open in Tremi.
 
-Existing keys in the `wk_{identifier}_{secret}` format still authenticate.
-They default to production in the SDK. Pass the intended API origin for a
-legacy key issued elsewhere. Rotate a legacy key in its workspace to upgrade
-it to the new format. Older SDK versions require an explicit origin when
-connecting to development or staging, even with a new key.
+Every organization API key must include its environment prefix. After the
+server upgrade, rotate each unprefixed key once in **Settings → API access**
+and replace the stored secret in every integration. Adding a prefix yourself
+or setting an explicit origin cannot make an old key valid.
 
 ### Use a different local API origin
 
