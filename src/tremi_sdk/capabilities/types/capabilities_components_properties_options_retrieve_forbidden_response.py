@@ -1,0 +1,3 @@
+from ...types import CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse
+
+__all__ = ["CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse"]

@@ -8,6 +8,7 @@ writes the install-tested wheel and provenance to dist/.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -43,6 +44,13 @@ def package(release_version):
   check_provenance(
     (ROOT / "openapi.yml").read_bytes(), provenance, require_production=release_version is not None
   )
+  schema_path = ROOT / "public-events-schema.json"
+  events_digest = provenance.get("events_schema_sha256")
+  has_events = schema_path.is_file()
+  if has_events != bool(events_digest) or (
+    has_events and hashlib.sha256(schema_path.read_bytes()).hexdigest() != events_digest
+  ):
+    raise ValueError("Events schema digest differs from the recorded SDK provenance.")
   commit = provenance["source_commit"]
   version = release_version or (f"0.0.0+preview.g{commit}" if commit else "0.0.0")
 
@@ -57,6 +65,8 @@ def package(release_version):
     for file in ("README.md", "LICENSE", "reference.md"):
       shutil.copyfile(ROOT / file, source / file)
     shutil.copyfile(ROOT / "provenance.json", source / "src" / "tremi_sdk" / "provenance.json")
+    if has_events:
+      shutil.copyfile(schema_path, source / "src" / "tremi_sdk" / schema_path.name)
     manifest = (ROOT / "pyproject.toml").read_text()
     (source / "pyproject.toml").write_text(
       manifest.replace('version = "0.0.0"', f'version = "{version}"', 1)
@@ -92,6 +102,15 @@ def package(release_version):
     subprocess.run(
       [installed_python, "-I", ROOT / "scripts" / "check-installed.py"], check=True, cwd=temp
     )
+    subprocess.run(
+      [installed_python, "-I", ROOT / "scripts" / "check-environment.py"], check=True, cwd=temp
+    )
+    if has_events:
+      subprocess.run(
+        [installed_python, "-I", ROOT / "scripts" / "check-events.py"],
+        check=True,
+        cwd=temp,
+      )
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
     shutil.copyfile(wheel, output / wheel.name)

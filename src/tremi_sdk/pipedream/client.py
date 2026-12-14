@@ -4,8 +4,20 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.pipedream_connect_token_create_forbidden_response import (
+    PipedreamConnectTokenCreateForbiddenResponse_adapter,
+)
 from ..types.pipedream_connect_token_create_bad_request_response import (
     PipedreamConnectTokenCreateBadRequestResponse_adapter,
+)
+from ..types.pipedream_connect_sessions_retrieve_forbidden_response import (
+    PipedreamConnectSessionsRetrieveForbiddenResponse_adapter,
+)
+from ..types.pipedream_apps_catalog_retrieve_forbidden_response import (
+    PipedreamAppsCatalogRetrieveForbiddenResponse_adapter,
+)
+from ..types.pipedream_accounts_sync_create_forbidden_response import (
+    PipedreamAccountsSyncCreateForbiddenResponse_adapter,
 )
 from ..types.pipedream_accounts_sync_create_bad_request_response import (
     PipedreamAccountsSyncCreateBadRequestResponse_adapter,
@@ -13,9 +25,13 @@ from ..types.pipedream_accounts_sync_create_bad_request_response import (
 from ..types import (
     ApiErrorDetail,
     PipedreamAccountsSyncCreateBadRequestResponse,
+    PipedreamAccountsSyncCreateForbiddenResponse,
     PipedreamAppCatalog,
+    PipedreamAppsCatalogRetrieveForbiddenResponse,
+    PipedreamConnectSessionsRetrieveForbiddenResponse,
     PipedreamConnectSessionStatus,
     PipedreamConnectTokenCreateBadRequestResponse,
+    PipedreamConnectTokenCreateForbiddenResponse,
     PipedreamConnectTokenResult,
     PublicConnection,
     PublicPipedreamAccountSync,
@@ -158,7 +174,6 @@ class PipedreamClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -221,7 +236,6 @@ class PipedreamClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -290,7 +304,6 @@ class PipedreamClient(BaseService):
             )
             .add_path("session_id", session_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -365,7 +378,6 @@ class PipedreamClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)

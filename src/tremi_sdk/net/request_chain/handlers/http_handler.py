@@ -39,6 +39,11 @@ DEFAULT_SSE_RECONNECT_DELAY_SECONDS = 1.0
 MAX_SSE_RECONNECT_DELAY_SECONDS = 30.0
 
 
+def _preserve_request_authorization(request):
+    """Keep the SDK Authorization header selected for the request origin."""
+    return request
+
+
 class HttpHandler(BaseHandler):
     """
     Handler for making HTTP requests.
@@ -73,7 +78,15 @@ class HttpHandler(BaseHandler):
         Dispatch a single HTTP request through the injected client, if any, otherwise through
         the module-level `requests.request`.
         """
-        kwargs.setdefault("allow_redirects", self._follow_redirects)
+        # Built-in transports must never follow a redirect with a bearer credential.
+        headers = kwargs.get("headers") or {}
+        if any(name.lower() == "authorization" for name in headers):
+            kwargs["allow_redirects"] = False
+            # The selected bearer takes precedence over requests.Session auth and netrc.
+            if self._http_client is None or isinstance(self._http_client, requests.Session):
+                kwargs["auth"] = _preserve_request_authorization
+        else:
+            kwargs.setdefault("allow_redirects", self._follow_redirects)
         if self._http_client is not None:
             return self._http_client.request(method, url, **kwargs)
         return requests.request(method, url, **kwargs)

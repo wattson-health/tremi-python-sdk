@@ -18,8 +18,8 @@ class BulkRunRow(BaseModel):
     :type selected: bool, optional
     :param inputs: Map automation input names to raw cell values to normalize for this row.
     :type inputs: Dict[str, Any]
-    :param metadata: String keys and values to store on the run created for this selected row. Use these to associate the run with an external record., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: Caller-chosen keys and JSON values to store on the run created for this selected row. Use these to associate the run with an external record., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param scheduled_at: Caller-requested start time, before adjustments for configured hours., defaults to None
     :type scheduled_at: str, optional
     """
@@ -37,9 +37,9 @@ class BulkRunRow(BaseModel):
     inputs: Dict[str, Any] = Field(
         description="Map automation input names to raw cell values to normalize for this row."
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="String keys and values to store on the run created for this selected row. Use these to associate the run with an external record.",
+        description="Caller-chosen keys and JSON values to store on the run created for this selected row. Use these to associate the run with an external record.",
     )
     scheduled_at: Optional[str] = Field(
         default=None,

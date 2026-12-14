@@ -4,14 +4,29 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.connections_validate_create_forbidden_response import (
+    ConnectionsValidateCreateForbiddenResponse_adapter,
+)
 from ..types.connections_validate_create_bad_request_response import (
     ConnectionsValidateCreateBadRequestResponse_adapter,
+)
+from ..types.connections_secret_update_forbidden_response import (
+    ConnectionsSecretUpdateForbiddenResponse_adapter,
 )
 from ..types.connections_secret_update_bad_request_response import (
     ConnectionsSecretUpdateBadRequestResponse_adapter,
 )
+from ..types.connections_retrieve_forbidden_response import (
+    ConnectionsRetrieveForbiddenResponse_adapter,
+)
+from ..types.connections_list_forbidden_response import (
+    ConnectionsListForbiddenResponse_adapter,
+)
 from ..types.connections_list_bad_request_response import (
     ConnectionsListBadRequestResponse_adapter,
+)
+from ..types.connections_create_forbidden_response import (
+    ConnectionsCreateForbiddenResponse_adapter,
 )
 from ..types.connections_create_bad_request_response import (
     ConnectionsCreateBadRequestResponse_adapter,
@@ -19,13 +34,18 @@ from ..types.connections_create_bad_request_response import (
 from ..types import (
     ApiErrorDetail,
     ConnectionsCreateBadRequestResponse,
+    ConnectionsCreateForbiddenResponse,
     ConnectionsListBadRequestResponse,
+    ConnectionsListForbiddenResponse,
     ConnectionsListRequestEnvironment,
     ConnectionsListRequestOrdering,
     ConnectionsListRequestProvider,
     ConnectionsListRequestStatus,
+    ConnectionsRetrieveForbiddenResponse,
     ConnectionsSecretUpdateBadRequestResponse,
+    ConnectionsSecretUpdateForbiddenResponse,
     ConnectionsValidateCreateBadRequestResponse,
+    ConnectionsValidateCreateForbiddenResponse,
     EnvironmentEnum,
     NativeConnectionConfig,
     PaginatedPublicConnectionList,
@@ -217,7 +237,7 @@ class ConnectionsClient(BaseService):
             ],
             id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             include_archived=True,
-            limit=3,
+            limit=6,
             offset=2,
             ordering=[
                 "-created_at"
@@ -268,7 +288,6 @@ class ConnectionsClient(BaseService):
             .add_query("search", search)
             .add_query("status", status)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -386,7 +405,6 @@ class ConnectionsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -457,7 +475,6 @@ class ConnectionsClient(BaseService):
             )
             .add_path("connection_id", connection_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -536,7 +553,6 @@ class ConnectionsClient(BaseService):
             )
             .add_path("connection_id", connection_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -607,7 +623,6 @@ class ConnectionsClient(BaseService):
             )
             .add_path("connection_id", connection_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -854,7 +869,7 @@ class AsyncConnectionsClient(ConnectionsClient):
                 ],
                 id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 include_archived=True,
-                limit=3,
+                limit=6,
                 offset=2,
                 ordering=[
                     "-created_at"

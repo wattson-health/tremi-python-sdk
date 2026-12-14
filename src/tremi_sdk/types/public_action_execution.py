@@ -23,6 +23,8 @@ class PublicActionExecution(BaseModel):
     :type step_index: int, optional
     :param status: * `pending` - Pending * `awaiting_review` - Awaiting review * `processing` - Processing * `retry_scheduled` - Retry scheduled * `blocked` - Blocked * `credit_held` - Credit limit reached * `succeeded` - Succeeded * `skipped` - Skipped * `exhausted` - Exhausted * `cancelled` - Cancelled
     :type status: PublicActionExecutionStatusEnum
+    :param suspension_paused_at: When organization suspension paused this manual request. The organization may explicitly resume it after reinstatement., defaults to None
+    :type suspension_paused_at: str, optional
     :param attempt_count: Number of provider execution attempts already made., defaults to None
     :type attempt_count: int, optional
     :param next_attempt_at: Earliest time a pending retry may execute., defaults to None
@@ -62,6 +64,10 @@ class PublicActionExecution(BaseModel):
     )
     status: PublicActionExecutionStatusEnum = Field(
         description="* `pending` - Pending * `awaiting_review` - Awaiting review * `processing` - Processing * `retry_scheduled` - Retry scheduled * `blocked` - Blocked * `credit_held` - Credit limit reached * `succeeded` - Succeeded * `skipped` - Skipped * `exhausted` - Exhausted * `cancelled` - Cancelled"
+    )
+    suspension_paused_at: Optional[str] = Field(
+        default=None,
+        description="When organization suspension paused this manual request. The organization may explicitly resume it after reinstatement.",
     )
     attempt_count: Optional[int] = Field(
         default=None, description="Number of provider execution attempts already made."

@@ -15,8 +15,8 @@ class PublicBulkRunPreviewRow(BaseModel):
     :type row_id: str
     :param selected: Whether to include this row in validation and batch acceptance.
     :type selected: bool
-    :param metadata: The row-level string pairs that will be attached to this run if you submit the batch., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: The row-level JSON metadata that will be attached to this run if you submit the batch., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param errors: Validation problems that prevent this item or request from being accepted.
     :type errors: Dict[str, List[str]]
     :param scheduled_at: Caller-requested start time, before adjustments for configured hours.
@@ -31,9 +31,9 @@ class PublicBulkRunPreviewRow(BaseModel):
     selected: bool = Field(
         description="Whether to include this row in validation and batch acceptance."
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="The row-level string pairs that will be attached to this run if you submit the batch.",
+        description="The row-level JSON metadata that will be attached to this run if you submit the batch.",
     )
     errors: Dict[str, List[str]] = Field(
         description="Validation problems that prevent this item or request from being accepted."

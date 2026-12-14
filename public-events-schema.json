@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "AuthenticateFrame": {
+      "additionalProperties": false,
+      "description": "Present the website-issued API key as the first socket frame.",
+      "properties": {
+        "api_key": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Api Key",
+          "type": "string",
+          "writeOnly": true
+        },
+        "type": {
+          "const": "authenticate",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "api_key"
+      ],
+      "title": "AuthenticateFrame",
+      "type": "object"
+    },
+    "ErrorFrame": {
+      "additionalProperties": false,
+      "description": "Surface a terminal connection failure without replaying client data.",
+      "properties": {
+        "code": {
+          "enum": [
+            "authentication_failed",
+            "invalid_message",
+            "unavailable"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "code"
+      ],
+      "title": "ErrorFrame",
+      "type": "object"
+    },
+    "PublicResourceName": {
+      "description": "Stable names of the participating public REST resources.",
+      "enum": [
+        "actions",
+        "automation-configurations",
+        "automations",
+        "communication-records",
+        "configured-capabilities",
+        "connections",
+        "organization",
+        "run-dispatches",
+        "run-groups",
+        "runs"
+      ],
+      "title": "PublicResourceName",
+      "type": "string"
+    },
+    "ReadyFrame": {
+      "additionalProperties": false,
+      "description": "Confirm that the key is valid and the organization subscription is active.",
+      "properties": {
+        "type": {
+          "const": "ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "version": {
+          "const": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "version"
+      ],
+      "title": "ReadyFrame",
+      "type": "object"
+    },
+    "ResourceChangedFrame": {
+      "additionalProperties": false,
+      "description": "Invalidate one public resource or its collection when the identity is omitted.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/PublicResourceName"
+        },
+        "type": {
+          "const": "resource.changed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "resource"
+      ],
+      "title": "ResourceChangedFrame",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/AuthenticateFrame"
+    },
+    {
+      "$ref": "#/$defs/ReadyFrame"
+    },
+    {
+      "$ref": "#/$defs/ResourceChangedFrame"
+    },
+    {
+      "$ref": "#/$defs/ErrorFrame"
+    }
+  ],
+  "description": "Generate the SDK wire schema from the same types used by the socket.",
+  "title": "EventsProtocol"
+}

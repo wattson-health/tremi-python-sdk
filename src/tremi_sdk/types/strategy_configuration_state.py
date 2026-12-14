@@ -54,7 +54,7 @@ class StrategyConfigurationState(BaseModel):
     published: StrategyConfiguration = Field(
         description="Workflow settings saved independently of the live identity."
     )
-    draft: StrategyConfiguration = Field(
+    draft: StrategyConfiguration | None = Field(
         description="Shared, editable configuration awaiting publication. Null when there is no saved draft."
     )
     published_draft_revision: Optional[int] = Field(

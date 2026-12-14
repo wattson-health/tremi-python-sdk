@@ -14,8 +14,8 @@ class PublicBulkRunPreview(BaseModel):
 
     :param valid: Whether the submitted values passed the documented validation checks.
     :type valid: bool
-    :param metadata: The batch-level string pairs included in this preview. On submission, they are stored on the group., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: The batch-level JSON metadata included in this preview. On submission, they are stored on the group., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param errors: Validation problems that prevent this item or request from being accepted.
     :type errors: List[str]
     :param rows: Ordered batch entries with each row's selection and scheduling information.
@@ -25,9 +25,9 @@ class PublicBulkRunPreview(BaseModel):
     valid: bool = Field(
         description="Whether the submitted values passed the documented validation checks."
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="The batch-level string pairs included in this preview. On submission, they are stored on the group.",
+        description="The batch-level JSON metadata included in this preview. On submission, they are stored on the group.",
     )
     errors: List[str] = Field(
         description="Validation problems that prevent this item or request from being accepted."

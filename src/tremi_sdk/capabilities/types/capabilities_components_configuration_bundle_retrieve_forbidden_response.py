@@ -1,0 +1,3 @@
+from ...types import CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse
+
+__all__ = ["CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse"]

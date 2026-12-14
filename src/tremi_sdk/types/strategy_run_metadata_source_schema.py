@@ -11,11 +11,11 @@ StrategyRunMetadataSourceSchemaType = typing.Union[
 
 
 class StrategyRunMetadataSourceSchema(BaseModel):
-    """Display one metadata value supplied when a run starts. The key can be chosen before any run exists. Each run supplies its own value.
+    """Display the current string value of one caller-owned metadata key. The key can be chosen before any run exists. Each run supplies its own value.
 
     :param type: Select caller-supplied run metadata for a contact fallback or automation badge.
     :type type: StrategyRunMetadataSourceSchemaType
-    :param metadata_key: Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without brackets or NUL. A missing or blank value is skipped.
+    :param metadata_key: Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without NUL. A missing or blank value is skipped.
     :type metadata_key: str
     """
 
@@ -24,5 +24,5 @@ class StrategyRunMetadataSourceSchema(BaseModel):
         description="Select caller-supplied run metadata for a contact fallback or automation badge.",
     )
     metadata_key: str = Field(
-        description="Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without brackets or NUL. A missing or blank value is skipped."
+        description="Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without NUL. A missing or blank value is skipped."
     )

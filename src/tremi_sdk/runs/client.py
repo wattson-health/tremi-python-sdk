@@ -1,15 +1,33 @@
-from typing import Any, Optional, cast as _typing_cast, Dict, List, Union
+from typing import Any, Optional, cast as _typing_cast, List, Union
 from ..services.utils.validator import Validator
 from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.runs_resume_review_create_forbidden_response import (
+    RunsResumeReviewCreateForbiddenResponse_adapter,
+)
 from ..types.runs_resume_review_create_bad_request_response import (
     RunsResumeReviewCreateBadRequestResponse_adapter,
 )
+from ..types.runs_metadata_partial_update_forbidden_response import (
+    RunsMetadataPartialUpdateForbiddenResponse_adapter,
+)
+from ..types.runs_metadata_partial_update_bad_request_response import (
+    RunsMetadataPartialUpdateBadRequestResponse_adapter,
+)
 from ..types.runs_list_bad_request_response import RunsListBadRequestResponse_adapter
+from ..types.runs_cancel_create_forbidden_response import (
+    RunsCancelCreateForbiddenResponse_adapter,
+)
+from ..types.runs_analysis_partial_update_forbidden_response import (
+    RunsAnalysisPartialUpdateForbiddenResponse_adapter,
+)
 from ..types.runs_analysis_partial_update_bad_request_response import (
     RunsAnalysisPartialUpdateBadRequestResponse_adapter,
+)
+from ..types.runs_acknowledge_create_forbidden_response import (
+    RunsAcknowledgeCreateForbiddenResponse_adapter,
 )
 from ..types.runs_acknowledge_create_bad_request_response import (
     RunsAcknowledgeCreateBadRequestResponse_adapter,
@@ -19,14 +37,23 @@ from ..types import (
     PaginatedPublicActionExecutionList,
     PaginatedPublicAutomationRunList,
     PaginatedPublicRunDispatchList,
+    PatchedRunMetadataPatch,
     PatchedStrategyAnalysisCorrection,
+    PublicApiSuspensionError,
     PublicAutomationRun,
+    RunMetadataPatch,
     RunsAcknowledgeCreateBadRequestResponse,
+    RunsAcknowledgeCreateForbiddenResponse,
     RunsAnalysisPartialUpdateBadRequestResponse,
+    RunsAnalysisPartialUpdateForbiddenResponse,
+    RunsCancelCreateForbiddenResponse,
     RunsListBadRequestResponse,
     RunsListRequestOrdering,
     RunsListRequestStatus,
+    RunsMetadataPartialUpdateBadRequestResponse,
+    RunsMetadataPartialUpdateForbiddenResponse,
     RunsResumeReviewCreateBadRequestResponse,
+    RunsResumeReviewCreateForbiddenResponse,
     StrategyAnalysisAddition,
     StrategyAnalysisChange,
     StrategyAnalysisReview,
@@ -64,6 +91,7 @@ class RunsClient(BaseService):
         self._analysis_partial_update_config: SdkConfig = {}
         self._cancel_create_config: SdkConfig = {}
         self._dispatches_list_config: SdkConfig = {}
+        self._metadata_partial_update_config: SdkConfig = {}
         self._resume_review_create_config: SdkConfig = {}
 
     def set_list_config(self, config: SdkConfig):
@@ -146,6 +174,16 @@ class RunsClient(BaseService):
         self._dispatches_list_config = config
         return self
 
+    def set_metadata_partial_update_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for metadata_partial_update.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._metadata_partial_update_config = config
+        return self
+
     def set_resume_review_create_config(self, config: SdkConfig):
         """
         Sets method-level configuration for resume_review_create.
@@ -172,7 +210,7 @@ class RunsClient(BaseService):
         automation: Optional[str] = SENTINEL,
         group: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
@@ -194,8 +232,8 @@ class RunsClient(BaseService):
         limit : typing.Optional[int]
             Number of results to return per page.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012. All supplied pairs must match. Encode keys and values as query parameters. Send each nonempty key once, without nested brackets.
+        metadata : typing.Optional[str]
+            URL-encoded JSON object for typed or nested matches. Every supplied value must be contained in saved metadata. Objects may have extra keys. Arrays may have extra elements, and element order and duplicates do not affect the match. A JSON string is distinct from a number, boolean or null. Send one metadata filter per request.
 
         offset : typing.Optional[int]
             The initial index from which to return the results.
@@ -237,11 +275,9 @@ class RunsClient(BaseService):
         client.runs.list(
             automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=5,
-            metadata=dict(
-                {}
-            ),
-            offset=5,
+            limit=1,
+            metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
+            offset=1,
             ordering=[
                 "-created_at"
             ],
@@ -254,7 +290,7 @@ class RunsClient(BaseService):
         Validator(str).is_optional().validate(automation, "automation")
         Validator(str).is_optional().validate(group, "group")
         Validator(int).is_optional().validate(limit, "limit")
-        Validator(dict).is_optional().validate(metadata, "metadata")
+        Validator(str).is_optional().validate(metadata, "metadata")
         Validator(int).is_optional().validate(offset, "offset")
         Validator(RunsListRequestOrdering).is_array().is_optional().validate(
             ordering, "ordering"
@@ -274,7 +310,7 @@ class RunsClient(BaseService):
             .add_query("automation", automation)
             .add_query("group", group)
             .add_query("limit", limit)
-            .add_query("metadata", metadata, style="deepObject")
+            .add_query("metadata", metadata)
             .add_query("offset", offset)
             .add_query("ordering", ordering, explode=False)
             .add_query("status", status)
@@ -379,7 +415,7 @@ class RunsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PublicAutomationRun:
         """
-        Acknowledge or retry without allowing stale requests to release new work.
+        Release the displayed follow-up actions. If a previously acknowledged stage was paused by organization suspension, this continues its pending or scheduled work. Earlier failures keep their recorded outcomes. Confirm possible duplicate effects only when the run's acknowledgment state requires it for a retry.
 
         Minimum key scope is **Read/Run**.
 
@@ -413,7 +449,7 @@ class RunsClient(BaseService):
         )
         client.runs.acknowledge_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=4,
+            acknowledgment_revision=3,
         )
         """
 
@@ -445,7 +481,6 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -511,8 +546,8 @@ class RunsClient(BaseService):
         )
         client.runs.actions_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=2,
-            offset=4,
+            limit=7,
+            offset=0,
         )
         """
 
@@ -721,7 +756,6 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -793,7 +827,6 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -856,8 +889,8 @@ class RunsClient(BaseService):
         )
         client.runs.dispatches_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=6,
-            offset=3,
+            limit=4,
+            offset=2,
         )
         """
 
@@ -896,6 +929,97 @@ class RunsClient(BaseService):
                     PaginatedPublicRunDispatchList.model_validate(response)
                     if should_validate_response(resolved_config)
                     else construct_lenient(PaginatedPublicRunDispatchList, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def metadata_partial_update(
+        self,
+        run_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> RunMetadataPatch:
+        """
+        Set caller-chosen metadata keys on this run at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        run_id : str
+            UUID of the automation run. Use the id returned when you start or list runs, or the run_id from a batch row.
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Caller-chosen keys and JSON values. Each supplied value replaces its prior value.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RunMetadataPatch
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.runs.metadata_partial_update(
+            run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            metadata={
+                "reviewed": True,
+                "source": {
+                    "record_id": "0012"
+                }
+            },
+        )
+        """
+
+        Validator(str).validate(run_id, "run_id")
+
+        resolved_config = self._get_resolved_config(
+            self._metadata_partial_update_config, request_options
+        )
+
+        request_body = PatchedRunMetadataPatch(
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
+            )
+        )
+        Validator(PatchedRunMetadataPatch).is_optional().validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/runs/{{run_id}}/metadata/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("run_id", run_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("PATCH")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            RunMetadataPatch,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    RunMetadataPatch.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(RunMetadataPatch, response)
                 )
             ),
         )
@@ -946,7 +1070,7 @@ class RunsClient(BaseService):
         client.runs.resume_review_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             acknowledgment_revision=3,
-            analysis_revision=0,
+            analysis_revision=10,
             review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
         )
         """
@@ -971,7 +1095,6 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -1016,7 +1139,7 @@ class RawRunsClient:
         automation: Optional[str] = SENTINEL,
         group: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
@@ -1173,6 +1296,23 @@ class RawRunsClient:
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
+    def metadata_partial_update(
+        self,
+        run_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[RunMetadataPatch]:
+        data = RunsClient.metadata_partial_update(
+            self._client,
+            run_id,
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
     def resume_review_create(
         self,
         run_id: str,
@@ -1213,7 +1353,7 @@ class AsyncRunsClient(RunsClient):
         automation: Optional[str] = SENTINEL,
         group: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
@@ -1235,8 +1375,8 @@ class AsyncRunsClient(RunsClient):
         limit : typing.Optional[int]
             Number of results to return per page.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012. All supplied pairs must match. Encode keys and values as query parameters. Send each nonempty key once, without nested brackets.
+        metadata : typing.Optional[str]
+            URL-encoded JSON object for typed or nested matches. Every supplied value must be contained in saved metadata. Objects may have extra keys. Arrays may have extra elements, and element order and duplicates do not affect the match. A JSON string is distinct from a number, boolean or null. Send one metadata filter per request.
 
         offset : typing.Optional[int]
             The initial index from which to return the results.
@@ -1283,11 +1423,9 @@ class AsyncRunsClient(RunsClient):
             await client.runs.list(
                 automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=5,
-                metadata=dict(
-                    {}
-                ),
-                offset=5,
+                limit=1,
+                metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
+                offset=1,
                 ordering=[
                     "-created_at"
                 ],
@@ -1369,7 +1507,7 @@ class AsyncRunsClient(RunsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicAutomationRun]:  # type: ignore[override]
         """
-        Acknowledge or retry without allowing stale requests to release new work.
+        Release the displayed follow-up actions. If a previously acknowledged stage was paused by organization suspension, this continues its pending or scheduled work. Earlier failures keep their recorded outcomes. Confirm possible duplicate effects only when the run's acknowledgment state requires it for a retry.
 
         Minimum key scope is **Read/Run**.
 
@@ -1408,7 +1546,7 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.acknowledge_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=4,
+                acknowledgment_revision=3,
             )
 
 
@@ -1475,8 +1613,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.actions_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=2,
-                offset=4,
+                limit=7,
+                offset=0,
             )
 
 
@@ -1713,8 +1851,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.dispatches_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=6,
-                offset=3,
+                limit=4,
+                offset=2,
             )
 
 
@@ -1728,6 +1866,66 @@ class AsyncRunsClient(RunsClient):
                     for k, v in {"limit": limit, "offset": offset}.items()
                     if v is not SENTINEL
                 }
+            ),
+            request_options=request_options,
+        )
+
+    def metadata_partial_update(
+        self,
+        run_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[RunMetadataPatch]:  # type: ignore[override]
+        """
+        Set caller-chosen metadata keys on this run at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        run_id : str
+            UUID of the automation run. Use the id returned when you start or list runs, or the run_id from a batch row.
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Caller-chosen keys and JSON values. Each supplied value replaces its prior value.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RunMetadataPatch
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.runs.metadata_partial_update(
+                run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                metadata={
+                    "reviewed": True,
+                    "source": {
+                        "record_id": "0012"
+                    }
+                },
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().metadata_partial_update)(
+            run_id,
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
             ),
             request_options=request_options,
         )
@@ -1782,7 +1980,7 @@ class AsyncRunsClient(RunsClient):
             await client.runs.resume_review_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 acknowledgment_revision=3,
-                analysis_revision=0,
+                analysis_revision=10,
                 review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
             )
 
@@ -1813,7 +2011,7 @@ class AsyncRawRunsClient:
         automation: Optional[str] = SENTINEL,
         group: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
@@ -1965,6 +2163,23 @@ class AsyncRawRunsClient:
                     for k, v in {"limit": limit, "offset": offset}.items()
                     if v is not SENTINEL
                 }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def metadata_partial_update(
+        self,
+        run_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[RunMetadataPatch]:
+        data = await AsyncRunsClient.metadata_partial_update(
+            self._client,
+            run_id,
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
             ),
             request_options=request_options,
         )

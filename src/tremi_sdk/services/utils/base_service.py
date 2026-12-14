@@ -199,7 +199,7 @@ class BaseService:
             return base_url
 
         resolved = base_url.value if isinstance(base_url, Enum) else base_url
-        return resolved.rstrip("/")
+        return resolved if resolved.endswith("//") else resolved.removesuffix("/")
 
     def _resolve_base_url(
         self, resolved_config: Optional["SdkConfig"] = None
@@ -219,11 +219,11 @@ class BaseService:
         """
         config = resolved_config or {}
 
-        return (
-            self._normalize_base_url(config.get("base_url"))
-            or self.base_url
-            or self._normalize_base_url(config.get("environment"))
-        )
+        if config.get("base_url") is not None:
+            return self._normalize_base_url(config.get("base_url"))
+        if self.base_url is not None:
+            return self.base_url
+        return self._normalize_base_url(config.get("environment"))
 
     def set_config(self, config: "SdkConfig"):
         """
@@ -303,6 +303,11 @@ class BaseService:
                 "SdkConfig", BaseService._deep_merge(resolved, request_config)
             )
 
+        # The generated URL includes a fallback even when the caller supplied none.
+        # Preserve the explicit origin in this request's configuration for the serializer.
+        origin = self._resolve_base_url(resolved)
+        if origin is not None:
+            resolved["base_url"] = origin
         return resolved
 
     def send_request(self, request: Request) -> Tuple[Any, int, str]:

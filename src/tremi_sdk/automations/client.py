@@ -4,41 +4,89 @@ from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.automations_validate_create_forbidden_response import (
+    AutomationsValidateCreateForbiddenResponse_adapter,
+)
 from ..types.automations_validate_create_bad_request_response import (
     AutomationsValidateCreateBadRequestResponse_adapter,
+)
+from ..types.automations_setup_options_create_forbidden_response import (
+    AutomationsSetupOptionsCreateForbiddenResponse_adapter,
 )
 from ..types.automations_setup_options_create_bad_request_response import (
     AutomationsSetupOptionsCreateBadRequestResponse_adapter,
 )
+from ..types.automations_runs_create_forbidden_response import (
+    AutomationsRunsCreateForbiddenResponse_adapter,
+)
 from ..types.automations_runs_create_bad_request_response import (
     AutomationsRunsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_partial_update_forbidden_response import (
+    AutomationsPartialUpdateForbiddenResponse_adapter,
 )
 from ..types.automations_partial_update_bad_request_response import (
     AutomationsPartialUpdateBadRequestResponse_adapter,
 )
+from ..types.automations_list_forbidden_response import (
+    AutomationsListForbiddenResponse_adapter,
+)
+from ..types.automations_enable_create_forbidden_response import (
+    AutomationsEnableCreateForbiddenResponse_adapter,
+)
 from ..types.automations_enable_create_bad_request_response import (
     AutomationsEnableCreateBadRequestResponse_adapter,
+)
+from ..types.automations_disable_create_forbidden_response import (
+    AutomationsDisableCreateForbiddenResponse_adapter,
 )
 from ..types.automations_disable_create_bad_request_response import (
     AutomationsDisableCreateBadRequestResponse_adapter,
 )
+from ..types.automations_create_forbidden_response import (
+    AutomationsCreateForbiddenResponse_adapter,
+)
 from ..types.automations_create_bad_request_response import (
     AutomationsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_configuration_versions_retrieve_forbidden_response import (
+    AutomationsConfigurationVersionsRetrieveForbiddenResponse_adapter,
+)
+from ..types.automations_configuration_update_forbidden_response import (
+    AutomationsConfigurationUpdateForbiddenResponse_adapter,
 )
 from ..types.automations_configuration_update_bad_request_response import (
     AutomationsConfigurationUpdateBadRequestResponse_adapter,
 )
+from ..types.automations_configuration_retrieve_forbidden_response import (
+    AutomationsConfigurationRetrieveForbiddenResponse_adapter,
+)
+from ..types.automations_configuration_publish_create_forbidden_response import (
+    AutomationsConfigurationPublishCreateForbiddenResponse_adapter,
+)
 from ..types.automations_configuration_publish_create_bad_request_response import (
     AutomationsConfigurationPublishCreateBadRequestResponse_adapter,
+)
+from ..types.automations_configuration_preflight_create_forbidden_response import (
+    AutomationsConfigurationPreflightCreateForbiddenResponse_adapter,
 )
 from ..types.automations_configuration_preflight_create_bad_request_response import (
     AutomationsConfigurationPreflightCreateBadRequestResponse_adapter,
 )
+from ..types.automations_bulk_runs_validate_create_forbidden_response import (
+    AutomationsBulkRunsValidateCreateForbiddenResponse_adapter,
+)
 from ..types.automations_bulk_runs_validate_create_bad_request_response import (
     AutomationsBulkRunsValidateCreateBadRequestResponse_adapter,
 )
+from ..types.automations_bulk_runs_create_forbidden_response import (
+    AutomationsBulkRunsCreateForbiddenResponse_adapter,
+)
 from ..types.automations_bulk_runs_create_bad_request_response import (
     AutomationsBulkRunsCreateBadRequestResponse_adapter,
+)
+from ..types.automations_activation_preflight_retrieve_forbidden_response import (
+    AutomationsActivationPreflightRetrieveForbiddenResponse_adapter,
 )
 from ..types.automations_activation_preflight_retrieve_bad_request_response import (
     AutomationsActivationPreflightRetrieveBadRequestResponse_adapter,
@@ -46,18 +94,34 @@ from ..types.automations_activation_preflight_retrieve_bad_request_response impo
 from ..types import (
     ApiErrorDetail,
     AutomationsActivationPreflightRetrieveBadRequestResponse,
+    AutomationsActivationPreflightRetrieveForbiddenResponse,
     AutomationsBulkRunsCreateBadRequestResponse,
+    AutomationsBulkRunsCreateForbiddenResponse,
     AutomationsBulkRunsValidateCreateBadRequestResponse,
+    AutomationsBulkRunsValidateCreateForbiddenResponse,
     AutomationsConfigurationPreflightCreateBadRequestResponse,
+    AutomationsConfigurationPreflightCreateForbiddenResponse,
     AutomationsConfigurationPublishCreateBadRequestResponse,
+    AutomationsConfigurationPublishCreateForbiddenResponse,
+    AutomationsConfigurationRetrieveForbiddenResponse,
     AutomationsConfigurationUpdateBadRequestResponse,
+    AutomationsConfigurationUpdateForbiddenResponse,
+    AutomationsConfigurationVersionsRetrieveForbiddenResponse,
     AutomationsCreateBadRequestResponse,
+    AutomationsCreateForbiddenResponse,
     AutomationsDisableCreateBadRequestResponse,
+    AutomationsDisableCreateForbiddenResponse,
     AutomationsEnableCreateBadRequestResponse,
+    AutomationsEnableCreateForbiddenResponse,
+    AutomationsListForbiddenResponse,
     AutomationsPartialUpdateBadRequestResponse,
+    AutomationsPartialUpdateForbiddenResponse,
     AutomationsRunsCreateBadRequestResponse,
+    AutomationsRunsCreateForbiddenResponse,
     AutomationsSetupOptionsCreateBadRequestResponse,
+    AutomationsSetupOptionsCreateForbiddenResponse,
     AutomationsValidateCreateBadRequestResponse,
+    AutomationsValidateCreateForbiddenResponse,
     BulkRunRow,
     BulkRunSpacing,
     ConfigurationDraftToken,
@@ -65,8 +129,9 @@ from ..types import (
     ConfigurationPublicationRequest,
     DraftSetupOptions,
     PaginatedPublicAutomationSummaryList,
-    PatchedPublicAutomationMetadata,
-    PublicAutomationCreate,
+    PatchedPublicAutomationMetadataRequest,
+    PublicApiSuspensionError,
+    PublicAutomationCreateRequest,
     PublicAutomationDetail,
     PublicAutomationMetadata,
     PublicAutomationRunReceipt,
@@ -78,7 +143,6 @@ from ..types import (
     RecipeSlot,
     RecipeSlotOption,
     RecipeSource,
-    Status082Enum,
     StrategyActivationPreflight,
     StrategyActivationRequest,
     StrategyConfiguration,
@@ -347,8 +411,8 @@ class AutomationsClient(BaseService):
             token="YOUR_TOKEN",
         )
         client.automations.list(
-            limit=2,
-            offset=8,
+            limit=9,
+            offset=6,
         )
         """
 
@@ -366,7 +430,6 @@ class AutomationsClient(BaseService):
             .add_query("limit", limit)
             .add_query("offset", offset)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -395,11 +458,8 @@ class AutomationsClient(BaseService):
         self,
         *,
         name: str,
-        status: Status082Enum,
         config: StrategyDraftConfigSchema,
-        id: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
@@ -415,24 +475,11 @@ class AutomationsClient(BaseService):
         name : str
             Organization-visible name for this Strategy blueprint.
 
-        status : Status082Enum
-            * `draft` - Draft
-            * `activating` - Activating
-            * `enabled` - Enabled
-            * `activation_failed` - Activation failed
-            * `archived` - Archived
-
         config : StrategyDraftConfigSchema
             A complete authoring definition with explicit pending resource references.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
         description : typing.Optional[str]
             Optional explanation of the objective and intended use.
-
-        version : typing.Optional[int]
-            Monotonic executable-config version managed by StrategyManager.
 
         draft_setup : typing.Optional[StrategyDraftSetupSchema]
             Setup resources and bindings that still need to be reviewed for this draft.
@@ -459,7 +506,6 @@ class AutomationsClient(BaseService):
         )
         client.automations.create(
             name="Send a follow-up email",
-            status="draft",
             config={
                 "schema_version": 1,
                 "inputs": [
@@ -494,17 +540,14 @@ class AutomationsClient(BaseService):
             self._create_config, request_options
         )
 
-        request_body = PublicAutomationCreate(
+        request_body = PublicAutomationCreateRequest(
             name=name,
-            status=status,
             config=config,
             **dict[str, Any](
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "description": description,
-                        "version": version,
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
@@ -513,7 +556,7 @@ class AutomationsClient(BaseService):
                 }
             ),
         )
-        Validator(PublicAutomationCreate).validate(request_body, "request_body")
+        Validator(PublicAutomationCreateRequest).validate(request_body, "request_body")
         serialized_request = (
             Serializer(
                 f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/",
@@ -521,7 +564,6 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -619,11 +661,8 @@ class AutomationsClient(BaseService):
         self,
         automation_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        status: Optional[Status082Enum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicAutomationMetadata:
         """
@@ -636,24 +675,11 @@ class AutomationsClient(BaseService):
         automation_id : str
             UUID of the automation. Use the id returned when you list or create automations.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
         name : typing.Optional[str]
             Organization-visible name for this Strategy blueprint.
 
         description : typing.Optional[str]
             Optional explanation of the objective and intended use.
-
-        status : typing.Optional[Status082Enum]
-            * `draft` - Draft
-            * `activating` - Activating
-            * `enabled` - Enabled
-            * `activation_failed` - Activation failed
-            * `archived` - Archived
-
-        version : typing.Optional[int]
-            Monotonic executable-config version managed by StrategyManager.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -680,22 +706,16 @@ class AutomationsClient(BaseService):
             self._partial_update_config, request_options
         )
 
-        request_body = PatchedPublicAutomationMetadata(
+        request_body = PatchedPublicAutomationMetadataRequest(
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "id": id,
-                        "name": name,
-                        "description": description,
-                        "status": status,
-                        "version": version,
-                    }.items()
+                    for k, v in {"name": name, "description": description}.items()
                     if v is not SENTINEL
                 }
             )
         )
-        Validator(PatchedPublicAutomationMetadata).is_optional().validate(
+        Validator(PatchedPublicAutomationMetadataRequest).is_optional().validate(
             request_body, "request_body"
         )
         serialized_request = (
@@ -706,7 +726,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -767,7 +786,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.activation_preflight_retrieve(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=9,
+            expected_draft_revision=7,
         )
         """
 
@@ -789,7 +808,6 @@ class AutomationsClient(BaseService):
             .add_path("automation_id", automation_id)
             .add_query("expected_draft_revision", expected_draft_revision)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -822,7 +840,7 @@ class AutomationsClient(BaseService):
         automation_version: int,
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Union[PublicBulkRunResult, PublicBulkRunResult]:
         """
@@ -855,8 +873,8 @@ class AutomationsClient(BaseService):
         group_name : typing.Optional[str]
             Optional workflow group name; blank uses the workflow name and import time.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Optional string pairs attached to the entire accepted batch.
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Optional caller-chosen keys and JSON values attached to the entire accepted batch.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -881,11 +899,11 @@ class AutomationsClient(BaseService):
             rows=[
                 {
                     "row_id": "row_id",
-                    "position": 9,
+                    "position": 2,
                     "inputs": {}
                 }
             ],
-            automation_version=5,
+            automation_version=3,
         )
         """
 
@@ -919,7 +937,6 @@ class AutomationsClient(BaseService):
             .add_header("Idempotency-Key", idempotency_key)
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -971,7 +988,7 @@ class AutomationsClient(BaseService):
         rows: List[BulkRunRow],
         automation_version: int,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicBulkRunPreview:
         """
@@ -999,8 +1016,8 @@ class AutomationsClient(BaseService):
         group_name : typing.Optional[str]
             Optional workflow group name; blank uses the workflow name and import time.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Optional string pairs attached to the entire accepted batch.
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Optional caller-chosen keys and JSON values attached to the entire accepted batch.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1023,11 +1040,11 @@ class AutomationsClient(BaseService):
             rows=[
                 {
                     "row_id": "row_id",
-                    "position": 9,
+                    "position": 2,
                     "inputs": {}
                 }
             ],
-            automation_version=5,
+            automation_version=3,
         )
         """
 
@@ -1059,7 +1076,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -1130,7 +1146,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -1193,7 +1208,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_update(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=2,
+            expected_draft_revision=0,
             configuration={
                 "config": {
                     "inputs": [
@@ -1264,7 +1279,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -1326,7 +1340,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_preflight_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=0,
+            expected_draft_revision=9,
         )
         """
 
@@ -1348,7 +1362,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -1421,7 +1434,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_publish_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=7,
+            expected_draft_revision=6,
             idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
         )
         """
@@ -1457,7 +1470,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -1518,7 +1530,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_versions_retrieve(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            version=1,
+            version=6,
         )
         """
 
@@ -1538,7 +1550,6 @@ class AutomationsClient(BaseService):
             .add_path("automation_id", automation_id)
             .add_path("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -1607,7 +1618,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -1702,7 +1712,6 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -1733,12 +1742,12 @@ class AutomationsClient(BaseService):
         *,
         inputs: dict,
         idempotency_key: str,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]:
         """
-        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
 
         Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
 
@@ -1755,8 +1764,8 @@ class AutomationsClient(BaseService):
         idempotency_key : str
             Stable retry key of 1 to 255 characters. Reuse it with the same inputs, timing, and metadata.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Optional string pairs attached to this run for lookup or use as external references.
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Optional caller-chosen keys and JSON values attached to this run for lookup or use as external references.
 
         scheduled_at : typing.Optional[str]
             Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
@@ -1813,7 +1822,6 @@ class AutomationsClient(BaseService):
             .add_header("Idempotency-Key", idempotency_key)
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(409, ApiErrorDetail)
@@ -1922,7 +1930,6 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -2054,7 +2061,6 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
@@ -2116,11 +2122,8 @@ class RawAutomationsClient:
         self,
         *,
         name: str,
-        status: Status082Enum,
         config: StrategyDraftConfigSchema,
-        id: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
@@ -2129,15 +2132,12 @@ class RawAutomationsClient:
         data = AutomationsClient.create(
             self._client,
             name=name,
-            status=status,
             config=config,
             **dict[str, Any](
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "description": description,
-                        "version": version,
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
@@ -2161,11 +2161,8 @@ class RawAutomationsClient:
         self,
         automation_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        status: Optional[Status082Enum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicAutomationMetadata]:
         data = AutomationsClient.partial_update(
@@ -2174,13 +2171,7 @@ class RawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "id": id,
-                        "name": name,
-                        "description": description,
-                        "status": status,
-                        "version": version,
-                    }.items()
+                    for k, v in {"name": name, "description": description}.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2221,7 +2212,7 @@ class RawAutomationsClient:
         automation_version: int,
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
         data = AutomationsClient.bulk_runs_create(
@@ -2252,7 +2243,7 @@ class RawAutomationsClient:
         rows: List[BulkRunRow],
         automation_version: int,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicBulkRunPreview]:
         data = AutomationsClient.bulk_runs_validate_create(
@@ -2393,7 +2384,7 @@ class RawAutomationsClient:
         *,
         inputs: dict,
         idempotency_key: str,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
@@ -2510,8 +2501,8 @@ class AsyncAutomationsClient(AutomationsClient):
 
         async def main() -> None:
             await client.automations.list(
-                limit=2,
-                offset=8,
+                limit=9,
+                offset=6,
             )
 
 
@@ -2532,11 +2523,8 @@ class AsyncAutomationsClient(AutomationsClient):
         self,
         *,
         name: str,
-        status: Status082Enum,
         config: StrategyDraftConfigSchema,
-        id: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
@@ -2552,24 +2540,11 @@ class AsyncAutomationsClient(AutomationsClient):
         name : str
             Organization-visible name for this Strategy blueprint.
 
-        status : Status082Enum
-            * `draft` - Draft
-            * `activating` - Activating
-            * `enabled` - Enabled
-            * `activation_failed` - Activation failed
-            * `archived` - Archived
-
         config : StrategyDraftConfigSchema
             A complete authoring definition with explicit pending resource references.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
         description : typing.Optional[str]
             Optional explanation of the objective and intended use.
-
-        version : typing.Optional[int]
-            Monotonic executable-config version managed by StrategyManager.
 
         draft_setup : typing.Optional[StrategyDraftSetupSchema]
             Setup resources and bindings that still need to be reviewed for this draft.
@@ -2601,7 +2576,6 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.create(
                 name="Send a follow-up email",
-                status="draft",
                 config={
                     "schema_version": 1,
                     "inputs": [
@@ -2636,15 +2610,12 @@ class AsyncAutomationsClient(AutomationsClient):
         """
         return to_async(super().create)(
             name=name,
-            status=status,
             config=config,
             **dict[str, Any](
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "description": description,
-                        "version": version,
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
@@ -2702,11 +2673,8 @@ class AsyncAutomationsClient(AutomationsClient):
         self,
         automation_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        status: Optional[Status082Enum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicAutomationMetadata]:  # type: ignore[override]
         """
@@ -2719,24 +2687,11 @@ class AsyncAutomationsClient(AutomationsClient):
         automation_id : str
             UUID of the automation. Use the id returned when you list or create automations.
 
-        id : typing.Optional[str]
-            Stable UUID for this Strategy resource.
-
         name : typing.Optional[str]
             Organization-visible name for this Strategy blueprint.
 
         description : typing.Optional[str]
             Optional explanation of the objective and intended use.
-
-        status : typing.Optional[Status082Enum]
-            * `draft` - Draft
-            * `activating` - Activating
-            * `enabled` - Enabled
-            * `activation_failed` - Activation failed
-            * `archived` - Archived
-
-        version : typing.Optional[int]
-            Monotonic executable-config version managed by StrategyManager.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2769,13 +2724,7 @@ class AsyncAutomationsClient(AutomationsClient):
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "id": id,
-                        "name": name,
-                        "description": description,
-                        "status": status,
-                        "version": version,
-                    }.items()
+                    for k, v in {"name": name, "description": description}.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2823,7 +2772,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.activation_preflight_retrieve(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=9,
+                expected_draft_revision=7,
             )
 
 
@@ -2853,7 +2802,7 @@ class AsyncAutomationsClient(AutomationsClient):
         automation_version: int,
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Union[PublicBulkRunResult, PublicBulkRunResult]]:  # type: ignore[override]
         """
@@ -2886,8 +2835,8 @@ class AsyncAutomationsClient(AutomationsClient):
         group_name : typing.Optional[str]
             Optional workflow group name; blank uses the workflow name and import time.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Optional string pairs attached to the entire accepted batch.
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Optional caller-chosen keys and JSON values attached to the entire accepted batch.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2917,11 +2866,11 @@ class AsyncAutomationsClient(AutomationsClient):
                 rows=[
                     {
                         "row_id": "row_id",
-                        "position": 9,
+                        "position": 2,
                         "inputs": {}
                     }
                 ],
-                automation_version=5,
+                automation_version=3,
             )
 
 
@@ -2953,7 +2902,7 @@ class AsyncAutomationsClient(AutomationsClient):
         rows: List[BulkRunRow],
         automation_version: int,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicBulkRunPreview]:  # type: ignore[override]
         """
@@ -2981,8 +2930,8 @@ class AsyncAutomationsClient(AutomationsClient):
         group_name : typing.Optional[str]
             Optional workflow group name; blank uses the workflow name and import time.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Optional string pairs attached to the entire accepted batch.
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Optional caller-chosen keys and JSON values attached to the entire accepted batch.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -3010,11 +2959,11 @@ class AsyncAutomationsClient(AutomationsClient):
                 rows=[
                     {
                         "row_id": "row_id",
-                        "position": 9,
+                        "position": 2,
                         "inputs": {}
                     }
                 ],
-                automation_version=5,
+                automation_version=3,
             )
 
 
@@ -3124,7 +3073,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_update(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=2,
+                expected_draft_revision=0,
                 configuration={
                     "config": {
                         "inputs": [
@@ -3225,7 +3174,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_preflight_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=0,
+                expected_draft_revision=9,
             )
 
 
@@ -3290,7 +3239,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_publish_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=7,
+                expected_draft_revision=6,
                 idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
             )
 
@@ -3355,7 +3304,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_versions_retrieve(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                version=1,
+                version=6,
             )
 
 
@@ -3479,12 +3428,12 @@ class AsyncAutomationsClient(AutomationsClient):
         *,
         inputs: dict,
         idempotency_key: str,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:  # type: ignore[override]
         """
-        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
 
         Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
 
@@ -3501,8 +3450,8 @@ class AsyncAutomationsClient(AutomationsClient):
         idempotency_key : str
             Stable retry key of 1 to 255 characters. Reuse it with the same inputs, timing, and metadata.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Optional string pairs attached to this run for lookup or use as external references.
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Optional caller-chosen keys and JSON values attached to this run for lookup or use as external references.
 
         scheduled_at : typing.Optional[str]
             Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
@@ -3750,11 +3699,8 @@ class AsyncRawAutomationsClient:
         self,
         *,
         name: str,
-        status: Status082Enum,
         config: StrategyDraftConfigSchema,
-        id: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
@@ -3763,15 +3709,12 @@ class AsyncRawAutomationsClient:
         data = await AsyncAutomationsClient.create(
             self._client,
             name=name,
-            status=status,
             config=config,
             **dict[str, Any](
                 {
                     k: v
                     for k, v in {
-                        "id": id,
                         "description": description,
-                        "version": version,
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
@@ -3795,11 +3738,8 @@ class AsyncRawAutomationsClient:
         self,
         automation_id: str,
         *,
-        id: Optional[str] = SENTINEL,
         name: Optional[str] = SENTINEL,
         description: Optional[str] = SENTINEL,
-        status: Optional[Status082Enum] = SENTINEL,
-        version: Optional[int] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicAutomationMetadata]:
         data = await AsyncAutomationsClient.partial_update(
@@ -3808,13 +3748,7 @@ class AsyncRawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "id": id,
-                        "name": name,
-                        "description": description,
-                        "status": status,
-                        "version": version,
-                    }.items()
+                    for k, v in {"name": name, "description": description}.items()
                     if v is not SENTINEL
                 }
             ),
@@ -3855,7 +3789,7 @@ class AsyncRawAutomationsClient:
         automation_version: int,
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
         data = await AsyncAutomationsClient.bulk_runs_create(
@@ -3886,7 +3820,7 @@ class AsyncRawAutomationsClient:
         rows: List[BulkRunRow],
         automation_version: int,
         group_name: Optional[str] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicBulkRunPreview]:
         data = await AsyncAutomationsClient.bulk_runs_validate_create(
@@ -4027,7 +3961,7 @@ class AsyncRawAutomationsClient:
         *,
         inputs: dict,
         idempotency_key: str,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:

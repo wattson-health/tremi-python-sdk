@@ -15,8 +15,8 @@ class PublicBulkRunRequest(BaseModel):
 
     :param group_name: Optional workflow group name; blank uses the workflow name and import time., defaults to None
     :type group_name: str, optional
-    :param metadata: Optional string pairs attached to the entire accepted batch., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: Optional caller-chosen keys and JSON values attached to the entire accepted batch., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param timezone: IANA timezone used to interpret local dates and times.
     :type timezone: str
     :param spacing: One-time scheduling controls, interpreted before workflow input defaults.
@@ -31,9 +31,9 @@ class PublicBulkRunRequest(BaseModel):
         default=None,
         description="Optional workflow group name; blank uses the workflow name and import time.",
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Optional string pairs attached to the entire accepted batch.",
+        description="Optional caller-chosen keys and JSON values attached to the entire accepted batch.",
     )
     timezone: str = Field(
         description="IANA timezone used to interpret local dates and times."

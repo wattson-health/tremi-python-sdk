@@ -15,6 +15,12 @@ from .utils import base_model as _base_model
 
 if typing.TYPE_CHECKING:
     from .public_action_execution import PublicActionExecution as PublicActionExecution
+    from .actions_rerun_create_request import (
+        ActionsRerunCreateRequest as ActionsRerunCreateRequest,
+    )
+    from .strategy_action_execution_resume_request import (
+        StrategyActionExecutionResumeRequest as StrategyActionExecutionResumeRequest,
+    )
     from .public_action_skip_context import (
         PublicActionSkipContext as PublicActionSkipContext,
     )
@@ -22,8 +28,8 @@ if typing.TYPE_CHECKING:
     from .paginated_public_automation_summary_list import (
         PaginatedPublicAutomationSummaryList as PaginatedPublicAutomationSummaryList,
     )
-    from .public_automation_create import (
-        PublicAutomationCreate as PublicAutomationCreate,
+    from .public_automation_create_request import (
+        PublicAutomationCreateRequest as PublicAutomationCreateRequest,
     )
     from .public_automation_summary import (
         PublicAutomationSummary as PublicAutomationSummary,
@@ -31,8 +37,8 @@ if typing.TYPE_CHECKING:
     from .public_automation_detail import (
         PublicAutomationDetail as PublicAutomationDetail,
     )
-    from .patched_public_automation_metadata import (
-        PatchedPublicAutomationMetadata as PatchedPublicAutomationMetadata,
+    from .patched_public_automation_metadata_request import (
+        PatchedPublicAutomationMetadataRequest as PatchedPublicAutomationMetadataRequest,
     )
     from .public_automation_metadata import (
         PublicAutomationMetadata as PublicAutomationMetadata,
@@ -114,11 +120,14 @@ if typing.TYPE_CHECKING:
     from .configured_capabilities_list_request_status import (
         ConfiguredCapabilitiesListRequestStatus as ConfiguredCapabilitiesListRequestStatus,
     )
+    from .public_configured_capability_request import (
+        PublicConfiguredCapabilityRequest as PublicConfiguredCapabilityRequest,
+    )
     from .public_configured_capability import (
         PublicConfiguredCapability as PublicConfiguredCapability,
     )
-    from .patched_public_configured_capability import (
-        PatchedPublicConfiguredCapability as PatchedPublicConfiguredCapability,
+    from .patched_public_configured_capability_request import (
+        PatchedPublicConfiguredCapabilityRequest as PatchedPublicConfiguredCapabilityRequest,
     )
     from .strategy_configured_capability_deploy_request import (
         StrategyConfiguredCapabilityDeployRequest as StrategyConfiguredCapabilityDeployRequest,
@@ -145,6 +154,7 @@ if typing.TYPE_CHECKING:
     from .public_connection_secret import (
         PublicConnectionSecret as PublicConnectionSecret,
     )
+    from .public_organization import PublicOrganization as PublicOrganization
     from .public_pipedream_account_sync import (
         PublicPipedreamAccountSync as PublicPipedreamAccountSync,
     )
@@ -177,6 +187,10 @@ if typing.TYPE_CHECKING:
     )
     from .public_run_group import PublicRunGroup as PublicRunGroup
     from .public_run_group_action import PublicRunGroupAction as PublicRunGroupAction
+    from .patched_run_metadata_patch import (
+        PatchedRunMetadataPatch as PatchedRunMetadataPatch,
+    )
+    from .run_metadata_patch import RunMetadataPatch as RunMetadataPatch
     from .paginated_public_run_group_row_list import (
         PaginatedPublicRunGroupRowList as PaginatedPublicRunGroupRowList,
     )
@@ -207,6 +221,7 @@ if typing.TYPE_CHECKING:
         StrategyRunResumeReview as StrategyRunResumeReview,
     )
     from .bad_request_error_body import BadRequestErrorBody as BadRequestErrorBody
+    from .forbidden_error_body import ForbiddenErrorBody as ForbiddenErrorBody
     from .service_unavailable_error_body import (
         ServiceUnavailableErrorBody as ServiceUnavailableErrorBody,
     )
@@ -884,6 +899,12 @@ if typing.TYPE_CHECKING:
         AutotaskFallbackFieldMap as AutotaskFallbackFieldMap,
     )
     from .autotask_priority_rule import AutotaskPriorityRule as AutotaskPriorityRule
+    from .access_key_identity import AccessKeyIdentity as AccessKeyIdentity
+    from .public_deployment import PublicDeployment as PublicDeployment
+    from .scope_enum import ScopeEnum as ScopeEnum
+    from .tremi_environment_name_enum import (
+        TremiEnvironmentNameEnum as TremiEnvironmentNameEnum,
+    )
     from .pipedream_catalog_app import PipedreamCatalogApp as PipedreamCatalogApp
     from .pipedream_catalog_category import (
         PipedreamCatalogCategory as PipedreamCatalogCategory,
@@ -975,106 +996,235 @@ if typing.TYPE_CHECKING:
         ApiErrorDetail as ApiErrorDetail,
         ApiErrorDetailData as ApiErrorDetailData,
     )
+    from .public_api_suspension_error import (
+        PublicApiSuspensionError as PublicApiSuspensionError,
+        PublicApiSuspensionErrorCode as PublicApiSuspensionErrorCode,
+        PublicApiSuspensionErrorData as PublicApiSuspensionErrorData,
+    )
     from .actions_rerun_create_bad_request_response import (
         ActionsRerunCreateBadRequestResponse as ActionsRerunCreateBadRequestResponse,
         ActionsRerunCreateBadRequestResponseDetail as ActionsRerunCreateBadRequestResponseDetail,
         ActionsRerunCreateBadRequestResponseData as ActionsRerunCreateBadRequestResponseData,
     )
+    from .actions_rerun_create_forbidden_response import (
+        ActionsRerunCreateForbiddenResponse as ActionsRerunCreateForbiddenResponse,
+        ActionsRerunCreateForbiddenResponseData as ActionsRerunCreateForbiddenResponseData,
+    )
     from .actions_rerun_create_service_unavailable_response import (
         ActionsRerunCreateServiceUnavailableResponse as ActionsRerunCreateServiceUnavailableResponse,
         ActionsRerunCreateServiceUnavailableResponseData as ActionsRerunCreateServiceUnavailableResponseData,
+    )
+    from .actions_resume_create_bad_request_response import (
+        ActionsResumeCreateBadRequestResponse as ActionsResumeCreateBadRequestResponse,
+        ActionsResumeCreateBadRequestResponseData as ActionsResumeCreateBadRequestResponseData,
+    )
+    from .actions_resume_create_forbidden_response import (
+        ActionsResumeCreateForbiddenResponse as ActionsResumeCreateForbiddenResponse,
+        ActionsResumeCreateForbiddenResponseData as ActionsResumeCreateForbiddenResponseData,
     )
     from .action_replacement_error import (
         ActionReplacementError as ActionReplacementError,
         ActionReplacementErrorData as ActionReplacementErrorData,
     )
+    from .actions_skip_create_forbidden_response import (
+        ActionsSkipCreateForbiddenResponse as ActionsSkipCreateForbiddenResponse,
+        ActionsSkipCreateForbiddenResponseData as ActionsSkipCreateForbiddenResponseData,
+    )
+    from .automations_list_forbidden_response import (
+        AutomationsListForbiddenResponse as AutomationsListForbiddenResponse,
+        AutomationsListForbiddenResponseData as AutomationsListForbiddenResponseData,
+    )
     from .automations_create_bad_request_response import (
         AutomationsCreateBadRequestResponse as AutomationsCreateBadRequestResponse,
         AutomationsCreateBadRequestResponseData as AutomationsCreateBadRequestResponseData,
+    )
+    from .automations_create_forbidden_response import (
+        AutomationsCreateForbiddenResponse as AutomationsCreateForbiddenResponse,
+        AutomationsCreateForbiddenResponseData as AutomationsCreateForbiddenResponseData,
     )
     from .automations_partial_update_bad_request_response import (
         AutomationsPartialUpdateBadRequestResponse as AutomationsPartialUpdateBadRequestResponse,
         AutomationsPartialUpdateBadRequestResponseData as AutomationsPartialUpdateBadRequestResponseData,
     )
+    from .automations_partial_update_forbidden_response import (
+        AutomationsPartialUpdateForbiddenResponse as AutomationsPartialUpdateForbiddenResponse,
+        AutomationsPartialUpdateForbiddenResponseData as AutomationsPartialUpdateForbiddenResponseData,
+    )
     from .automations_activation_preflight_retrieve_bad_request_response import (
         AutomationsActivationPreflightRetrieveBadRequestResponse as AutomationsActivationPreflightRetrieveBadRequestResponse,
         AutomationsActivationPreflightRetrieveBadRequestResponseData as AutomationsActivationPreflightRetrieveBadRequestResponseData,
+    )
+    from .automations_activation_preflight_retrieve_forbidden_response import (
+        AutomationsActivationPreflightRetrieveForbiddenResponse as AutomationsActivationPreflightRetrieveForbiddenResponse,
+        AutomationsActivationPreflightRetrieveForbiddenResponseData as AutomationsActivationPreflightRetrieveForbiddenResponseData,
     )
     from .automations_bulk_runs_create_bad_request_response import (
         AutomationsBulkRunsCreateBadRequestResponse as AutomationsBulkRunsCreateBadRequestResponse,
         AutomationsBulkRunsCreateBadRequestResponseData as AutomationsBulkRunsCreateBadRequestResponseData,
     )
+    from .automations_bulk_runs_create_forbidden_response import (
+        AutomationsBulkRunsCreateForbiddenResponse as AutomationsBulkRunsCreateForbiddenResponse,
+        AutomationsBulkRunsCreateForbiddenResponseData as AutomationsBulkRunsCreateForbiddenResponseData,
+    )
     from .automations_bulk_runs_validate_create_bad_request_response import (
         AutomationsBulkRunsValidateCreateBadRequestResponse as AutomationsBulkRunsValidateCreateBadRequestResponse,
         AutomationsBulkRunsValidateCreateBadRequestResponseData as AutomationsBulkRunsValidateCreateBadRequestResponseData,
+    )
+    from .automations_bulk_runs_validate_create_forbidden_response import (
+        AutomationsBulkRunsValidateCreateForbiddenResponse as AutomationsBulkRunsValidateCreateForbiddenResponse,
+        AutomationsBulkRunsValidateCreateForbiddenResponseData as AutomationsBulkRunsValidateCreateForbiddenResponseData,
+    )
+    from .automations_configuration_retrieve_forbidden_response import (
+        AutomationsConfigurationRetrieveForbiddenResponse as AutomationsConfigurationRetrieveForbiddenResponse,
+        AutomationsConfigurationRetrieveForbiddenResponseData as AutomationsConfigurationRetrieveForbiddenResponseData,
     )
     from .automations_configuration_update_bad_request_response import (
         AutomationsConfigurationUpdateBadRequestResponse as AutomationsConfigurationUpdateBadRequestResponse,
         AutomationsConfigurationUpdateBadRequestResponseData as AutomationsConfigurationUpdateBadRequestResponseData,
     )
+    from .automations_configuration_update_forbidden_response import (
+        AutomationsConfigurationUpdateForbiddenResponse as AutomationsConfigurationUpdateForbiddenResponse,
+        AutomationsConfigurationUpdateForbiddenResponseData as AutomationsConfigurationUpdateForbiddenResponseData,
+    )
     from .automations_configuration_preflight_create_bad_request_response import (
         AutomationsConfigurationPreflightCreateBadRequestResponse as AutomationsConfigurationPreflightCreateBadRequestResponse,
         AutomationsConfigurationPreflightCreateBadRequestResponseData as AutomationsConfigurationPreflightCreateBadRequestResponseData,
+    )
+    from .automations_configuration_preflight_create_forbidden_response import (
+        AutomationsConfigurationPreflightCreateForbiddenResponse as AutomationsConfigurationPreflightCreateForbiddenResponse,
+        AutomationsConfigurationPreflightCreateForbiddenResponseData as AutomationsConfigurationPreflightCreateForbiddenResponseData,
     )
     from .automations_configuration_publish_create_bad_request_response import (
         AutomationsConfigurationPublishCreateBadRequestResponse as AutomationsConfigurationPublishCreateBadRequestResponse,
         AutomationsConfigurationPublishCreateBadRequestResponseData as AutomationsConfigurationPublishCreateBadRequestResponseData,
     )
+    from .automations_configuration_publish_create_forbidden_response import (
+        AutomationsConfigurationPublishCreateForbiddenResponse as AutomationsConfigurationPublishCreateForbiddenResponse,
+        AutomationsConfigurationPublishCreateForbiddenResponseData as AutomationsConfigurationPublishCreateForbiddenResponseData,
+    )
+    from .automations_configuration_versions_retrieve_forbidden_response import (
+        AutomationsConfigurationVersionsRetrieveForbiddenResponse as AutomationsConfigurationVersionsRetrieveForbiddenResponse,
+        AutomationsConfigurationVersionsRetrieveForbiddenResponseData as AutomationsConfigurationVersionsRetrieveForbiddenResponseData,
+    )
     from .automations_disable_create_bad_request_response import (
         AutomationsDisableCreateBadRequestResponse as AutomationsDisableCreateBadRequestResponse,
         AutomationsDisableCreateBadRequestResponseData as AutomationsDisableCreateBadRequestResponseData,
+    )
+    from .automations_disable_create_forbidden_response import (
+        AutomationsDisableCreateForbiddenResponse as AutomationsDisableCreateForbiddenResponse,
+        AutomationsDisableCreateForbiddenResponseData as AutomationsDisableCreateForbiddenResponseData,
     )
     from .automations_enable_create_bad_request_response import (
         AutomationsEnableCreateBadRequestResponse as AutomationsEnableCreateBadRequestResponse,
         AutomationsEnableCreateBadRequestResponseData as AutomationsEnableCreateBadRequestResponseData,
     )
+    from .automations_enable_create_forbidden_response import (
+        AutomationsEnableCreateForbiddenResponse as AutomationsEnableCreateForbiddenResponse,
+        AutomationsEnableCreateForbiddenResponseData as AutomationsEnableCreateForbiddenResponseData,
+    )
     from .automations_runs_create_bad_request_response import (
         AutomationsRunsCreateBadRequestResponse as AutomationsRunsCreateBadRequestResponse,
         AutomationsRunsCreateBadRequestResponseData as AutomationsRunsCreateBadRequestResponseData,
+    )
+    from .automations_runs_create_forbidden_response import (
+        AutomationsRunsCreateForbiddenResponse as AutomationsRunsCreateForbiddenResponse,
+        AutomationsRunsCreateForbiddenResponseData as AutomationsRunsCreateForbiddenResponseData,
     )
     from .automations_setup_options_create_bad_request_response import (
         AutomationsSetupOptionsCreateBadRequestResponse as AutomationsSetupOptionsCreateBadRequestResponse,
         AutomationsSetupOptionsCreateBadRequestResponseData as AutomationsSetupOptionsCreateBadRequestResponseData,
     )
+    from .automations_setup_options_create_forbidden_response import (
+        AutomationsSetupOptionsCreateForbiddenResponse as AutomationsSetupOptionsCreateForbiddenResponse,
+        AutomationsSetupOptionsCreateForbiddenResponseData as AutomationsSetupOptionsCreateForbiddenResponseData,
+    )
     from .automations_validate_create_bad_request_response import (
         AutomationsValidateCreateBadRequestResponse as AutomationsValidateCreateBadRequestResponse,
         AutomationsValidateCreateBadRequestResponseData as AutomationsValidateCreateBadRequestResponseData,
+    )
+    from .automations_validate_create_forbidden_response import (
+        AutomationsValidateCreateForbiddenResponse as AutomationsValidateCreateForbiddenResponse,
+        AutomationsValidateCreateForbiddenResponseData as AutomationsValidateCreateForbiddenResponseData,
     )
     from .capabilities_apps_retrieve_bad_request_response import (
         CapabilitiesAppsRetrieveBadRequestResponse as CapabilitiesAppsRetrieveBadRequestResponse,
         CapabilitiesAppsRetrieveBadRequestResponseData as CapabilitiesAppsRetrieveBadRequestResponseData,
     )
+    from .capabilities_apps_retrieve_forbidden_response import (
+        CapabilitiesAppsRetrieveForbiddenResponse as CapabilitiesAppsRetrieveForbiddenResponse,
+        CapabilitiesAppsRetrieveForbiddenResponseData as CapabilitiesAppsRetrieveForbiddenResponseData,
+    )
     from .capabilities_components_retrieve_bad_request_response import (
         CapabilitiesComponentsRetrieveBadRequestResponse as CapabilitiesComponentsRetrieveBadRequestResponse,
         CapabilitiesComponentsRetrieveBadRequestResponseData as CapabilitiesComponentsRetrieveBadRequestResponseData,
+    )
+    from .capabilities_components_retrieve_forbidden_response import (
+        CapabilitiesComponentsRetrieveForbiddenResponse as CapabilitiesComponentsRetrieveForbiddenResponse,
+        CapabilitiesComponentsRetrieveForbiddenResponseData as CapabilitiesComponentsRetrieveForbiddenResponseData,
     )
     from .capabilities_components_configuration_retrieve_bad_request_response import (
         CapabilitiesComponentsConfigurationRetrieveBadRequestResponse as CapabilitiesComponentsConfigurationRetrieveBadRequestResponse,
         CapabilitiesComponentsConfigurationRetrieveBadRequestResponseData as CapabilitiesComponentsConfigurationRetrieveBadRequestResponseData,
     )
+    from .capabilities_components_configuration_retrieve_forbidden_response import (
+        CapabilitiesComponentsConfigurationRetrieveForbiddenResponse as CapabilitiesComponentsConfigurationRetrieveForbiddenResponse,
+        CapabilitiesComponentsConfigurationRetrieveForbiddenResponseData as CapabilitiesComponentsConfigurationRetrieveForbiddenResponseData,
+    )
     from .capabilities_components_configuration_bundle_retrieve_bad_request_response import (
         CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse as CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse,
         CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponseData as CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponseData,
+    )
+    from .capabilities_components_configuration_bundle_retrieve_forbidden_response import (
+        CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse as CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse,
+        CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponseData as CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponseData,
     )
     from .capabilities_components_properties_options_retrieve_bad_request_response import (
         CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse as CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse,
         CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponseData as CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponseData,
     )
+    from .capabilities_components_properties_options_retrieve_forbidden_response import (
+        CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse as CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse,
+        CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponseData as CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponseData,
+    )
+    from .capabilities_providers_retrieve_forbidden_response import (
+        CapabilitiesProvidersRetrieveForbiddenResponse as CapabilitiesProvidersRetrieveForbiddenResponse,
+        CapabilitiesProvidersRetrieveForbiddenResponseData as CapabilitiesProvidersRetrieveForbiddenResponseData,
+    )
     from .configured_capabilities_list_bad_request_response import (
         ConfiguredCapabilitiesListBadRequestResponse as ConfiguredCapabilitiesListBadRequestResponse,
         ConfiguredCapabilitiesListBadRequestResponseData as ConfiguredCapabilitiesListBadRequestResponseData,
+    )
+    from .configured_capabilities_list_forbidden_response import (
+        ConfiguredCapabilitiesListForbiddenResponse as ConfiguredCapabilitiesListForbiddenResponse,
+        ConfiguredCapabilitiesListForbiddenResponseData as ConfiguredCapabilitiesListForbiddenResponseData,
     )
     from .configured_capabilities_create_bad_request_response import (
         ConfiguredCapabilitiesCreateBadRequestResponse as ConfiguredCapabilitiesCreateBadRequestResponse,
         ConfiguredCapabilitiesCreateBadRequestResponseData as ConfiguredCapabilitiesCreateBadRequestResponseData,
     )
+    from .configured_capabilities_create_forbidden_response import (
+        ConfiguredCapabilitiesCreateForbiddenResponse as ConfiguredCapabilitiesCreateForbiddenResponse,
+        ConfiguredCapabilitiesCreateForbiddenResponseData as ConfiguredCapabilitiesCreateForbiddenResponseData,
+    )
+    from .configured_capabilities_retrieve_forbidden_response import (
+        ConfiguredCapabilitiesRetrieveForbiddenResponse as ConfiguredCapabilitiesRetrieveForbiddenResponse,
+        ConfiguredCapabilitiesRetrieveForbiddenResponseData as ConfiguredCapabilitiesRetrieveForbiddenResponseData,
+    )
     from .configured_capabilities_partial_update_bad_request_response import (
         ConfiguredCapabilitiesPartialUpdateBadRequestResponse as ConfiguredCapabilitiesPartialUpdateBadRequestResponse,
         ConfiguredCapabilitiesPartialUpdateBadRequestResponseData as ConfiguredCapabilitiesPartialUpdateBadRequestResponseData,
     )
+    from .configured_capabilities_partial_update_forbidden_response import (
+        ConfiguredCapabilitiesPartialUpdateForbiddenResponse as ConfiguredCapabilitiesPartialUpdateForbiddenResponse,
+        ConfiguredCapabilitiesPartialUpdateForbiddenResponseData as ConfiguredCapabilitiesPartialUpdateForbiddenResponseData,
+    )
     from .configured_capabilities_deploy_create_bad_request_response import (
         ConfiguredCapabilitiesDeployCreateBadRequestResponse as ConfiguredCapabilitiesDeployCreateBadRequestResponse,
         ConfiguredCapabilitiesDeployCreateBadRequestResponseData as ConfiguredCapabilitiesDeployCreateBadRequestResponseData,
+    )
+    from .configured_capabilities_deploy_create_forbidden_response import (
+        ConfiguredCapabilitiesDeployCreateForbiddenResponse as ConfiguredCapabilitiesDeployCreateForbiddenResponse,
+        ConfiguredCapabilitiesDeployCreateForbiddenResponseData as ConfiguredCapabilitiesDeployCreateForbiddenResponseData,
     )
     from .strategy_configured_capability_deployment_error import (
         StrategyConfiguredCapabilityDeploymentError as StrategyConfiguredCapabilityDeploymentError,
@@ -1084,41 +1234,109 @@ if typing.TYPE_CHECKING:
         ConnectionsListBadRequestResponse as ConnectionsListBadRequestResponse,
         ConnectionsListBadRequestResponseData as ConnectionsListBadRequestResponseData,
     )
+    from .connections_list_forbidden_response import (
+        ConnectionsListForbiddenResponse as ConnectionsListForbiddenResponse,
+        ConnectionsListForbiddenResponseData as ConnectionsListForbiddenResponseData,
+    )
     from .connections_create_bad_request_response import (
         ConnectionsCreateBadRequestResponse as ConnectionsCreateBadRequestResponse,
         ConnectionsCreateBadRequestResponseData as ConnectionsCreateBadRequestResponseData,
+    )
+    from .connections_create_forbidden_response import (
+        ConnectionsCreateForbiddenResponse as ConnectionsCreateForbiddenResponse,
+        ConnectionsCreateForbiddenResponseData as ConnectionsCreateForbiddenResponseData,
+    )
+    from .connections_retrieve_forbidden_response import (
+        ConnectionsRetrieveForbiddenResponse as ConnectionsRetrieveForbiddenResponse,
+        ConnectionsRetrieveForbiddenResponseData as ConnectionsRetrieveForbiddenResponseData,
     )
     from .connections_secret_update_bad_request_response import (
         ConnectionsSecretUpdateBadRequestResponse as ConnectionsSecretUpdateBadRequestResponse,
         ConnectionsSecretUpdateBadRequestResponseData as ConnectionsSecretUpdateBadRequestResponseData,
     )
+    from .connections_secret_update_forbidden_response import (
+        ConnectionsSecretUpdateForbiddenResponse as ConnectionsSecretUpdateForbiddenResponse,
+        ConnectionsSecretUpdateForbiddenResponseData as ConnectionsSecretUpdateForbiddenResponseData,
+    )
     from .connections_validate_create_bad_request_response import (
         ConnectionsValidateCreateBadRequestResponse as ConnectionsValidateCreateBadRequestResponse,
         ConnectionsValidateCreateBadRequestResponseData as ConnectionsValidateCreateBadRequestResponseData,
+    )
+    from .connections_validate_create_forbidden_response import (
+        ConnectionsValidateCreateForbiddenResponse as ConnectionsValidateCreateForbiddenResponse,
+        ConnectionsValidateCreateForbiddenResponseData as ConnectionsValidateCreateForbiddenResponseData,
     )
     from .pipedream_accounts_sync_create_bad_request_response import (
         PipedreamAccountsSyncCreateBadRequestResponse as PipedreamAccountsSyncCreateBadRequestResponse,
         PipedreamAccountsSyncCreateBadRequestResponseData as PipedreamAccountsSyncCreateBadRequestResponseData,
     )
+    from .pipedream_accounts_sync_create_forbidden_response import (
+        PipedreamAccountsSyncCreateForbiddenResponse as PipedreamAccountsSyncCreateForbiddenResponse,
+        PipedreamAccountsSyncCreateForbiddenResponseData as PipedreamAccountsSyncCreateForbiddenResponseData,
+    )
+    from .pipedream_apps_catalog_retrieve_forbidden_response import (
+        PipedreamAppsCatalogRetrieveForbiddenResponse as PipedreamAppsCatalogRetrieveForbiddenResponse,
+        PipedreamAppsCatalogRetrieveForbiddenResponseData as PipedreamAppsCatalogRetrieveForbiddenResponseData,
+    )
+    from .pipedream_connect_sessions_retrieve_forbidden_response import (
+        PipedreamConnectSessionsRetrieveForbiddenResponse as PipedreamConnectSessionsRetrieveForbiddenResponse,
+        PipedreamConnectSessionsRetrieveForbiddenResponseData as PipedreamConnectSessionsRetrieveForbiddenResponseData,
+    )
     from .pipedream_connect_token_create_bad_request_response import (
         PipedreamConnectTokenCreateBadRequestResponse as PipedreamConnectTokenCreateBadRequestResponse,
         PipedreamConnectTokenCreateBadRequestResponseData as PipedreamConnectTokenCreateBadRequestResponseData,
+    )
+    from .pipedream_connect_token_create_forbidden_response import (
+        PipedreamConnectTokenCreateForbiddenResponse as PipedreamConnectTokenCreateForbiddenResponse,
+        PipedreamConnectTokenCreateForbiddenResponseData as PipedreamConnectTokenCreateForbiddenResponseData,
     )
     from .recipes_create_bad_request_response import (
         RecipesCreateBadRequestResponse as RecipesCreateBadRequestResponse,
         RecipesCreateBadRequestResponseData as RecipesCreateBadRequestResponseData,
     )
+    from .recipes_create_forbidden_response import (
+        RecipesCreateForbiddenResponse as RecipesCreateForbiddenResponse,
+        RecipesCreateForbiddenResponseData as RecipesCreateForbiddenResponseData,
+    )
     from .recipes_prepare_create_bad_request_response import (
         RecipesPrepareCreateBadRequestResponse as RecipesPrepareCreateBadRequestResponse,
         RecipesPrepareCreateBadRequestResponseData as RecipesPrepareCreateBadRequestResponseData,
+    )
+    from .recipes_prepare_create_forbidden_response import (
+        RecipesPrepareCreateForbiddenResponse as RecipesPrepareCreateForbiddenResponse,
+        RecipesPrepareCreateForbiddenResponseData as RecipesPrepareCreateForbiddenResponseData,
     )
     from .recipes_slot_options_create_bad_request_response import (
         RecipesSlotOptionsCreateBadRequestResponse as RecipesSlotOptionsCreateBadRequestResponse,
         RecipesSlotOptionsCreateBadRequestResponseData as RecipesSlotOptionsCreateBadRequestResponseData,
     )
+    from .recipes_slot_options_create_forbidden_response import (
+        RecipesSlotOptionsCreateForbiddenResponse as RecipesSlotOptionsCreateForbiddenResponse,
+        RecipesSlotOptionsCreateForbiddenResponseData as RecipesSlotOptionsCreateForbiddenResponseData,
+    )
     from .run_groups_list_bad_request_response import (
         RunGroupsListBadRequestResponse as RunGroupsListBadRequestResponse,
         RunGroupsListBadRequestResponseData as RunGroupsListBadRequestResponseData,
+    )
+    from .run_groups_cancel_create_forbidden_response import (
+        RunGroupsCancelCreateForbiddenResponse as RunGroupsCancelCreateForbiddenResponse,
+        RunGroupsCancelCreateForbiddenResponseData as RunGroupsCancelCreateForbiddenResponseData,
+    )
+    from .run_groups_metadata_partial_update_bad_request_response import (
+        RunGroupsMetadataPartialUpdateBadRequestResponse as RunGroupsMetadataPartialUpdateBadRequestResponse,
+        RunGroupsMetadataPartialUpdateBadRequestResponseData as RunGroupsMetadataPartialUpdateBadRequestResponseData,
+    )
+    from .run_groups_metadata_partial_update_forbidden_response import (
+        RunGroupsMetadataPartialUpdateForbiddenResponse as RunGroupsMetadataPartialUpdateForbiddenResponse,
+        RunGroupsMetadataPartialUpdateForbiddenResponseData as RunGroupsMetadataPartialUpdateForbiddenResponseData,
+    )
+    from .run_groups_pause_create_forbidden_response import (
+        RunGroupsPauseCreateForbiddenResponse as RunGroupsPauseCreateForbiddenResponse,
+        RunGroupsPauseCreateForbiddenResponseData as RunGroupsPauseCreateForbiddenResponseData,
+    )
+    from .run_groups_resume_create_forbidden_response import (
+        RunGroupsResumeCreateForbiddenResponse as RunGroupsResumeCreateForbiddenResponse,
+        RunGroupsResumeCreateForbiddenResponseData as RunGroupsResumeCreateForbiddenResponseData,
     )
     from .runs_list_bad_request_response import (
         RunsListBadRequestResponse as RunsListBadRequestResponse,
@@ -1128,13 +1346,37 @@ if typing.TYPE_CHECKING:
         RunsAcknowledgeCreateBadRequestResponse as RunsAcknowledgeCreateBadRequestResponse,
         RunsAcknowledgeCreateBadRequestResponseData as RunsAcknowledgeCreateBadRequestResponseData,
     )
+    from .runs_acknowledge_create_forbidden_response import (
+        RunsAcknowledgeCreateForbiddenResponse as RunsAcknowledgeCreateForbiddenResponse,
+        RunsAcknowledgeCreateForbiddenResponseData as RunsAcknowledgeCreateForbiddenResponseData,
+    )
     from .runs_analysis_partial_update_bad_request_response import (
         RunsAnalysisPartialUpdateBadRequestResponse as RunsAnalysisPartialUpdateBadRequestResponse,
         RunsAnalysisPartialUpdateBadRequestResponseData as RunsAnalysisPartialUpdateBadRequestResponseData,
     )
+    from .runs_analysis_partial_update_forbidden_response import (
+        RunsAnalysisPartialUpdateForbiddenResponse as RunsAnalysisPartialUpdateForbiddenResponse,
+        RunsAnalysisPartialUpdateForbiddenResponseData as RunsAnalysisPartialUpdateForbiddenResponseData,
+    )
+    from .runs_cancel_create_forbidden_response import (
+        RunsCancelCreateForbiddenResponse as RunsCancelCreateForbiddenResponse,
+        RunsCancelCreateForbiddenResponseData as RunsCancelCreateForbiddenResponseData,
+    )
+    from .runs_metadata_partial_update_bad_request_response import (
+        RunsMetadataPartialUpdateBadRequestResponse as RunsMetadataPartialUpdateBadRequestResponse,
+        RunsMetadataPartialUpdateBadRequestResponseData as RunsMetadataPartialUpdateBadRequestResponseData,
+    )
+    from .runs_metadata_partial_update_forbidden_response import (
+        RunsMetadataPartialUpdateForbiddenResponse as RunsMetadataPartialUpdateForbiddenResponse,
+        RunsMetadataPartialUpdateForbiddenResponseData as RunsMetadataPartialUpdateForbiddenResponseData,
+    )
     from .runs_resume_review_create_bad_request_response import (
         RunsResumeReviewCreateBadRequestResponse as RunsResumeReviewCreateBadRequestResponse,
         RunsResumeReviewCreateBadRequestResponseData as RunsResumeReviewCreateBadRequestResponseData,
+    )
+    from .runs_resume_review_create_forbidden_response import (
+        RunsResumeReviewCreateForbiddenResponse as RunsResumeReviewCreateForbiddenResponse,
+        RunsResumeReviewCreateForbiddenResponseData as RunsResumeReviewCreateForbiddenResponseData,
     )
     from .json_value import JsonValue as JsonValue
 
@@ -1161,13 +1403,15 @@ _BUILTIN_NAMESPACE = {
 
 _MODEL_TO_MODULE = {
     "PublicActionExecution": "public_action_execution",
+    "ActionsRerunCreateRequest": "actions_rerun_create_request",
+    "StrategyActionExecutionResumeRequest": "strategy_action_execution_resume_request",
     "PublicActionSkipContext": "public_action_skip_context",
     "ActionSkipRequest": "action_skip_request",
     "PaginatedPublicAutomationSummaryList": "paginated_public_automation_summary_list",
-    "PublicAutomationCreate": "public_automation_create",
+    "PublicAutomationCreateRequest": "public_automation_create_request",
     "PublicAutomationSummary": "public_automation_summary",
     "PublicAutomationDetail": "public_automation_detail",
-    "PatchedPublicAutomationMetadata": "patched_public_automation_metadata",
+    "PatchedPublicAutomationMetadataRequest": "patched_public_automation_metadata_request",
     "PublicAutomationMetadata": "public_automation_metadata",
     "StrategyActivationPreflight": "strategy_activation_preflight",
     "PublicBulkRunRequest": "public_bulk_run_request",
@@ -1198,8 +1442,9 @@ _MODEL_TO_MODULE = {
     "ConfiguredCapabilitiesListRequestKind": "configured_capabilities_list_request_kind",
     "ConfiguredCapabilitiesListRequestOrdering": "configured_capabilities_list_request_ordering",
     "ConfiguredCapabilitiesListRequestStatus": "configured_capabilities_list_request_status",
+    "PublicConfiguredCapabilityRequest": "public_configured_capability_request",
     "PublicConfiguredCapability": "public_configured_capability",
-    "PatchedPublicConfiguredCapability": "patched_public_configured_capability",
+    "PatchedPublicConfiguredCapabilityRequest": "patched_public_configured_capability_request",
     "StrategyConfiguredCapabilityDeployRequest": "strategy_configured_capability_deploy_request",
     "PaginatedPublicConnectionList": "paginated_public_connection_list",
     "ConnectionsListRequestEnvironment": "connections_list_request_environment",
@@ -1209,6 +1454,7 @@ _MODEL_TO_MODULE = {
     "PublicConnectionCreate": "public_connection_create",
     "PublicConnection": "public_connection",
     "PublicConnectionSecret": "public_connection_secret",
+    "PublicOrganization": "public_organization",
     "PublicPipedreamAccountSync": "public_pipedream_account_sync",
     "PipedreamAppCatalog": "pipedream_app_catalog",
     "PipedreamConnectSessionStatus": "pipedream_connect_session_status",
@@ -1225,6 +1471,8 @@ _MODEL_TO_MODULE = {
     "RunGroupsListRequestStatus": "run_groups_list_request_status",
     "PublicRunGroup": "public_run_group",
     "PublicRunGroupAction": "public_run_group_action",
+    "PatchedRunMetadataPatch": "patched_run_metadata_patch",
+    "RunMetadataPatch": "run_metadata_patch",
     "PaginatedPublicRunGroupRowList": "paginated_public_run_group_row_list",
     "PaginatedPublicAutomationRunList": "paginated_public_automation_run_list",
     "RunsListRequestOrdering": "runs_list_request_ordering",
@@ -1237,6 +1485,7 @@ _MODEL_TO_MODULE = {
     "PaginatedPublicRunDispatchList": "paginated_public_run_dispatch_list",
     "StrategyRunResumeReview": "strategy_run_resume_review",
     "BadRequestErrorBody": "bad_request_error_body",
+    "ForbiddenErrorBody": "forbidden_error_body",
     "ServiceUnavailableErrorBody": "service_unavailable_error_body",
     "PublicActionExecutionStatusEnum": "public_action_execution_status_enum",
     "PublicActionSkipControls": "public_action_skip_controls",
@@ -1668,6 +1917,10 @@ _MODEL_TO_MODULE = {
     "AutotaskLoadAdditionalDataConfig": "autotask_load_additional_data_config",
     "AutotaskFallbackFieldMap": "autotask_fallback_field_map",
     "AutotaskPriorityRule": "autotask_priority_rule",
+    "AccessKeyIdentity": "access_key_identity",
+    "PublicDeployment": "public_deployment",
+    "ScopeEnum": "scope_enum",
+    "TremiEnvironmentNameEnum": "tremi_environment_name_enum",
     "PipedreamCatalogApp": "pipedream_catalog_app",
     "PipedreamCatalogCategory": "pipedream_catalog_category",
     "AuthTypeEnum": "auth_type_enum",
@@ -1710,101 +1963,214 @@ _MODEL_TO_MODULE = {
     "PublicRunDispatchStatusEnum": "public_run_dispatch_status_enum",
     "CommunicationAttempt": "communication_attempt",
     "ApiErrorDetail": "api_error_detail",
+    "PublicApiSuspensionError": "public_api_suspension_error",
+    "PublicApiSuspensionErrorCode": "public_api_suspension_error",
     "ActionsRerunCreateBadRequestResponse": "actions_rerun_create_bad_request_response",
     "ActionsRerunCreateBadRequestResponseDetail": "actions_rerun_create_bad_request_response",
+    "ActionsRerunCreateForbiddenResponse": "actions_rerun_create_forbidden_response",
     "ActionsRerunCreateServiceUnavailableResponse": "actions_rerun_create_service_unavailable_response",
+    "ActionsResumeCreateBadRequestResponse": "actions_resume_create_bad_request_response",
+    "ActionsResumeCreateForbiddenResponse": "actions_resume_create_forbidden_response",
     "ActionReplacementError": "action_replacement_error",
+    "ActionsSkipCreateForbiddenResponse": "actions_skip_create_forbidden_response",
+    "AutomationsListForbiddenResponse": "automations_list_forbidden_response",
     "AutomationsCreateBadRequestResponse": "automations_create_bad_request_response",
+    "AutomationsCreateForbiddenResponse": "automations_create_forbidden_response",
     "AutomationsPartialUpdateBadRequestResponse": "automations_partial_update_bad_request_response",
+    "AutomationsPartialUpdateForbiddenResponse": "automations_partial_update_forbidden_response",
     "AutomationsActivationPreflightRetrieveBadRequestResponse": "automations_activation_preflight_retrieve_bad_request_response",
+    "AutomationsActivationPreflightRetrieveForbiddenResponse": "automations_activation_preflight_retrieve_forbidden_response",
     "AutomationsBulkRunsCreateBadRequestResponse": "automations_bulk_runs_create_bad_request_response",
+    "AutomationsBulkRunsCreateForbiddenResponse": "automations_bulk_runs_create_forbidden_response",
     "AutomationsBulkRunsValidateCreateBadRequestResponse": "automations_bulk_runs_validate_create_bad_request_response",
+    "AutomationsBulkRunsValidateCreateForbiddenResponse": "automations_bulk_runs_validate_create_forbidden_response",
+    "AutomationsConfigurationRetrieveForbiddenResponse": "automations_configuration_retrieve_forbidden_response",
     "AutomationsConfigurationUpdateBadRequestResponse": "automations_configuration_update_bad_request_response",
+    "AutomationsConfigurationUpdateForbiddenResponse": "automations_configuration_update_forbidden_response",
     "AutomationsConfigurationPreflightCreateBadRequestResponse": "automations_configuration_preflight_create_bad_request_response",
+    "AutomationsConfigurationPreflightCreateForbiddenResponse": "automations_configuration_preflight_create_forbidden_response",
     "AutomationsConfigurationPublishCreateBadRequestResponse": "automations_configuration_publish_create_bad_request_response",
+    "AutomationsConfigurationPublishCreateForbiddenResponse": "automations_configuration_publish_create_forbidden_response",
+    "AutomationsConfigurationVersionsRetrieveForbiddenResponse": "automations_configuration_versions_retrieve_forbidden_response",
     "AutomationsDisableCreateBadRequestResponse": "automations_disable_create_bad_request_response",
+    "AutomationsDisableCreateForbiddenResponse": "automations_disable_create_forbidden_response",
     "AutomationsEnableCreateBadRequestResponse": "automations_enable_create_bad_request_response",
+    "AutomationsEnableCreateForbiddenResponse": "automations_enable_create_forbidden_response",
     "AutomationsRunsCreateBadRequestResponse": "automations_runs_create_bad_request_response",
+    "AutomationsRunsCreateForbiddenResponse": "automations_runs_create_forbidden_response",
     "AutomationsSetupOptionsCreateBadRequestResponse": "automations_setup_options_create_bad_request_response",
+    "AutomationsSetupOptionsCreateForbiddenResponse": "automations_setup_options_create_forbidden_response",
     "AutomationsValidateCreateBadRequestResponse": "automations_validate_create_bad_request_response",
+    "AutomationsValidateCreateForbiddenResponse": "automations_validate_create_forbidden_response",
     "CapabilitiesAppsRetrieveBadRequestResponse": "capabilities_apps_retrieve_bad_request_response",
+    "CapabilitiesAppsRetrieveForbiddenResponse": "capabilities_apps_retrieve_forbidden_response",
     "CapabilitiesComponentsRetrieveBadRequestResponse": "capabilities_components_retrieve_bad_request_response",
+    "CapabilitiesComponentsRetrieveForbiddenResponse": "capabilities_components_retrieve_forbidden_response",
     "CapabilitiesComponentsConfigurationRetrieveBadRequestResponse": "capabilities_components_configuration_retrieve_bad_request_response",
+    "CapabilitiesComponentsConfigurationRetrieveForbiddenResponse": "capabilities_components_configuration_retrieve_forbidden_response",
     "CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse": "capabilities_components_configuration_bundle_retrieve_bad_request_response",
+    "CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse": "capabilities_components_configuration_bundle_retrieve_forbidden_response",
     "CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse": "capabilities_components_properties_options_retrieve_bad_request_response",
+    "CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse": "capabilities_components_properties_options_retrieve_forbidden_response",
+    "CapabilitiesProvidersRetrieveForbiddenResponse": "capabilities_providers_retrieve_forbidden_response",
     "ConfiguredCapabilitiesListBadRequestResponse": "configured_capabilities_list_bad_request_response",
+    "ConfiguredCapabilitiesListForbiddenResponse": "configured_capabilities_list_forbidden_response",
     "ConfiguredCapabilitiesCreateBadRequestResponse": "configured_capabilities_create_bad_request_response",
+    "ConfiguredCapabilitiesCreateForbiddenResponse": "configured_capabilities_create_forbidden_response",
+    "ConfiguredCapabilitiesRetrieveForbiddenResponse": "configured_capabilities_retrieve_forbidden_response",
     "ConfiguredCapabilitiesPartialUpdateBadRequestResponse": "configured_capabilities_partial_update_bad_request_response",
+    "ConfiguredCapabilitiesPartialUpdateForbiddenResponse": "configured_capabilities_partial_update_forbidden_response",
     "ConfiguredCapabilitiesDeployCreateBadRequestResponse": "configured_capabilities_deploy_create_bad_request_response",
+    "ConfiguredCapabilitiesDeployCreateForbiddenResponse": "configured_capabilities_deploy_create_forbidden_response",
     "StrategyConfiguredCapabilityDeploymentError": "strategy_configured_capability_deployment_error",
     "ConnectionsListBadRequestResponse": "connections_list_bad_request_response",
+    "ConnectionsListForbiddenResponse": "connections_list_forbidden_response",
     "ConnectionsCreateBadRequestResponse": "connections_create_bad_request_response",
+    "ConnectionsCreateForbiddenResponse": "connections_create_forbidden_response",
+    "ConnectionsRetrieveForbiddenResponse": "connections_retrieve_forbidden_response",
     "ConnectionsSecretUpdateBadRequestResponse": "connections_secret_update_bad_request_response",
+    "ConnectionsSecretUpdateForbiddenResponse": "connections_secret_update_forbidden_response",
     "ConnectionsValidateCreateBadRequestResponse": "connections_validate_create_bad_request_response",
+    "ConnectionsValidateCreateForbiddenResponse": "connections_validate_create_forbidden_response",
     "PipedreamAccountsSyncCreateBadRequestResponse": "pipedream_accounts_sync_create_bad_request_response",
+    "PipedreamAccountsSyncCreateForbiddenResponse": "pipedream_accounts_sync_create_forbidden_response",
+    "PipedreamAppsCatalogRetrieveForbiddenResponse": "pipedream_apps_catalog_retrieve_forbidden_response",
+    "PipedreamConnectSessionsRetrieveForbiddenResponse": "pipedream_connect_sessions_retrieve_forbidden_response",
     "PipedreamConnectTokenCreateBadRequestResponse": "pipedream_connect_token_create_bad_request_response",
+    "PipedreamConnectTokenCreateForbiddenResponse": "pipedream_connect_token_create_forbidden_response",
     "RecipesCreateBadRequestResponse": "recipes_create_bad_request_response",
+    "RecipesCreateForbiddenResponse": "recipes_create_forbidden_response",
     "RecipesPrepareCreateBadRequestResponse": "recipes_prepare_create_bad_request_response",
+    "RecipesPrepareCreateForbiddenResponse": "recipes_prepare_create_forbidden_response",
     "RecipesSlotOptionsCreateBadRequestResponse": "recipes_slot_options_create_bad_request_response",
+    "RecipesSlotOptionsCreateForbiddenResponse": "recipes_slot_options_create_forbidden_response",
     "RunGroupsListBadRequestResponse": "run_groups_list_bad_request_response",
+    "RunGroupsCancelCreateForbiddenResponse": "run_groups_cancel_create_forbidden_response",
+    "RunGroupsMetadataPartialUpdateBadRequestResponse": "run_groups_metadata_partial_update_bad_request_response",
+    "RunGroupsMetadataPartialUpdateForbiddenResponse": "run_groups_metadata_partial_update_forbidden_response",
+    "RunGroupsPauseCreateForbiddenResponse": "run_groups_pause_create_forbidden_response",
+    "RunGroupsResumeCreateForbiddenResponse": "run_groups_resume_create_forbidden_response",
     "RunsListBadRequestResponse": "runs_list_bad_request_response",
     "RunsAcknowledgeCreateBadRequestResponse": "runs_acknowledge_create_bad_request_response",
+    "RunsAcknowledgeCreateForbiddenResponse": "runs_acknowledge_create_forbidden_response",
     "RunsAnalysisPartialUpdateBadRequestResponse": "runs_analysis_partial_update_bad_request_response",
+    "RunsAnalysisPartialUpdateForbiddenResponse": "runs_analysis_partial_update_forbidden_response",
+    "RunsCancelCreateForbiddenResponse": "runs_cancel_create_forbidden_response",
+    "RunsMetadataPartialUpdateBadRequestResponse": "runs_metadata_partial_update_bad_request_response",
+    "RunsMetadataPartialUpdateForbiddenResponse": "runs_metadata_partial_update_forbidden_response",
     "RunsResumeReviewCreateBadRequestResponse": "runs_resume_review_create_bad_request_response",
+    "RunsResumeReviewCreateForbiddenResponse": "runs_resume_review_create_forbidden_response",
     "JsonValue": "json_value",
     "ApiErrorDetailData": "api_error_detail",
+    "PublicApiSuspensionErrorData": "public_api_suspension_error",
     "ActionsRerunCreateBadRequestResponseData": "actions_rerun_create_bad_request_response",
+    "ActionsRerunCreateForbiddenResponseData": "actions_rerun_create_forbidden_response",
     "ActionsRerunCreateServiceUnavailableResponseData": "actions_rerun_create_service_unavailable_response",
+    "ActionsResumeCreateBadRequestResponseData": "actions_resume_create_bad_request_response",
+    "ActionsResumeCreateForbiddenResponseData": "actions_resume_create_forbidden_response",
     "ActionReplacementErrorData": "action_replacement_error",
+    "ActionsSkipCreateForbiddenResponseData": "actions_skip_create_forbidden_response",
+    "AutomationsListForbiddenResponseData": "automations_list_forbidden_response",
     "AutomationsCreateBadRequestResponseData": "automations_create_bad_request_response",
+    "AutomationsCreateForbiddenResponseData": "automations_create_forbidden_response",
     "AutomationsPartialUpdateBadRequestResponseData": "automations_partial_update_bad_request_response",
+    "AutomationsPartialUpdateForbiddenResponseData": "automations_partial_update_forbidden_response",
     "AutomationsActivationPreflightRetrieveBadRequestResponseData": "automations_activation_preflight_retrieve_bad_request_response",
+    "AutomationsActivationPreflightRetrieveForbiddenResponseData": "automations_activation_preflight_retrieve_forbidden_response",
     "AutomationsBulkRunsCreateBadRequestResponseData": "automations_bulk_runs_create_bad_request_response",
+    "AutomationsBulkRunsCreateForbiddenResponseData": "automations_bulk_runs_create_forbidden_response",
     "AutomationsBulkRunsValidateCreateBadRequestResponseData": "automations_bulk_runs_validate_create_bad_request_response",
+    "AutomationsBulkRunsValidateCreateForbiddenResponseData": "automations_bulk_runs_validate_create_forbidden_response",
+    "AutomationsConfigurationRetrieveForbiddenResponseData": "automations_configuration_retrieve_forbidden_response",
     "AutomationsConfigurationUpdateBadRequestResponseData": "automations_configuration_update_bad_request_response",
+    "AutomationsConfigurationUpdateForbiddenResponseData": "automations_configuration_update_forbidden_response",
     "AutomationsConfigurationPreflightCreateBadRequestResponseData": "automations_configuration_preflight_create_bad_request_response",
+    "AutomationsConfigurationPreflightCreateForbiddenResponseData": "automations_configuration_preflight_create_forbidden_response",
     "AutomationsConfigurationPublishCreateBadRequestResponseData": "automations_configuration_publish_create_bad_request_response",
+    "AutomationsConfigurationPublishCreateForbiddenResponseData": "automations_configuration_publish_create_forbidden_response",
+    "AutomationsConfigurationVersionsRetrieveForbiddenResponseData": "automations_configuration_versions_retrieve_forbidden_response",
     "AutomationsDisableCreateBadRequestResponseData": "automations_disable_create_bad_request_response",
+    "AutomationsDisableCreateForbiddenResponseData": "automations_disable_create_forbidden_response",
     "AutomationsEnableCreateBadRequestResponseData": "automations_enable_create_bad_request_response",
+    "AutomationsEnableCreateForbiddenResponseData": "automations_enable_create_forbidden_response",
     "AutomationsRunsCreateBadRequestResponseData": "automations_runs_create_bad_request_response",
+    "AutomationsRunsCreateForbiddenResponseData": "automations_runs_create_forbidden_response",
     "AutomationsSetupOptionsCreateBadRequestResponseData": "automations_setup_options_create_bad_request_response",
+    "AutomationsSetupOptionsCreateForbiddenResponseData": "automations_setup_options_create_forbidden_response",
     "AutomationsValidateCreateBadRequestResponseData": "automations_validate_create_bad_request_response",
+    "AutomationsValidateCreateForbiddenResponseData": "automations_validate_create_forbidden_response",
     "CapabilitiesAppsRetrieveBadRequestResponseData": "capabilities_apps_retrieve_bad_request_response",
+    "CapabilitiesAppsRetrieveForbiddenResponseData": "capabilities_apps_retrieve_forbidden_response",
     "CapabilitiesComponentsRetrieveBadRequestResponseData": "capabilities_components_retrieve_bad_request_response",
+    "CapabilitiesComponentsRetrieveForbiddenResponseData": "capabilities_components_retrieve_forbidden_response",
     "CapabilitiesComponentsConfigurationRetrieveBadRequestResponseData": "capabilities_components_configuration_retrieve_bad_request_response",
+    "CapabilitiesComponentsConfigurationRetrieveForbiddenResponseData": "capabilities_components_configuration_retrieve_forbidden_response",
     "CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponseData": "capabilities_components_configuration_bundle_retrieve_bad_request_response",
+    "CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponseData": "capabilities_components_configuration_bundle_retrieve_forbidden_response",
     "CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponseData": "capabilities_components_properties_options_retrieve_bad_request_response",
+    "CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponseData": "capabilities_components_properties_options_retrieve_forbidden_response",
+    "CapabilitiesProvidersRetrieveForbiddenResponseData": "capabilities_providers_retrieve_forbidden_response",
     "ConfiguredCapabilitiesListBadRequestResponseData": "configured_capabilities_list_bad_request_response",
+    "ConfiguredCapabilitiesListForbiddenResponseData": "configured_capabilities_list_forbidden_response",
     "ConfiguredCapabilitiesCreateBadRequestResponseData": "configured_capabilities_create_bad_request_response",
+    "ConfiguredCapabilitiesCreateForbiddenResponseData": "configured_capabilities_create_forbidden_response",
+    "ConfiguredCapabilitiesRetrieveForbiddenResponseData": "configured_capabilities_retrieve_forbidden_response",
     "ConfiguredCapabilitiesPartialUpdateBadRequestResponseData": "configured_capabilities_partial_update_bad_request_response",
+    "ConfiguredCapabilitiesPartialUpdateForbiddenResponseData": "configured_capabilities_partial_update_forbidden_response",
     "ConfiguredCapabilitiesDeployCreateBadRequestResponseData": "configured_capabilities_deploy_create_bad_request_response",
+    "ConfiguredCapabilitiesDeployCreateForbiddenResponseData": "configured_capabilities_deploy_create_forbidden_response",
     "StrategyConfiguredCapabilityDeploymentErrorData": "strategy_configured_capability_deployment_error",
     "ConnectionsListBadRequestResponseData": "connections_list_bad_request_response",
+    "ConnectionsListForbiddenResponseData": "connections_list_forbidden_response",
     "ConnectionsCreateBadRequestResponseData": "connections_create_bad_request_response",
+    "ConnectionsCreateForbiddenResponseData": "connections_create_forbidden_response",
+    "ConnectionsRetrieveForbiddenResponseData": "connections_retrieve_forbidden_response",
     "ConnectionsSecretUpdateBadRequestResponseData": "connections_secret_update_bad_request_response",
+    "ConnectionsSecretUpdateForbiddenResponseData": "connections_secret_update_forbidden_response",
     "ConnectionsValidateCreateBadRequestResponseData": "connections_validate_create_bad_request_response",
+    "ConnectionsValidateCreateForbiddenResponseData": "connections_validate_create_forbidden_response",
     "PipedreamAccountsSyncCreateBadRequestResponseData": "pipedream_accounts_sync_create_bad_request_response",
+    "PipedreamAccountsSyncCreateForbiddenResponseData": "pipedream_accounts_sync_create_forbidden_response",
+    "PipedreamAppsCatalogRetrieveForbiddenResponseData": "pipedream_apps_catalog_retrieve_forbidden_response",
+    "PipedreamConnectSessionsRetrieveForbiddenResponseData": "pipedream_connect_sessions_retrieve_forbidden_response",
     "PipedreamConnectTokenCreateBadRequestResponseData": "pipedream_connect_token_create_bad_request_response",
+    "PipedreamConnectTokenCreateForbiddenResponseData": "pipedream_connect_token_create_forbidden_response",
     "RecipesCreateBadRequestResponseData": "recipes_create_bad_request_response",
+    "RecipesCreateForbiddenResponseData": "recipes_create_forbidden_response",
     "RecipesPrepareCreateBadRequestResponseData": "recipes_prepare_create_bad_request_response",
+    "RecipesPrepareCreateForbiddenResponseData": "recipes_prepare_create_forbidden_response",
     "RecipesSlotOptionsCreateBadRequestResponseData": "recipes_slot_options_create_bad_request_response",
+    "RecipesSlotOptionsCreateForbiddenResponseData": "recipes_slot_options_create_forbidden_response",
     "RunGroupsListBadRequestResponseData": "run_groups_list_bad_request_response",
+    "RunGroupsCancelCreateForbiddenResponseData": "run_groups_cancel_create_forbidden_response",
+    "RunGroupsMetadataPartialUpdateBadRequestResponseData": "run_groups_metadata_partial_update_bad_request_response",
+    "RunGroupsMetadataPartialUpdateForbiddenResponseData": "run_groups_metadata_partial_update_forbidden_response",
+    "RunGroupsPauseCreateForbiddenResponseData": "run_groups_pause_create_forbidden_response",
+    "RunGroupsResumeCreateForbiddenResponseData": "run_groups_resume_create_forbidden_response",
     "RunsListBadRequestResponseData": "runs_list_bad_request_response",
     "RunsAcknowledgeCreateBadRequestResponseData": "runs_acknowledge_create_bad_request_response",
+    "RunsAcknowledgeCreateForbiddenResponseData": "runs_acknowledge_create_forbidden_response",
     "RunsAnalysisPartialUpdateBadRequestResponseData": "runs_analysis_partial_update_bad_request_response",
+    "RunsAnalysisPartialUpdateForbiddenResponseData": "runs_analysis_partial_update_forbidden_response",
+    "RunsCancelCreateForbiddenResponseData": "runs_cancel_create_forbidden_response",
+    "RunsMetadataPartialUpdateBadRequestResponseData": "runs_metadata_partial_update_bad_request_response",
+    "RunsMetadataPartialUpdateForbiddenResponseData": "runs_metadata_partial_update_forbidden_response",
     "RunsResumeReviewCreateBadRequestResponseData": "runs_resume_review_create_bad_request_response",
+    "RunsResumeReviewCreateForbiddenResponseData": "runs_resume_review_create_forbidden_response",
 }
 
 _REBUILD_NAMES = frozenset(
     {
         "PublicActionExecution",
+        "ActionsRerunCreateRequest",
+        "StrategyActionExecutionResumeRequest",
         "PublicActionSkipContext",
         "ActionSkipRequest",
         "PaginatedPublicAutomationSummaryList",
-        "PublicAutomationCreate",
+        "PublicAutomationCreateRequest",
         "PublicAutomationSummary",
         "PublicAutomationDetail",
-        "PatchedPublicAutomationMetadata",
+        "PatchedPublicAutomationMetadataRequest",
         "PublicAutomationMetadata",
         "StrategyActivationPreflight",
         "PublicBulkRunRequest",
@@ -1831,13 +2197,15 @@ _REBUILD_NAMES = frozenset(
         "StrategyCapabilityProviderListProjection",
         "PublicCommunicationRecord",
         "PaginatedPublicConfiguredCapabilityList",
+        "PublicConfiguredCapabilityRequest",
         "PublicConfiguredCapability",
-        "PatchedPublicConfiguredCapability",
+        "PatchedPublicConfiguredCapabilityRequest",
         "StrategyConfiguredCapabilityDeployRequest",
         "PaginatedPublicConnectionList",
         "PublicConnectionCreate",
         "PublicConnection",
         "PublicConnectionSecret",
+        "PublicOrganization",
         "PublicPipedreamAccountSync",
         "PipedreamAppCatalog",
         "PipedreamConnectSessionStatus",
@@ -1852,6 +2220,8 @@ _REBUILD_NAMES = frozenset(
         "PaginatedPublicRunGroupList",
         "PublicRunGroup",
         "PublicRunGroupAction",
+        "PatchedRunMetadataPatch",
+        "RunMetadataPatch",
         "PaginatedPublicRunGroupRowList",
         "PaginatedPublicAutomationRunList",
         "PublicAutomationRun",
@@ -2149,6 +2519,8 @@ _REBUILD_NAMES = frozenset(
         "AutotaskLoadAdditionalDataConfig",
         "AutotaskFallbackFieldMap",
         "AutotaskPriorityRule",
+        "AccessKeyIdentity",
+        "PublicDeployment",
         "PipedreamCatalogApp",
         "PipedreamCatalogCategory",
         "StrategyRecipeSchema",
@@ -2181,46 +2553,101 @@ _REBUILD_NAMES = frozenset(
 _INTERNAL_NAMES = frozenset(
     {
         "ApiErrorDetailData",
+        "PublicApiSuspensionErrorData",
         "ActionsRerunCreateBadRequestResponseData",
+        "ActionsRerunCreateForbiddenResponseData",
         "ActionsRerunCreateServiceUnavailableResponseData",
+        "ActionsResumeCreateBadRequestResponseData",
+        "ActionsResumeCreateForbiddenResponseData",
         "ActionReplacementErrorData",
+        "ActionsSkipCreateForbiddenResponseData",
+        "AutomationsListForbiddenResponseData",
         "AutomationsCreateBadRequestResponseData",
+        "AutomationsCreateForbiddenResponseData",
         "AutomationsPartialUpdateBadRequestResponseData",
+        "AutomationsPartialUpdateForbiddenResponseData",
         "AutomationsActivationPreflightRetrieveBadRequestResponseData",
+        "AutomationsActivationPreflightRetrieveForbiddenResponseData",
         "AutomationsBulkRunsCreateBadRequestResponseData",
+        "AutomationsBulkRunsCreateForbiddenResponseData",
         "AutomationsBulkRunsValidateCreateBadRequestResponseData",
+        "AutomationsBulkRunsValidateCreateForbiddenResponseData",
+        "AutomationsConfigurationRetrieveForbiddenResponseData",
         "AutomationsConfigurationUpdateBadRequestResponseData",
+        "AutomationsConfigurationUpdateForbiddenResponseData",
         "AutomationsConfigurationPreflightCreateBadRequestResponseData",
+        "AutomationsConfigurationPreflightCreateForbiddenResponseData",
         "AutomationsConfigurationPublishCreateBadRequestResponseData",
+        "AutomationsConfigurationPublishCreateForbiddenResponseData",
+        "AutomationsConfigurationVersionsRetrieveForbiddenResponseData",
         "AutomationsDisableCreateBadRequestResponseData",
+        "AutomationsDisableCreateForbiddenResponseData",
         "AutomationsEnableCreateBadRequestResponseData",
+        "AutomationsEnableCreateForbiddenResponseData",
         "AutomationsRunsCreateBadRequestResponseData",
+        "AutomationsRunsCreateForbiddenResponseData",
         "AutomationsSetupOptionsCreateBadRequestResponseData",
+        "AutomationsSetupOptionsCreateForbiddenResponseData",
         "AutomationsValidateCreateBadRequestResponseData",
+        "AutomationsValidateCreateForbiddenResponseData",
         "CapabilitiesAppsRetrieveBadRequestResponseData",
+        "CapabilitiesAppsRetrieveForbiddenResponseData",
         "CapabilitiesComponentsRetrieveBadRequestResponseData",
+        "CapabilitiesComponentsRetrieveForbiddenResponseData",
         "CapabilitiesComponentsConfigurationRetrieveBadRequestResponseData",
+        "CapabilitiesComponentsConfigurationRetrieveForbiddenResponseData",
         "CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponseData",
+        "CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponseData",
         "CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponseData",
+        "CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponseData",
+        "CapabilitiesProvidersRetrieveForbiddenResponseData",
         "ConfiguredCapabilitiesListBadRequestResponseData",
+        "ConfiguredCapabilitiesListForbiddenResponseData",
         "ConfiguredCapabilitiesCreateBadRequestResponseData",
+        "ConfiguredCapabilitiesCreateForbiddenResponseData",
+        "ConfiguredCapabilitiesRetrieveForbiddenResponseData",
         "ConfiguredCapabilitiesPartialUpdateBadRequestResponseData",
+        "ConfiguredCapabilitiesPartialUpdateForbiddenResponseData",
         "ConfiguredCapabilitiesDeployCreateBadRequestResponseData",
+        "ConfiguredCapabilitiesDeployCreateForbiddenResponseData",
         "StrategyConfiguredCapabilityDeploymentErrorData",
         "ConnectionsListBadRequestResponseData",
+        "ConnectionsListForbiddenResponseData",
         "ConnectionsCreateBadRequestResponseData",
+        "ConnectionsCreateForbiddenResponseData",
+        "ConnectionsRetrieveForbiddenResponseData",
         "ConnectionsSecretUpdateBadRequestResponseData",
+        "ConnectionsSecretUpdateForbiddenResponseData",
         "ConnectionsValidateCreateBadRequestResponseData",
+        "ConnectionsValidateCreateForbiddenResponseData",
         "PipedreamAccountsSyncCreateBadRequestResponseData",
+        "PipedreamAccountsSyncCreateForbiddenResponseData",
+        "PipedreamAppsCatalogRetrieveForbiddenResponseData",
+        "PipedreamConnectSessionsRetrieveForbiddenResponseData",
         "PipedreamConnectTokenCreateBadRequestResponseData",
+        "PipedreamConnectTokenCreateForbiddenResponseData",
         "RecipesCreateBadRequestResponseData",
+        "RecipesCreateForbiddenResponseData",
         "RecipesPrepareCreateBadRequestResponseData",
+        "RecipesPrepareCreateForbiddenResponseData",
         "RecipesSlotOptionsCreateBadRequestResponseData",
+        "RecipesSlotOptionsCreateForbiddenResponseData",
         "RunGroupsListBadRequestResponseData",
+        "RunGroupsCancelCreateForbiddenResponseData",
+        "RunGroupsMetadataPartialUpdateBadRequestResponseData",
+        "RunGroupsMetadataPartialUpdateForbiddenResponseData",
+        "RunGroupsPauseCreateForbiddenResponseData",
+        "RunGroupsResumeCreateForbiddenResponseData",
         "RunsListBadRequestResponseData",
         "RunsAcknowledgeCreateBadRequestResponseData",
+        "RunsAcknowledgeCreateForbiddenResponseData",
         "RunsAnalysisPartialUpdateBadRequestResponseData",
+        "RunsAnalysisPartialUpdateForbiddenResponseData",
+        "RunsCancelCreateForbiddenResponseData",
+        "RunsMetadataPartialUpdateBadRequestResponseData",
+        "RunsMetadataPartialUpdateForbiddenResponseData",
         "RunsResumeReviewCreateBadRequestResponseData",
+        "RunsResumeReviewCreateForbiddenResponseData",
     }
 )
 

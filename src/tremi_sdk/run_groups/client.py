@@ -1,21 +1,44 @@
-from typing import Any, Optional, cast as _typing_cast, Dict, List, Union
+from typing import Any, Optional, cast as _typing_cast, List, Union
 from ..services.utils.validator import Validator
 from ..services.utils.base_service import BaseService
 from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
+from ..types.run_groups_resume_create_forbidden_response import (
+    RunGroupsResumeCreateForbiddenResponse_adapter,
+)
+from ..types.run_groups_pause_create_forbidden_response import (
+    RunGroupsPauseCreateForbiddenResponse_adapter,
+)
+from ..types.run_groups_metadata_partial_update_forbidden_response import (
+    RunGroupsMetadataPartialUpdateForbiddenResponse_adapter,
+)
+from ..types.run_groups_metadata_partial_update_bad_request_response import (
+    RunGroupsMetadataPartialUpdateBadRequestResponse_adapter,
+)
 from ..types.run_groups_list_bad_request_response import (
     RunGroupsListBadRequestResponse_adapter,
+)
+from ..types.run_groups_cancel_create_forbidden_response import (
+    RunGroupsCancelCreateForbiddenResponse_adapter,
 )
 from ..types import (
     ApiErrorDetail,
     PaginatedPublicRunGroupList,
     PaginatedPublicRunGroupRowList,
+    PatchedRunMetadataPatch,
+    PublicApiSuspensionError,
     PublicRunGroup,
     PublicRunGroupAction,
+    RunGroupsCancelCreateForbiddenResponse,
     RunGroupsListBadRequestResponse,
     RunGroupsListRequestOrdering,
     RunGroupsListRequestStatus,
+    RunGroupsMetadataPartialUpdateBadRequestResponse,
+    RunGroupsMetadataPartialUpdateForbiddenResponse,
+    RunGroupsPauseCreateForbiddenResponse,
+    RunGroupsResumeCreateForbiddenResponse,
+    RunMetadataPatch,
 )
 from ..net.transport.serializer import Serializer
 from ..net.transport.http_response import HttpResponse
@@ -42,6 +65,7 @@ class RunGroupsClient(BaseService):
         self._list_config: SdkConfig = {}
         self._retrieve_config: SdkConfig = {}
         self._cancel_create_config: SdkConfig = {}
+        self._metadata_partial_update_config: SdkConfig = {}
         self._pause_create_config: SdkConfig = {}
         self._resume_create_config: SdkConfig = {}
         self._rows_list_config: SdkConfig = {}
@@ -74,6 +98,16 @@ class RunGroupsClient(BaseService):
         :return: The service instance for method chaining.
         """
         self._cancel_create_config = config
+        return self
+
+    def set_metadata_partial_update_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for metadata_partial_update.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._metadata_partial_update_config = config
         return self
 
     def set_pause_create_config(self, config: SdkConfig):
@@ -122,7 +156,7 @@ class RunGroupsClient(BaseService):
         created_at_after: Optional[str] = SENTINEL,
         created_at_before: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunGroupsListRequestOrdering]] = SENTINEL,
         search: Optional[str] = SENTINEL,
@@ -145,8 +179,8 @@ class RunGroupsClient(BaseService):
         limit : typing.Optional[int]
             Number of results to return per page.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012. All supplied pairs must match. Encode keys and values as query parameters. Send each nonempty key once, without nested brackets.
+        metadata : typing.Optional[str]
+            URL-encoded JSON object for typed or nested matches. Every supplied value must be contained in saved metadata. Objects may have extra keys. Arrays may have extra elements, and element order and duplicates do not affect the match. A JSON string is distinct from a number, boolean or null. Send one metadata filter per request.
 
         offset : typing.Optional[int]
             The initial index from which to return the results.
@@ -192,11 +226,9 @@ class RunGroupsClient(BaseService):
         client.run_groups.list(
             created_at_after="2023-07-20T21:03:51.582Z",
             created_at_before="2023-07-20T21:03:51.582Z",
-            limit=0,
-            metadata=dict(
-                {}
-            ),
-            offset=10,
+            limit=4,
+            metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
+            offset=5,
             ordering=[
                 "-created_at"
             ],
@@ -208,7 +240,7 @@ class RunGroupsClient(BaseService):
         Validator(str).is_optional().validate(created_at_after, "created_at_after")
         Validator(str).is_optional().validate(created_at_before, "created_at_before")
         Validator(int).is_optional().validate(limit, "limit")
-        Validator(dict).is_optional().validate(metadata, "metadata")
+        Validator(str).is_optional().validate(metadata, "metadata")
         Validator(int).is_optional().validate(offset, "offset")
         Validator(RunGroupsListRequestOrdering).is_array().is_optional().validate(
             ordering, "ordering"
@@ -227,7 +259,7 @@ class RunGroupsClient(BaseService):
             .add_query("created_at_after", created_at_after)
             .add_query("created_at_before", created_at_before)
             .add_query("limit", limit)
-            .add_query("metadata", metadata, style="deepObject")
+            .add_query("metadata", metadata)
             .add_query("offset", offset)
             .add_query("ordering", ordering, explode=False)
             .add_query("search", search)
@@ -369,7 +401,6 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -387,6 +418,97 @@ class RunGroupsClient(BaseService):
                     PublicRunGroupAction.model_validate(response)
                     if should_validate_response(resolved_config)
                     else construct_lenient(PublicRunGroupAction, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def metadata_partial_update(
+        self,
+        group_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> RunMetadataPatch:
+        """
+        Set caller-chosen metadata keys on this run group at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        group_id : str
+            UUID of the run group. Use the group_id returned by batch submission or the id from the run group list.
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Caller-chosen keys and JSON values. Each supplied value replaces its prior value.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RunMetadataPatch
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.run_groups.metadata_partial_update(
+            group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            metadata={
+                "reviewed": True,
+                "source": {
+                    "record_id": "0012"
+                }
+            },
+        )
+        """
+
+        Validator(str).validate(group_id, "group_id")
+
+        resolved_config = self._get_resolved_config(
+            self._metadata_partial_update_config, request_options
+        )
+
+        request_body = PatchedRunMetadataPatch(
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
+            )
+        )
+        Validator(PatchedRunMetadataPatch).is_optional().validate(
+            request_body, "request_body"
+        )
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/run-groups/{{group_id}}/metadata/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("group_id", group_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(404, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .add_error(429, ApiErrorDetail)
+            .serialize()
+            .set_method("PATCH")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            RunMetadataPatch,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    RunMetadataPatch.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(RunMetadataPatch, response)
                 )
             ),
         )
@@ -438,7 +560,6 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
@@ -507,9 +628,9 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(403, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
+            .add_error(409, ApiErrorDetail)
             .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
@@ -571,7 +692,7 @@ class RunGroupsClient(BaseService):
         client.run_groups.rows_list(
             group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             limit=2,
-            offset=3,
+            offset=4,
         )
         """
 
@@ -634,7 +755,7 @@ class RawRunGroupsClient:
         created_at_after: Optional[str] = SENTINEL,
         created_at_before: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunGroupsListRequestOrdering]] = SENTINEL,
         search: Optional[str] = SENTINEL,
@@ -676,6 +797,23 @@ class RawRunGroupsClient:
     ) -> HttpResponse[PublicRunGroupAction]:
         data = RunGroupsClient.cancel_create(
             self._client, group_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def metadata_partial_update(
+        self,
+        group_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[RunMetadataPatch]:
+        data = RunGroupsClient.metadata_partial_update(
+            self._client,
+            group_id,
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
@@ -738,7 +876,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
         created_at_after: Optional[str] = SENTINEL,
         created_at_before: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunGroupsListRequestOrdering]] = SENTINEL,
         search: Optional[str] = SENTINEL,
@@ -761,8 +899,8 @@ class AsyncRunGroupsClient(RunGroupsClient):
         limit : typing.Optional[int]
             Number of results to return per page.
 
-        metadata : typing.Optional[typing.Dict[str, str]]
-            Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012. All supplied pairs must match. Encode keys and values as query parameters. Send each nonempty key once, without nested brackets.
+        metadata : typing.Optional[str]
+            URL-encoded JSON object for typed or nested matches. Every supplied value must be contained in saved metadata. Objects may have extra keys. Arrays may have extra elements, and element order and duplicates do not affect the match. A JSON string is distinct from a number, boolean or null. Send one metadata filter per request.
 
         offset : typing.Optional[int]
             The initial index from which to return the results.
@@ -813,11 +951,9 @@ class AsyncRunGroupsClient(RunGroupsClient):
             await client.run_groups.list(
                 created_at_after="2023-07-20T21:03:51.582Z",
                 created_at_before="2023-07-20T21:03:51.582Z",
-                limit=0,
-                metadata=dict(
-                    {}
-                ),
-                offset=10,
+                limit=4,
+                metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
+                offset=5,
                 ordering=[
                     "-created_at"
                 ],
@@ -930,6 +1066,66 @@ class AsyncRunGroupsClient(RunGroupsClient):
         """
         return to_async(super().cancel_create)(
             group_id, request_options=request_options
+        )
+
+    def metadata_partial_update(
+        self,
+        group_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[RunMetadataPatch]:  # type: ignore[override]
+        """
+        Set caller-chosen metadata keys on this run group at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        group_id : str
+            UUID of the run group. Use the group_id returned by batch submission or the id from the run group list.
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Caller-chosen keys and JSON values. Each supplied value replaces its prior value.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RunMetadataPatch
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.run_groups.metadata_partial_update(
+                group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                metadata={
+                    "reviewed": True,
+                    "source": {
+                        "record_id": "0012"
+                    }
+                },
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().metadata_partial_update)(
+            group_id,
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
         )
 
     def pause_create(
@@ -1062,7 +1258,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
             await client.run_groups.rows_list(
                 group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 limit=2,
-                offset=3,
+                offset=4,
             )
 
 
@@ -1096,7 +1292,7 @@ class AsyncRawRunGroupsClient:
         created_at_after: Optional[str] = SENTINEL,
         created_at_before: Optional[str] = SENTINEL,
         limit: Optional[int] = SENTINEL,
-        metadata: Optional[Dict[str, str]] = SENTINEL,
+        metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunGroupsListRequestOrdering]] = SENTINEL,
         search: Optional[str] = SENTINEL,
@@ -1138,6 +1334,23 @@ class AsyncRawRunGroupsClient:
     ) -> HttpResponse[PublicRunGroupAction]:
         data = await AsyncRunGroupsClient.cancel_create(
             self._client, group_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def metadata_partial_update(
+        self,
+        group_id: str,
+        *,
+        metadata: Optional[dict] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[RunMetadataPatch]:
+        data = await AsyncRunGroupsClient.metadata_partial_update(
+            self._client,
+            group_id,
+            **dict[str, Any](
+                {k: v for k, v in {"metadata": metadata}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 

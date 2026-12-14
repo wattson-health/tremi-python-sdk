@@ -6,6 +6,8 @@ from .net.environment import TremiApiEnvironment
 from .services.utils.base_service import BaseService
 from .net.sdk_config import SdkConfig
 from typing import Awaitable
+from .events import AsyncTremiEvents, TremiEvents
+from ._environment import authorization_header, bearer_token
 
 if TYPE_CHECKING:
     from .core.httpx_session import HttpxSessionLike
@@ -21,6 +23,7 @@ if TYPE_CHECKING:
         AsyncConfiguredCapabilitiesClient,
     )
     from .connections.client import ConnectionsClient, AsyncConnectionsClient
+    from .organization.client import OrganizationClient, AsyncOrganizationClient
     from .pipedream.client import PipedreamClient, AsyncPipedreamClient
     from .recipes.client import RecipesClient, AsyncRecipesClient
     from .run_groups.client import RunGroupsClient, AsyncRunGroupsClient
@@ -63,12 +66,14 @@ class TremiApi(BaseService):
             follow_redirects=follow_redirects,
             logger=logger,
         )
+        self._events = None
         self._actions: Any = None
         self._automations: Any = None
         self._capabilities: Any = None
         self._communication_records: Any = None
         self._configured_capabilities: Any = None
         self._connections: Any = None
+        self._organization: Any = None
         self._pipedream: Any = None
         self._recipes: Any = None
         self._run_groups: Any = None
@@ -141,6 +146,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_base_url(base_url)
         if self._connections is not None:
             self._connections.set_base_url(base_url)
+        if self._organization is not None:
+            self._organization.set_base_url(base_url)
         if self._pipedream is not None:
             self._pipedream.set_base_url(base_url)
         if self._recipes is not None:
@@ -182,6 +189,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_config(config)
         if self._connections is not None:
             self._connections.set_config(config)
+        if self._organization is not None:
+            self._organization.set_config(config)
         if self._pipedream is not None:
             self._pipedream.set_config(config)
         if self._recipes is not None:
@@ -217,6 +226,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_timeout(timeout)
         if self._connections is not None:
             self._connections.set_timeout(timeout)
+        if self._organization is not None:
+            self._organization.set_timeout(timeout)
         if self._pipedream is not None:
             self._pipedream.set_timeout(timeout)
         if self._recipes is not None:
@@ -254,6 +265,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_http_client(http_client)
         if self._connections is not None:
             self._connections.set_http_client(http_client)
+        if self._organization is not None:
+            self._organization.set_http_client(http_client)
         if self._pipedream is not None:
             self._pipedream.set_http_client(http_client)
         if self._recipes is not None:
@@ -286,6 +299,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_follow_redirects(follow_redirects)
         if self._connections is not None:
             self._connections.set_follow_redirects(follow_redirects)
+        if self._organization is not None:
+            self._organization.set_follow_redirects(follow_redirects)
         if self._pipedream is not None:
             self._pipedream.set_follow_redirects(follow_redirects)
         if self._recipes is not None:
@@ -319,6 +334,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_logging(logger)
         if self._connections is not None:
             self._connections.set_logging(logger)
+        if self._organization is not None:
+            self._organization.set_logging(logger)
         if self._pipedream is not None:
             self._pipedream.set_logging(logger)
         if self._recipes is not None:
@@ -355,6 +372,8 @@ class TremiApi(BaseService):
             self._configured_capabilities.set_access_token(access_token)
         if self._connections is not None:
             self._connections.set_access_token(access_token)
+        if self._organization is not None:
+            self._organization.set_access_token(access_token)
         if self._pipedream is not None:
             self._pipedream.set_access_token(access_token)
         if self._recipes is not None:
@@ -365,6 +384,25 @@ class TremiApi(BaseService):
             self._runs.set_access_token(access_token)
 
         return self
+
+    @property
+    def events(self) -> TremiEvents:
+        """Lazily expose this client's shared events socket."""
+        if self._events is None:
+            self._events = TremiEvents(self._events_base_url, self._events_token)
+        return self._events
+
+    def _events_base_url(self) -> Optional[str]:
+        """Select any explicit base URL using the same policy as REST."""
+        return self._resolve_base_url(self._service_config)
+
+    def _events_token(self):
+        """Use the REST token and await async suppliers in the socket loop."""
+        authorization = authorization_header(self._service_config.get("additional_headers") or {})
+        if authorization is not None:
+            return bearer_token(authorization)
+        token = self.get_access_token(self._service_config).token_value
+        return token() if callable(token) else token
 
     @property
     def actions(self) -> "ActionsClient":
@@ -467,6 +505,23 @@ class TremiApi(BaseService):
             _child._update_request_handler()
             self._connections = _child
         return self._connections
+
+    @property
+    def organization(self) -> "OrganizationClient":
+        """Lazily construct and return the organization resource client."""
+        if self._organization is None:
+            from .organization.client import OrganizationClient
+
+            _child = OrganizationClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._organization = _child
+        return self._organization
 
     @property
     def pipedream(self) -> "PipedreamClient":
@@ -602,6 +657,13 @@ class AsyncTremiApi(TremiApi):
         )
 
     @property
+    def events(self) -> AsyncTremiEvents:
+        """Lazily expose this async client's shared events socket."""
+        if self._events is None:
+            self._events = AsyncTremiEvents(self._events_base_url, self._events_token)
+        return self._events
+
+    @property
     def actions(self) -> "AsyncActionsClient":
         """Lazily construct and return the async actions resource client."""
         if self._actions is None:
@@ -704,6 +766,23 @@ class AsyncTremiApi(TremiApi):
             _child._update_request_handler()
             self._connections = _child
         return self._connections
+
+    @property
+    def organization(self) -> "AsyncOrganizationClient":
+        """Lazily construct and return the async organization resource client."""
+        if self._organization is None:
+            from .organization.client import AsyncOrganizationClient
+
+            _child = AsyncOrganizationClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._organization = _child
+        return self._organization
 
     @property
     def pipedream(self) -> "AsyncPipedreamClient":

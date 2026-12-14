@@ -31,24 +31,54 @@ Add `TREMI_API_KEY` in Colab's **Secrets** panel and grant the notebook access. 
 
 ## First API call
 
-Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in your application environment. The examples use a package generated from the Tremi production schema.
+Use a release or WattsonHealth preview that supports environment-aware keys
+and connect to a server that returns organization environment metadata.
+Create a Read key in **Settings → API access** in the Tremi environment you
+want to use. Set it as `TREMI_API_KEY`.
 
 ```python
 import os
 
 from tremi_sdk import TremiApi
 
-client = TremiApi(
-    token=os.environ["TREMI_API_KEY"],
-    base_url=os.environ.get("TREMI_BASE_URL", "https://app.tremi.ai"),
-)
-page = client.automations.list(limit=10)
-print(page.results)
+client = TremiApi(token=os.environ["TREMI_API_KEY"])
+organization = client.organization.retrieve()
+print(organization.name, organization.environment.app_url)
 ```
 
-The client defaults to `https://app.tremi.ai`. Set `TREMI_BASE_URL=https://api.example.test` with your API origin to use the same SDK against a different deployment.
+Use `AsyncTremiApi` and `await client.organization.retrieve()` in async code.
 
-Use `AsyncTremiApi` and `await client.automations.list(limit=10)` in asynchronous applications.
+| Key prefix    | Default API origin        |
+| ------------- | ------------------------- |
+| `wk_local_`   | `http://localhost:8000`   |
+| `wk_staging_` | `https://staging.tremi.ai` |
+| `wk_live_`    | `https://app.tremi.ai`     |
+
+The SDK uses these origins for REST and WebSocket connections. Staging and
+production keys accept only their canonical API origins. SDK requests carrying
+credentials stop at redirects. The organization response includes the deployment
+name in `environment.name` and the Tremi frontend URL in `environment.app_url`.
+Locally, the frontend normally runs on port 3000 and the API on port 8000. Use
+the app URL to build links for people to open in Tremi.
+
+Every organization API key must include its environment prefix. After the
+server upgrade, rotate each unprefixed key once in **Settings → API access**
+and replace the stored secret in every integration. Adding a prefix yourself
+or setting an explicit origin cannot make an old key valid.
+
+### Use a different local API origin
+
+For a local key, pass the origin of the Django server you want to use. HTTP
+is allowed for loopback hosts. Use HTTPS for other hosts, including tunnels,
+and supply the origin without a path, query string or fragment.
+
+```python
+local_client = TremiApi(
+    token=os.environ["TREMI_API_KEY"],
+    base_url="http://127.0.0.1:8001",
+)
+print(local_client.organization.retrieve().name)
+```
 
 ## Run an automation
 
@@ -64,6 +94,119 @@ print(accepted.status_code, accepted.headers.get("idempotent-replay"), accepted.
 ```
 
 The SDK raises `tremi_sdk.errors.ApiError` for API errors. Inspect `status_code` and `body` for the HTTP failure and validation details. SDK calls send one attempt by default. See the [SDK method reference](reference.md) for the available generated methods and the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/) for input shapes and scopes.
+
+## Watch resource changes
+
+Use an SDK release that supports resource events or a WattsonHealth preview
+build with the event stream enabled. Use the same organization API key as
+for REST. A Read key receives events for readable resources such as runs and
+actions. Configuration, connection, and configured capability events require
+Read/Run/Create. Organization and object-level access rules apply to every
+event.
+
+Use `AsyncTremiApi` in an async worker or a notebook. In a notebook, start the
+coroutine with top-level `await` and cancel or interrupt it when you finish.
+The ready callback refreshes the list and open run after authentication and
+each reconnect. Every run event refreshes the list. An event with a matching
+ID or with `id is None` also refreshes the open run. Each query tracks its
+most recent request, so a late response cannot replace fresher output.
+
+```python
+from tremi_sdk import AsyncTremiApi
+
+
+async def watch_runs(client: AsyncTremiApi, open_run_id: str) -> None:
+  """Refresh the run list and open run without publishing stale responses."""
+  list_generation = 0
+  run_generation = 0
+
+  async def refresh_list() -> None:
+    nonlocal list_generation
+    list_generation += 1
+    generation = list_generation
+    page = await client.runs.list(limit=25)
+    if generation == list_generation:
+      print(page.results)
+
+  async def refresh_run() -> None:
+    nonlocal run_generation
+    run_generation += 1
+    generation = run_generation
+    run = await client.runs.retrieve(run_id=open_run_id)
+    if generation == run_generation:
+      print(run)
+
+  async def refresh_visible() -> None:
+    await refresh_list()
+    await refresh_run()
+
+  async with client.events.stream(on_ready=refresh_visible) as events:
+    async for event in events:
+      if event.resource == "runs":
+        await refresh_list()
+        if event.id is None or event.id == open_run_id:
+          await refresh_run()
+```
+
+Use `TremiApi` with the blocking iterator in a synchronous CLI or worker. Its
+ready callback can overlap work on the iterator thread. The example uses a
+lock to guard request counters and output while allowing reads to overlap.
+
+```python
+from threading import Lock
+
+from tremi_sdk import TremiApi
+
+
+def watch_runs(client: TremiApi, open_run_id: str) -> None:
+  """Refresh the run list and open run without publishing stale responses."""
+  lock = Lock()
+  list_generation = 0
+  run_generation = 0
+
+  def refresh_list() -> None:
+    nonlocal list_generation
+    with lock:
+      list_generation += 1
+      generation = list_generation
+    page = client.runs.list(limit=25)
+    with lock:
+      if generation == list_generation:
+        print(page.results)
+
+  def refresh_run() -> None:
+    nonlocal run_generation
+    with lock:
+      run_generation += 1
+      generation = run_generation
+    run = client.runs.retrieve(run_id=open_run_id)
+    with lock:
+      if generation == run_generation:
+        print(run)
+
+  def refresh_visible() -> None:
+    refresh_list()
+    refresh_run()
+
+  with client.events.stream(on_ready=refresh_visible) as events:
+    for event in events:
+      if event.resource == "runs":
+        refresh_list()
+        if event.id is None or event.id == open_run_id:
+          refresh_run()
+```
+
+Both context managers release their listener on exit, including when the loop
+breaks or the async task is cancelled. A client shares one socket across its
+active listeners and closes it when the last one exits. You can also call
+`client.events.close()` or `await client.events.aclose()` to shut down the
+sync or async event stream explicitly.
+
+Transient failures reconnect with backoff and jitter. An invalid, expired,
+revoked, or rotated key stops retries and raises `TremiEventError` from the
+iterator. Use a current key to resume. Events are best-effort signals to read
+current state. On ready, refresh the lists and known IDs you need.
+See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
 
 ## Package locally
 

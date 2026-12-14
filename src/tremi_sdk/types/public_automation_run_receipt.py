@@ -13,8 +13,8 @@ class PublicAutomationRunReceipt(BaseModel):
 
     :param id: UUID of the accepted run. Retrieve it by this ID or find it in the run list., defaults to None
     :type id: str, optional
-    :param metadata: Caller-supplied string pairs saved with this run. The same values are available from the run list and detail endpoints., defaults to None
-    :type metadata: Dict[str, str], optional
+    :param metadata: Metadata supplied when starting this run, including on an exact retry. Run list and detail return the current metadata., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param automation_id: UUID of the automation that owns this resource or configuration., defaults to None
     :type automation_id: str, optional
     :param automation_version: Numbered, published automation configuration to execute or inspect., defaults to None
@@ -33,9 +33,9 @@ class PublicAutomationRunReceipt(BaseModel):
         default=None,
         description="UUID of the accepted run. Retrieve it by this ID or find it in the run list.",
     )
-    metadata: Optional[Dict[str, str]] = Field(
+    metadata: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Caller-supplied string pairs saved with this run. The same values are available from the run list and detail endpoints.",
+        description="Metadata supplied when starting this run, including on an exact retry. Run list and detail return the current metadata.",
     )
     automation_id: Optional[str] = Field(
         default=None,
