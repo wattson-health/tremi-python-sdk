@@ -31,24 +31,55 @@ Add `TREMI_API_KEY` in Colab's **Secrets** panel and grant the notebook access. 
 
 ## First API call
 
-Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in your application environment. The examples use a package generated from the Tremi production schema.
+Use a release or WattsonHealth preview that supports environment-aware keys
+and connect to a server that returns organization environment metadata.
+Create a Read key in **Settings → API access** in the Tremi environment you
+want to use. Set it as `TREMI_API_KEY`.
 
 ```python
 import os
 
 from tremi_sdk import TremiApi
 
-client = TremiApi(
-    token=os.environ["TREMI_API_KEY"],
-    base_url=os.environ.get("TREMI_BASE_URL", "https://app.tremi.ai"),
-)
-page = client.automations.list(limit=10)
-print(page.results)
+client = TremiApi(token=os.environ["TREMI_API_KEY"])
+organization = client.organization.retrieve()
+print(organization.name, organization.environment.app_url)
 ```
 
-The client defaults to `https://app.tremi.ai`. Set `TREMI_BASE_URL=https://api.example.test` with your API origin to use the same SDK against a different deployment.
+Use `AsyncTremiApi` and `await client.organization.retrieve()` in async code.
 
-Use `AsyncTremiApi` and `await client.automations.list(limit=10)` in asynchronous applications.
+| Key prefix    | Default API origin        |
+| ------------- | ------------------------- |
+| `wk_local_`   | `http://localhost:8000`   |
+| `wk_staging_` | `https://staging.tremi.ai` |
+| `wk_live_`    | `https://app.tremi.ai`     |
+
+The SDK uses these origins for REST and WebSocket connections. Staging and
+production keys accept only their canonical API origins. SDK requests carrying
+credentials stop at redirects. The organization response includes the deployment
+name in `environment.name` and the Tremi frontend URL in `environment.app_url`.
+Locally, the frontend normally runs on port 3000 and the API on port 8000. Use
+the app URL to build links for people to open in Tremi.
+
+Existing keys in the `wk_{identifier}_{secret}` format still authenticate.
+They default to production in the SDK. Pass the intended API origin for a
+legacy key issued elsewhere. Rotate a legacy key in its workspace to upgrade
+it to the new format. Older SDK versions require an explicit origin when
+connecting to development or staging, even with a new key.
+
+### Use a different local API origin
+
+For a local key, pass the origin of the Django server you want to use. HTTP
+is allowed for loopback hosts. Use HTTPS for other hosts, including tunnels,
+and supply the origin without a path, query string or fragment.
+
+```python
+local_client = TremiApi(
+    token=os.environ["TREMI_API_KEY"],
+    base_url="http://127.0.0.1:8001",
+)
+print(local_client.organization.retrieve().name)
+```
 
 ## Run an automation
 
