@@ -140,8 +140,8 @@ from ..types import (
     PublicBulkRunPreview,
     PublicBulkRunRequest,
     PublicBulkRunResult,
+    PublicDraftSetupOption,
     RecipeSlot,
-    RecipeSlotOption,
     RecipeSource,
     StrategyActivationPreflight,
     StrategyActivationRequest,
@@ -380,10 +380,11 @@ class AutomationsClient(BaseService):
         *,
         limit: Optional[int] = SENTINEL,
         offset: Optional[int] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicAutomationSummaryList:
         """
-        List automations in the key's organization across all lifecycle statuses.
+        List automations in the key's organization across all lifecycle statuses. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace.
 
         Minimum key scope is **Read**.
 
@@ -394,6 +395,9 @@ class AutomationsClient(BaseService):
 
         offset : typing.Optional[int]
             The initial index from which to return the results.
+
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -413,11 +417,13 @@ class AutomationsClient(BaseService):
         client.automations.list(
             limit=9,
             offset=6,
+            tremi_application="X-Tremi-Application",
         )
         """
 
         Validator(int).is_optional().validate(limit, "limit")
         Validator(int).is_optional().validate(offset, "offset")
+        Validator(str).is_optional().validate(tremi_application, "tremi_application")
 
         resolved_config = self._get_resolved_config(self._list_config, request_options)
 
@@ -427,6 +433,7 @@ class AutomationsClient(BaseService):
                 [self.get_access_token(resolved_config)],
                 resolved_config,
             )
+            .add_header("X-Tremi-Application", tremi_application)
             .add_query("limit", limit)
             .add_query("offset", offset)
             .add_error(401, ApiErrorDetail)
@@ -463,10 +470,11 @@ class AutomationsClient(BaseService):
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicAutomationSummary:
         """
-        Create a draft from an automation configuration supplied as JSON.
+        Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -490,6 +498,9 @@ class AutomationsClient(BaseService):
         creation_key : typing.Optional[str]
             Caller-generated UUID used to retry creation of the same draft without creating duplicates.
 
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -505,6 +516,7 @@ class AutomationsClient(BaseService):
             token="YOUR_TOKEN",
         )
         client.automations.create(
+            tremi_application="X-Tremi-Application",
             name="Send a follow-up email",
             config={
                 "schema_version": 1,
@@ -536,6 +548,8 @@ class AutomationsClient(BaseService):
         )
         """
 
+        Validator(str).is_optional().validate(tremi_application, "tremi_application")
+
         resolved_config = self._get_resolved_config(
             self._create_config, request_options
         )
@@ -563,6 +577,7 @@ class AutomationsClient(BaseService):
                 [self.get_access_token(resolved_config)],
                 resolved_config,
             )
+            .add_header("X-Tremi-Application", tremi_application)
             .add_error(401, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
@@ -593,7 +608,7 @@ class AutomationsClient(BaseService):
         self, automation_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicAutomationDetail:
         """
-        Retrieve or update one organization-owned Strategy.
+        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract.
 
         Minimum key scope is **Read**.
 
@@ -758,7 +773,7 @@ class AutomationsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> StrategyActivationPreflight:
         """
-        Scope the workflow before calculating its activation confirmation.
+        Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -841,6 +856,7 @@ class AutomationsClient(BaseService):
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Union[PublicBulkRunResult, PublicBulkRunResult]:
         """
@@ -876,6 +892,9 @@ class AutomationsClient(BaseService):
         metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
             Optional caller-chosen keys and JSON values attached to the entire accepted batch.
 
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -894,21 +913,23 @@ class AutomationsClient(BaseService):
         client.automations.bulk_runs_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             idempotency_key="Idempotency-Key",
+            tremi_application="X-Tremi-Application",
             timezone="timezone",
             spacing={},
             rows=[
                 {
                     "row_id": "row_id",
-                    "position": 2,
+                    "position": 8,
                     "inputs": {}
                 }
             ],
-            automation_version=3,
+            automation_version=8,
         )
         """
 
         Validator(str).validate(automation_id, "automation_id")
         Validator(str).validate(idempotency_key, "idempotency_key")
+        Validator(str).is_optional().validate(tremi_application, "tremi_application")
 
         resolved_config = self._get_resolved_config(
             self._bulk_runs_create_config, request_options
@@ -935,6 +956,7 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_header("Idempotency-Key", idempotency_key)
+            .add_header("X-Tremi-Application", tremi_application)
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
@@ -1040,11 +1062,11 @@ class AutomationsClient(BaseService):
             rows=[
                 {
                     "row_id": "row_id",
-                    "position": 2,
+                    "position": 8,
                     "inputs": {}
                 }
             ],
-            automation_version=3,
+            automation_version=8,
         )
         """
 
@@ -1208,7 +1230,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_update(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=0,
+            expected_draft_revision=5,
             configuration={
                 "config": {
                     "inputs": [
@@ -1312,7 +1334,7 @@ class AutomationsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> ConfigurationPreflight:
         """
-        Return named publication blockers for the draft the user reviewed.
+        Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1340,7 +1362,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_preflight_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=9,
+            expected_draft_revision=8,
         )
         """
 
@@ -1434,7 +1456,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_publish_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=6,
+            expected_draft_revision=8,
             idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
         )
         """
@@ -1744,6 +1766,7 @@ class AutomationsClient(BaseService):
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]:
         """
@@ -1770,6 +1793,9 @@ class AutomationsClient(BaseService):
         scheduled_at : typing.Optional[str]
             Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
 
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -1788,12 +1814,14 @@ class AutomationsClient(BaseService):
         client.automations.runs_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             idempotency_key="Idempotency-Key",
+            tremi_application="X-Tremi-Application",
             inputs={},
         )
         """
 
         Validator(str).validate(automation_id, "automation_id")
         Validator(str).validate(idempotency_key, "idempotency_key")
+        Validator(str).is_optional().validate(tremi_application, "tremi_application")
 
         resolved_config = self._get_resolved_config(
             self._runs_create_config, request_options
@@ -1820,6 +1848,7 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_header("Idempotency-Key", idempotency_key)
+            .add_header("X-Tremi-Application", tremi_application)
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
@@ -1872,9 +1901,9 @@ class AutomationsClient(BaseService):
         slot: RecipeSlot,
         bindings: Optional[Dict[str, str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> List[RecipeSlotOption]:
+    ) -> List[PublicDraftSetupOption]:
         """
-        Use the same scoped choices as recipe preparation for copied definitions.
+        Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1894,7 +1923,7 @@ class AutomationsClient(BaseService):
 
         Returns
         -------
-        typing.List[RecipeSlotOption]
+        typing.List[PublicDraftSetupOption]
 
         Examples
         --------
@@ -1941,15 +1970,15 @@ class AutomationsClient(BaseService):
 
         response, status, content = self.send_request(serialized_request)
         return _typing_cast(
-            List[RecipeSlotOption],
+            List[PublicDraftSetupOption],
             (
                 [
-                    RecipeSlotOption.model_validate(item)
+                    PublicDraftSetupOption.model_validate(item)
                     for item in (response if isinstance(response, list) else [])
                 ]
                 if should_validate_response(resolved_config)
                 else construct_lenient(
-                    List[RecipeSlotOption],
+                    List[PublicDraftSetupOption],
                     (response if isinstance(response, list) else []),
                 )
             ),
@@ -1964,7 +1993,7 @@ class AutomationsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> StrategyValidationResponse:
         """
-        Return canonical config or a structured HTTP 400 validation response.
+        Check and normalize a proposed automation without saving it. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1992,47 +2021,164 @@ class AutomationsClient(BaseService):
         )
         client.automations.validate_create(
             config={
+                "schema_version": 1,
                 "inputs": [
                     {
-                        "key": "key",
-                        "label": "label",
+                        "key": "email",
+                        "label": "Email address",
+                        "type": "email"
+                    },
+                    {
+                        "key": "phone_number",
+                        "label": "Mobile number",
+                        "type": "phone_number"
+                    },
+                    {
+                        "key": "order_no",
+                        "label": "Order number",
                         "type": "string"
+                    },
+                    {
+                        "key": "sms_allowed",
+                        "label": "SMS allowed",
+                        "type": "boolean"
                     }
                 ],
-                "trigger": {},
+                "trigger": {
+                    "type": "manual"
+                },
                 "pursuit": {
-                    "destinations": {},
+                    "destinations": {
+                        "email_input": "email"
+                    },
                     "steps": [
                         {
-                            "key": "key",
-                            "body": "body"
+                            "key": "outreach",
+                            "channel": "email",
+                            "subject": "Order {{order_no}}",
+                            "body": "Your order is ready."
                         }
                     ]
                 },
                 "completion": {},
-                "completion_action": {
-                    "http_request": {
-                        "success_codes": "200-299"
-                    }
-                },
                 "completion_actions": [
                     {
-                        "http_request": {
-                            "success_codes": "200-299"
+                        "type": "flag_for_review",
+                        "input_mapping": {
+                            "message": {
+                                "type": "template",
+                                "template": "Review follow-up for {{order_no}}."
+                            }
                         },
-                        "key": "key"
-                    }
-                ]
-            },
-            draft_setup={
-                "input_fields": [
+                        "key": "approve"
+                    },
                     {
-                        "value_type": "string",
-                        "key": "key",
-                        "action_key": "action_key",
-                        "path": [
-                            "path"
-                        ]
+                        "type": "send_email",
+                        "sender_id": "native:email",
+                        "input_mapping": {
+                            "recipient": {
+                                "type": "run_input",
+                                "input_key": "email"
+                            },
+                            "subject": {
+                                "type": "template",
+                                "template": "Order {{order_no}}"
+                            },
+                            "body": {
+                                "type": "literal",
+                                "value": "Your order is ready for pickup."
+                            }
+                        },
+                        "key": "email_receipt"
+                    },
+                    {
+                        "type": "send_sms",
+                        "sender_id": "native:42",
+                        "input_mapping": {
+                            "recipient": {
+                                "type": "run_input",
+                                "input_key": "phone_number"
+                            },
+                            "body": {
+                                "type": "template",
+                                "template": "Order {{order_no}} is ready for pickup."
+                            }
+                        },
+                        "run_when": {
+                            "source": {
+                                "type": "run_input",
+                                "input_key": "sms_allowed"
+                            },
+                            "operator": "equals",
+                            "value": True
+                        },
+                        "key": "sms_receipt"
+                    },
+                    {
+                        "type": "run_workflow",
+                        "target_strategy_id": "88347ed8-1320-44f1-8378-441fbc2ea8f7",
+                        "input_mapping": {
+                            "phone_number": {
+                                "type": "run_input",
+                                "input_key": "phone_number"
+                            }
+                        },
+                        "key": "start_follow_up"
+                    },
+                    {
+                        "type": "http_request",
+                        "http_request": {
+                            "body_format": "json"
+                        },
+                        "input_mapping": {
+                            "method": {
+                                "type": "literal",
+                                "value": "POST"
+                            },
+                            "url": {
+                                "type": "literal",
+                                "value": "https://example.com/order-status"
+                            },
+                            "headers": {
+                                "type": "literal",
+                                "value": {
+                                    "X-Event": "order_ready"
+                                }
+                            },
+                            "body": {
+                                "type": "json_template",
+                                "template": {
+                                    "order_no": "{{information.order_reference}}"
+                                }
+                            }
+                        },
+                        "bindings": {
+                            "order_reference": {
+                                "type": "run_input",
+                                "input_key": "order_no"
+                            }
+                        },
+                        "key": "notify_order_system"
+                    },
+                    {
+                        "type": "capability",
+                        "action_id": "74f03846-7d32-4b6d-9827-dc9d041e12c3",
+                        "input_mapping": {
+                            "myColumnData": {
+                                "type": "list",
+                                "items": [
+                                    {
+                                        "type": "run_input",
+                                        "input_key": "order_no"
+                                    },
+                                    {
+                                        "type": "literal",
+                                        "value": "Ready"
+                                    }
+                                ]
+                            }
+                        },
+                        "key": "record_row"
                     }
                 ]
             },
@@ -2103,6 +2249,7 @@ class RawAutomationsClient:
         *,
         limit: Optional[int] = SENTINEL,
         offset: Optional[int] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PaginatedPublicAutomationSummaryList]:
         data = AutomationsClient.list(
@@ -2110,7 +2257,11 @@ class RawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {"limit": limit, "offset": offset}.items()
+                    for k, v in {
+                        "limit": limit,
+                        "offset": offset,
+                        "tremi_application": tremi_application,
+                    }.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2127,6 +2278,7 @@ class RawAutomationsClient:
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicAutomationSummary]:
         data = AutomationsClient.create(
@@ -2141,6 +2293,7 @@ class RawAutomationsClient:
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
+                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2213,6 +2366,7 @@ class RawAutomationsClient:
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
         data = AutomationsClient.bulk_runs_create(
@@ -2226,7 +2380,11 @@ class RawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    for k, v in {
+                        "group_name": group_name,
+                        "metadata": metadata,
+                        "tremi_application": tremi_application,
+                    }.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2386,6 +2544,7 @@ class RawAutomationsClient:
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
         data = AutomationsClient.runs_create(
@@ -2399,6 +2558,7 @@ class RawAutomationsClient:
                     for k, v in {
                         "metadata": metadata,
                         "scheduled_at": scheduled_at,
+                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2413,7 +2573,7 @@ class RawAutomationsClient:
         slot: RecipeSlot,
         bindings: Optional[Dict[str, str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> HttpResponse[List[RecipeSlotOption]]:
+    ) -> HttpResponse[List[PublicDraftSetupOption]]:
         data = AutomationsClient.setup_options_create(
             self._client,
             slot=slot,
@@ -2465,10 +2625,11 @@ class AsyncAutomationsClient(AutomationsClient):
         *,
         limit: Optional[int] = SENTINEL,
         offset: Optional[int] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicAutomationSummaryList]:  # type: ignore[override]
         """
-        List automations in the key's organization across all lifecycle statuses.
+        List automations in the key's organization across all lifecycle statuses. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace.
 
         Minimum key scope is **Read**.
 
@@ -2479,6 +2640,9 @@ class AsyncAutomationsClient(AutomationsClient):
 
         offset : typing.Optional[int]
             The initial index from which to return the results.
+
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2503,6 +2667,7 @@ class AsyncAutomationsClient(AutomationsClient):
             await client.automations.list(
                 limit=9,
                 offset=6,
+                tremi_application="X-Tremi-Application",
             )
 
 
@@ -2512,7 +2677,11 @@ class AsyncAutomationsClient(AutomationsClient):
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {"limit": limit, "offset": offset}.items()
+                    for k, v in {
+                        "limit": limit,
+                        "offset": offset,
+                        "tremi_application": tremi_application,
+                    }.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2528,10 +2697,11 @@ class AsyncAutomationsClient(AutomationsClient):
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicAutomationSummary]:  # type: ignore[override]
         """
-        Create a draft from an automation configuration supplied as JSON.
+        Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -2555,6 +2725,9 @@ class AsyncAutomationsClient(AutomationsClient):
         creation_key : typing.Optional[str]
             Caller-generated UUID used to retry creation of the same draft without creating duplicates.
 
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -2575,6 +2748,7 @@ class AsyncAutomationsClient(AutomationsClient):
 
         async def main() -> None:
             await client.automations.create(
+                tremi_application="X-Tremi-Application",
                 name="Send a follow-up email",
                 config={
                     "schema_version": 1,
@@ -2619,6 +2793,7 @@ class AsyncAutomationsClient(AutomationsClient):
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
+                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2630,7 +2805,7 @@ class AsyncAutomationsClient(AutomationsClient):
         self, automation_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicAutomationDetail]:  # type: ignore[override]
         """
-        Retrieve or update one organization-owned Strategy.
+        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract.
 
         Minimum key scope is **Read**.
 
@@ -2739,7 +2914,7 @@ class AsyncAutomationsClient(AutomationsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[StrategyActivationPreflight]:  # type: ignore[override]
         """
-        Scope the workflow before calculating its activation confirmation.
+        Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -2803,6 +2978,7 @@ class AsyncAutomationsClient(AutomationsClient):
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Union[PublicBulkRunResult, PublicBulkRunResult]]:  # type: ignore[override]
         """
@@ -2838,6 +3014,9 @@ class AsyncAutomationsClient(AutomationsClient):
         metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
             Optional caller-chosen keys and JSON values attached to the entire accepted batch.
 
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -2861,16 +3040,17 @@ class AsyncAutomationsClient(AutomationsClient):
             await client.automations.bulk_runs_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 idempotency_key="Idempotency-Key",
+                tremi_application="X-Tremi-Application",
                 timezone="timezone",
                 spacing={},
                 rows=[
                     {
                         "row_id": "row_id",
-                        "position": 2,
+                        "position": 8,
                         "inputs": {}
                     }
                 ],
-                automation_version=3,
+                automation_version=8,
             )
 
 
@@ -2886,7 +3066,11 @@ class AsyncAutomationsClient(AutomationsClient):
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    for k, v in {
+                        "group_name": group_name,
+                        "metadata": metadata,
+                        "tremi_application": tremi_application,
+                    }.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2959,11 +3143,11 @@ class AsyncAutomationsClient(AutomationsClient):
                 rows=[
                     {
                         "row_id": "row_id",
-                        "position": 2,
+                        "position": 8,
                         "inputs": {}
                     }
                 ],
-                automation_version=3,
+                automation_version=8,
             )
 
 
@@ -3073,7 +3257,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_update(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=0,
+                expected_draft_revision=5,
                 configuration={
                     "config": {
                         "inputs": [
@@ -3141,7 +3325,7 @@ class AsyncAutomationsClient(AutomationsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[ConfigurationPreflight]:  # type: ignore[override]
         """
-        Return named publication blockers for the draft the user reviewed.
+        Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -3174,7 +3358,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_preflight_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=9,
+                expected_draft_revision=8,
             )
 
 
@@ -3239,7 +3423,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_publish_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=6,
+                expected_draft_revision=8,
                 idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
             )
 
@@ -3430,6 +3614,7 @@ class AsyncAutomationsClient(AutomationsClient):
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:  # type: ignore[override]
         """
@@ -3456,6 +3641,9 @@ class AsyncAutomationsClient(AutomationsClient):
         scheduled_at : typing.Optional[str]
             Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
 
+        tremi_application : typing.Optional[str]
+            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -3479,6 +3667,7 @@ class AsyncAutomationsClient(AutomationsClient):
             await client.automations.runs_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 idempotency_key="Idempotency-Key",
+                tremi_application="X-Tremi-Application",
                 inputs={},
             )
 
@@ -3495,6 +3684,7 @@ class AsyncAutomationsClient(AutomationsClient):
                     for k, v in {
                         "metadata": metadata,
                         "scheduled_at": scheduled_at,
+                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -3508,9 +3698,9 @@ class AsyncAutomationsClient(AutomationsClient):
         slot: RecipeSlot,
         bindings: Optional[Dict[str, str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> Awaitable[List[RecipeSlotOption]]:  # type: ignore[override]
+    ) -> Awaitable[List[PublicDraftSetupOption]]:  # type: ignore[override]
         """
-        Use the same scoped choices as recipe preparation for copied definitions.
+        Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -3530,7 +3720,7 @@ class AsyncAutomationsClient(AutomationsClient):
 
         Returns
         -------
-        typing.List[RecipeSlotOption]
+        typing.List[PublicDraftSetupOption]
 
         Examples
         --------
@@ -3571,7 +3761,7 @@ class AsyncAutomationsClient(AutomationsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[StrategyValidationResponse]:  # type: ignore[override]
         """
-        Return canonical config or a structured HTTP 400 validation response.
+        Check and normalize a proposed automation without saving it. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -3604,47 +3794,164 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.validate_create(
                 config={
+                    "schema_version": 1,
                     "inputs": [
                         {
-                            "key": "key",
-                            "label": "label",
+                            "key": "email",
+                            "label": "Email address",
+                            "type": "email"
+                        },
+                        {
+                            "key": "phone_number",
+                            "label": "Mobile number",
+                            "type": "phone_number"
+                        },
+                        {
+                            "key": "order_no",
+                            "label": "Order number",
                             "type": "string"
+                        },
+                        {
+                            "key": "sms_allowed",
+                            "label": "SMS allowed",
+                            "type": "boolean"
                         }
                     ],
-                    "trigger": {},
+                    "trigger": {
+                        "type": "manual"
+                    },
                     "pursuit": {
-                        "destinations": {},
+                        "destinations": {
+                            "email_input": "email"
+                        },
                         "steps": [
                             {
-                                "key": "key",
-                                "body": "body"
+                                "key": "outreach",
+                                "channel": "email",
+                                "subject": "Order {{order_no}}",
+                                "body": "Your order is ready."
                             }
                         ]
                     },
                     "completion": {},
-                    "completion_action": {
-                        "http_request": {
-                            "success_codes": "200-299"
-                        }
-                    },
                     "completion_actions": [
                         {
-                            "http_request": {
-                                "success_codes": "200-299"
+                            "type": "flag_for_review",
+                            "input_mapping": {
+                                "message": {
+                                    "type": "template",
+                                    "template": "Review follow-up for {{order_no}}."
+                                }
                             },
-                            "key": "key"
-                        }
-                    ]
-                },
-                draft_setup={
-                    "input_fields": [
+                            "key": "approve"
+                        },
                         {
-                            "value_type": "string",
-                            "key": "key",
-                            "action_key": "action_key",
-                            "path": [
-                                "path"
-                            ]
+                            "type": "send_email",
+                            "sender_id": "native:email",
+                            "input_mapping": {
+                                "recipient": {
+                                    "type": "run_input",
+                                    "input_key": "email"
+                                },
+                                "subject": {
+                                    "type": "template",
+                                    "template": "Order {{order_no}}"
+                                },
+                                "body": {
+                                    "type": "literal",
+                                    "value": "Your order is ready for pickup."
+                                }
+                            },
+                            "key": "email_receipt"
+                        },
+                        {
+                            "type": "send_sms",
+                            "sender_id": "native:42",
+                            "input_mapping": {
+                                "recipient": {
+                                    "type": "run_input",
+                                    "input_key": "phone_number"
+                                },
+                                "body": {
+                                    "type": "template",
+                                    "template": "Order {{order_no}} is ready for pickup."
+                                }
+                            },
+                            "run_when": {
+                                "source": {
+                                    "type": "run_input",
+                                    "input_key": "sms_allowed"
+                                },
+                                "operator": "equals",
+                                "value": True
+                            },
+                            "key": "sms_receipt"
+                        },
+                        {
+                            "type": "run_workflow",
+                            "target_strategy_id": "88347ed8-1320-44f1-8378-441fbc2ea8f7",
+                            "input_mapping": {
+                                "phone_number": {
+                                    "type": "run_input",
+                                    "input_key": "phone_number"
+                                }
+                            },
+                            "key": "start_follow_up"
+                        },
+                        {
+                            "type": "http_request",
+                            "http_request": {
+                                "body_format": "json"
+                            },
+                            "input_mapping": {
+                                "method": {
+                                    "type": "literal",
+                                    "value": "POST"
+                                },
+                                "url": {
+                                    "type": "literal",
+                                    "value": "https://example.com/order-status"
+                                },
+                                "headers": {
+                                    "type": "literal",
+                                    "value": {
+                                        "X-Event": "order_ready"
+                                    }
+                                },
+                                "body": {
+                                    "type": "json_template",
+                                    "template": {
+                                        "order_no": "{{information.order_reference}}"
+                                    }
+                                }
+                            },
+                            "bindings": {
+                                "order_reference": {
+                                    "type": "run_input",
+                                    "input_key": "order_no"
+                                }
+                            },
+                            "key": "notify_order_system"
+                        },
+                        {
+                            "type": "capability",
+                            "action_id": "74f03846-7d32-4b6d-9827-dc9d041e12c3",
+                            "input_mapping": {
+                                "myColumnData": {
+                                    "type": "list",
+                                    "items": [
+                                        {
+                                            "type": "run_input",
+                                            "input_key": "order_no"
+                                        },
+                                        {
+                                            "type": "literal",
+                                            "value": "Ready"
+                                        }
+                                    ]
+                                }
+                            },
+                            "key": "record_row"
                         }
                     ]
                 },
@@ -3680,6 +3987,7 @@ class AsyncRawAutomationsClient:
         *,
         limit: Optional[int] = SENTINEL,
         offset: Optional[int] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PaginatedPublicAutomationSummaryList]:
         data = await AsyncAutomationsClient.list(
@@ -3687,7 +3995,11 @@ class AsyncRawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {"limit": limit, "offset": offset}.items()
+                    for k, v in {
+                        "limit": limit,
+                        "offset": offset,
+                        "tremi_application": tremi_application,
+                    }.items()
                     if v is not SENTINEL
                 }
             ),
@@ -3704,6 +4016,7 @@ class AsyncRawAutomationsClient:
         draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicAutomationSummary]:
         data = await AsyncAutomationsClient.create(
@@ -3718,6 +4031,7 @@ class AsyncRawAutomationsClient:
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
+                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -3790,6 +4104,7 @@ class AsyncRawAutomationsClient:
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
         data = await AsyncAutomationsClient.bulk_runs_create(
@@ -3803,7 +4118,11 @@ class AsyncRawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
+                    for k, v in {
+                        "group_name": group_name,
+                        "metadata": metadata,
+                        "tremi_application": tremi_application,
+                    }.items()
                     if v is not SENTINEL
                 }
             ),
@@ -3963,6 +4282,7 @@ class AsyncRawAutomationsClient:
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
+        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
         data = await AsyncAutomationsClient.runs_create(
@@ -3976,6 +4296,7 @@ class AsyncRawAutomationsClient:
                     for k, v in {
                         "metadata": metadata,
                         "scheduled_at": scheduled_at,
+                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -3990,7 +4311,7 @@ class AsyncRawAutomationsClient:
         slot: RecipeSlot,
         bindings: Optional[Dict[str, str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> HttpResponse[List[RecipeSlotOption]]:
+    ) -> HttpResponse[List[PublicDraftSetupOption]]:
         data = await AsyncAutomationsClient.setup_options_create(
             self._client,
             slot=slot,

@@ -217,7 +217,7 @@ class RunsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicAutomationRunList:
         """
-        List redacted Strategy runs for the current organization.
+        Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -275,7 +275,7 @@ class RunsClient(BaseService):
         client.runs.list(
             automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=1,
+            limit=7,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
             offset=1,
             ordering=[
@@ -341,7 +341,7 @@ class RunsClient(BaseService):
         self, run_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicAutomationRun:
         """
-        Retrieve a workflow's evidence with optional business-value reveal.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -449,7 +449,7 @@ class RunsClient(BaseService):
         )
         client.runs.acknowledge_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=3,
+            acknowledgment_revision=6,
         )
         """
 
@@ -546,8 +546,8 @@ class RunsClient(BaseService):
         )
         client.runs.actions_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=7,
-            offset=0,
+            limit=3,
+            offset=9,
         )
         """
 
@@ -890,7 +890,7 @@ class RunsClient(BaseService):
         client.runs.dispatches_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             limit=4,
-            offset=2,
+            offset=3,
         )
         """
 
@@ -1069,8 +1069,8 @@ class RunsClient(BaseService):
         )
         client.runs.resume_review_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=3,
-            analysis_revision=10,
+            acknowledgment_revision=4,
+            analysis_revision=6,
             review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
         )
         """
@@ -1360,7 +1360,7 @@ class AsyncRunsClient(RunsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicAutomationRunList]:  # type: ignore[override]
         """
-        List redacted Strategy runs for the current organization.
+        Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -1423,7 +1423,7 @@ class AsyncRunsClient(RunsClient):
             await client.runs.list(
                 automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=1,
+                limit=7,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
                 offset=1,
                 ordering=[
@@ -1460,7 +1460,7 @@ class AsyncRunsClient(RunsClient):
         self, run_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicAutomationRun]:  # type: ignore[override]
         """
-        Retrieve a workflow's evidence with optional business-value reveal.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -1546,7 +1546,7 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.acknowledge_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=3,
+                acknowledgment_revision=6,
             )
 
 
@@ -1613,8 +1613,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.actions_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=7,
-                offset=0,
+                limit=3,
+                offset=9,
             )
 
 
@@ -1852,7 +1852,7 @@ class AsyncRunsClient(RunsClient):
             await client.runs.dispatches_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 limit=4,
-                offset=2,
+                offset=3,
             )
 
 
@@ -1979,8 +1979,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.resume_review_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=3,
-                analysis_revision=10,
+                acknowledgment_revision=4,
+                analysis_revision=6,
                 review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
             )
 

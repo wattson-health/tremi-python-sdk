@@ -20,6 +20,8 @@ class PublicAutomationRun(BaseModel):
     :type automation_id: str, optional
     :param automation_version: Numbered, published automation configuration to execute or inspect., defaults to None
     :type automation_version: int, optional
+    :param communication_run: Identifier of the linked run in hosted Tremi. Null when no communication run is linked., defaults to None
+    :type communication_run: str, optional
     :param group_id: UUID of the containing batch, or null for a run outside a batch., defaults to None
     :type group_id: str, optional
     :param metadata: Current caller-supplied metadata on this run. Keys map to JSON values. Batch metadata is stored separately on the group., defaults to None
@@ -68,6 +70,10 @@ class PublicAutomationRun(BaseModel):
     automation_version: Optional[int] = Field(
         default=None,
         description="Numbered, published automation configuration to execute or inspect.",
+    )
+    communication_run: Optional[str] = Field(
+        default=None,
+        description="Identifier of the linked run in hosted Tremi. Null when no communication run is linked.",
     )
     group_id: Optional[str] = Field(
         default=None,

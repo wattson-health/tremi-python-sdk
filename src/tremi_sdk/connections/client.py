@@ -236,9 +236,9 @@ class ConnectionsClient(BaseService):
                 "production"
             ],
             id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_archived=True,
-            limit=6,
-            offset=2,
+            include_archived=False,
+            limit=4,
+            offset=8,
             ordering=[
                 "-created_at"
             ],
@@ -868,9 +868,9 @@ class AsyncConnectionsClient(ConnectionsClient):
                     "production"
                 ],
                 id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_archived=True,
-                limit=6,
-                offset=2,
+                include_archived=False,
+                limit=4,
+                offset=8,
                 ordering=[
                     "-created_at"
                 ],

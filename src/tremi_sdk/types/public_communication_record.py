@@ -14,10 +14,14 @@ from .communication_record_content import (
 from .transcript_content import TranscriptContent
 from .message_content import MessageContent
 from .email_content import EmailContent
+from .conversation_provider import ConversationProvider
+from .conversation_outcomes import ConversationOutcomes
+from .communication_delivery import CommunicationDelivery
+from .communication_analysis_reference import CommunicationAnalysisReference
 
 
 class PublicCommunicationRecord(BaseModel):
-    """Return the exact record while exposing only captured communication content.
+    """Present only captured evidence from the exact organization-owned attempt.
 
     :param attempt_number: One-based number of this communication attempt within its dispatch.
     :type attempt_number: int
@@ -37,8 +41,16 @@ class PublicCommunicationRecord(BaseModel):
     :type channel: CommunicationChannelEnum
     :param direction: * `inbound` - Inbound * `outbound` - Outbound
     :type direction: DirectionEnum
-    :param content: Captured content for this individual attempt. Calls and chats include a transcript, messages include the SMS body, and emails include the subject and available text and HTML bodies. Null when no content has been captured., defaults to None
+    :param content: Permitted evidence for this attempt. Calls and chats can return structured dialogue, and calls can return a recording on request. Messages and emails retain their rendered bodies. Null when no permitted evidence is available., defaults to None
     :type content: CommunicationRecordContent, optional
+    :param provider: Selected lifecycle and analysis observations from this attempt's Call or Chat provider. Null for other channels or when no owned artifact is available., defaults to None
+    :type provider: ConversationProvider, optional
+    :param outcomes: Tremi's automation outcomes for this exact Call or Chat attempt. Null when no applicable artifact is available., defaults to None
+    :type outcomes: ConversationOutcomes, optional
+    :param delivery: Persisted SMS or email transport status and available safe failure information. Null for voice calls, two-way chats and missing artifacts., defaults to None
+    :type delivery: CommunicationDelivery, optional
+    :param analysis: Reference to this attempt's authoritative result in run analysis, including later corrections. Null when no owned result is available., defaults to None
+    :type analysis: CommunicationAnalysisReference, optional
     """
 
     attempt_number: int = Field(
@@ -69,5 +81,21 @@ class PublicCommunicationRecord(BaseModel):
     )
     content: Optional[CommunicationRecordContent] = Field(
         default=None,
-        description="Captured content for this individual attempt. Calls and chats include a transcript, messages include the SMS body, and emails include the subject and available text and HTML bodies. Null when no content has been captured.",
+        description="Permitted evidence for this attempt. Calls and chats can return structured dialogue, and calls can return a recording on request. Messages and emails retain their rendered bodies. Null when no permitted evidence is available.",
+    )
+    provider: Optional[ConversationProvider] = Field(
+        default=None,
+        description="Selected lifecycle and analysis observations from this attempt's Call or Chat provider. Null for other channels or when no owned artifact is available.",
+    )
+    outcomes: Optional[ConversationOutcomes] = Field(
+        default=None,
+        description="Tremi's automation outcomes for this exact Call or Chat attempt. Null when no applicable artifact is available.",
+    )
+    delivery: Optional[CommunicationDelivery] = Field(
+        default=None,
+        description="Persisted SMS or email transport status and available safe failure information. Null for voice calls, two-way chats and missing artifacts.",
+    )
+    analysis: Optional[CommunicationAnalysisReference] = Field(
+        default=None,
+        description="Reference to this attempt's authoritative result in run analysis, including later corrections. Null when no owned result is available.",
     )

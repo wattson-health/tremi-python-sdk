@@ -313,7 +313,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.create(
             recipe_key="recipe_key",
-            version=1,
+            version=9,
         )
         """
 
@@ -417,7 +417,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.prepare_create(
             recipe_key="recipe_key",
-            version=6,
+            version=9,
         )
         """
 
@@ -515,7 +515,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.slot_options_create(
             recipe_key="recipe_key",
-            version=5,
+            version=1,
             slot="slot",
         )
         """
@@ -831,7 +831,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.create(
                 recipe_key="recipe_key",
-                version=1,
+                version=9,
             )
 
 
@@ -905,7 +905,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.prepare_create(
                 recipe_key="recipe_key",
-                version=6,
+                version=9,
             )
 
 
@@ -973,7 +973,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.slot_options_create(
                 recipe_key="recipe_key",
-                version=5,
+                version=1,
                 slot="slot",
             )
 

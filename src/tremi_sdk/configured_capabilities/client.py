@@ -7,6 +7,9 @@ from ..types.utils.base_model import construct_lenient
 from ..types.configured_capabilities_retrieve_forbidden_response import (
     ConfiguredCapabilitiesRetrieveForbiddenResponse_adapter,
 )
+from ..types.configured_capabilities_retrieve_bad_request_response import (
+    ConfiguredCapabilitiesRetrieveBadRequestResponse_adapter,
+)
 from ..types.configured_capabilities_partial_update_forbidden_response import (
     ConfiguredCapabilitiesPartialUpdateForbiddenResponse_adapter,
 )
@@ -44,10 +47,12 @@ from ..types import (
     ConfiguredCapabilitiesListRequestStatus,
     ConfiguredCapabilitiesPartialUpdateBadRequestResponse,
     ConfiguredCapabilitiesPartialUpdateForbiddenResponse,
+    ConfiguredCapabilitiesRetrieveBadRequestResponse,
     ConfiguredCapabilitiesRetrieveForbiddenResponse,
     PaginatedPublicConfiguredCapabilityList,
     PatchedPublicConfiguredCapabilityRequest,
     PublicConfiguredCapability,
+    PublicConfiguredCapabilityDetail,
     PublicConfiguredCapabilityKindEnum,
     PublicConfiguredCapabilityRequest,
     StrategyConfiguredCapabilityDeploymentError,
@@ -247,12 +252,12 @@ class ConfiguredCapabilitiesClient(BaseService):
             component_key="component_key",
             connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_archived=False,
+            include_archived=True,
             kind=[
                 "action"
             ],
-            limit=7,
-            offset=7,
+            limit=2,
+            offset=9,
             ordering=[
                 "-created_at"
             ],
@@ -485,10 +490,11 @@ class ConfiguredCapabilitiesClient(BaseService):
         self,
         configured_capability_id: str,
         *,
+        include_input_contract: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> PublicConfiguredCapability:
+    ) -> PublicConfiguredCapabilityDetail:
         """
-        Retrieve or update one organization-owned configured capability.
+        Read a saved component selection. Request include_input_contract to discover the exact input fields, including dynamic fields for the saved account and configured selectors. Use the returned keys as mapping destinations and match each field's value type.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -497,12 +503,15 @@ class ConfiguredCapabilitiesClient(BaseService):
         configured_capability_id : str
             UUID of the saved, configured action or trigger. Obtain it from the configured capabilities list.
 
+        include_input_contract : typing.Optional[bool]
+            Resolve the saved component's current input fields. Omit to read saved metadata only.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
-        PublicConfiguredCapability
+        PublicConfiguredCapabilityDetail
 
         Examples
         --------
@@ -513,10 +522,14 @@ class ConfiguredCapabilitiesClient(BaseService):
         )
         client.configured_capabilities.retrieve(
             configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            include_input_contract=True,
         )
         """
 
         Validator(str).validate(configured_capability_id, "configured_capability_id")
+        Validator(bool).is_optional().validate(
+            include_input_contract, "include_input_contract"
+        )
 
         resolved_config = self._get_resolved_config(
             self._retrieve_config, request_options
@@ -529,6 +542,7 @@ class ConfiguredCapabilitiesClient(BaseService):
                 resolved_config,
             )
             .add_path("configured_capability_id", configured_capability_id)
+            .add_query("include_input_contract", include_input_contract)
             .add_error(401, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
@@ -539,14 +553,14 @@ class ConfiguredCapabilitiesClient(BaseService):
 
         response, status, content = self.send_request(serialized_request)
         return _typing_cast(
-            PublicConfiguredCapability,
+            PublicConfiguredCapabilityDetail,
             (
                 None
                 if response in (b"", "")
                 else (
-                    PublicConfiguredCapability.model_validate(response)
+                    PublicConfiguredCapabilityDetail.model_validate(response)
                     if should_validate_response(resolved_config)
-                    else construct_lenient(PublicConfiguredCapability, response)
+                    else construct_lenient(PublicConfiguredCapabilityDetail, response)
                 )
             ),
         )
@@ -895,10 +909,22 @@ class RawConfiguredCapabilitiesClient:
         self,
         configured_capability_id: str,
         *,
+        include_input_contract: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> HttpResponse[PublicConfiguredCapability]:
+    ) -> HttpResponse[PublicConfiguredCapabilityDetail]:
         data = ConfiguredCapabilitiesClient.retrieve(
-            self._client, configured_capability_id, request_options=request_options
+            self._client,
+            configured_capability_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "include_input_contract": include_input_contract
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
@@ -1094,12 +1120,12 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 component_key="component_key",
                 connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_archived=False,
+                include_archived=True,
                 kind=[
                     "action"
                 ],
-                limit=7,
-                offset=7,
+                limit=2,
+                offset=9,
                 ordering=[
                     "-created_at"
                 ],
@@ -1263,10 +1289,11 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         self,
         configured_capability_id: str,
         *,
+        include_input_contract: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> Awaitable[PublicConfiguredCapability]:  # type: ignore[override]
+    ) -> Awaitable[PublicConfiguredCapabilityDetail]:  # type: ignore[override]
         """
-        Retrieve or update one organization-owned configured capability.
+        Read a saved component selection. Request include_input_contract to discover the exact input fields, including dynamic fields for the saved account and configured selectors. Use the returned keys as mapping destinations and match each field's value type.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1275,12 +1302,15 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         configured_capability_id : str
             UUID of the saved, configured action or trigger. Obtain it from the configured capabilities list.
 
+        include_input_contract : typing.Optional[bool]
+            Resolve the saved component's current input fields. Omit to read saved metadata only.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
-        PublicConfiguredCapability
+        PublicConfiguredCapabilityDetail
 
         Examples
         --------
@@ -1296,13 +1326,24 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         async def main() -> None:
             await client.configured_capabilities.retrieve(
                 configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                include_input_contract=True,
             )
 
 
         asyncio.run(main())
         """
         return to_async(super().retrieve)(
-            configured_capability_id, request_options=request_options
+            configured_capability_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "include_input_contract": include_input_contract
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
 
     def partial_update(
@@ -1583,10 +1624,22 @@ class AsyncRawConfiguredCapabilitiesClient:
         self,
         configured_capability_id: str,
         *,
+        include_input_contract: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
-    ) -> HttpResponse[PublicConfiguredCapability]:
+    ) -> HttpResponse[PublicConfiguredCapabilityDetail]:
         data = await AsyncConfiguredCapabilitiesClient.retrieve(
-            self._client, configured_capability_id, request_options=request_options
+            self._client,
+            configured_capability_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "include_input_contract": include_input_contract
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 

@@ -824,11 +824,19 @@ paths:
     get:
       operationId: automations_list
       description: |-
-        List automations in the key's organization across all lifecycle statuses.
+        List automations in the key's organization across all lifecycle statuses. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace.
 
         Minimum key scope is **Read**.
       summary: List automations
       parameters:
+      - in: header
+        name: X-Tremi-Application
+        schema:
+          type: string
+        description: Optional lowercase public registrable domain for the application
+          in use, such as salesforce.com. Omit when the application is unknown. Unsupported
+          values are ignored. The header supplies context without changing access
+          or retry behavior.
       - name: limit
         required: false
         in: query
@@ -847,6 +855,15 @@ paths:
       - organizationApiKeyAuth: []
       responses:
         '200':
+          headers:
+            X-Tremi-Application-History:
+              schema:
+                type: string
+                enum:
+                - created
+                - empty
+                - used
+              description: Basis of a contextual listing. Omitted from ordinary listings.
           content:
             application/json:
               schema:
@@ -938,10 +955,19 @@ paths:
     post:
       operationId: automations_create
       description: |-
-        Create a draft from an automation configuration supplied as JSON.
+        Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Create an automation draft
+      parameters:
+      - in: header
+        name: X-Tremi-Application
+        schema:
+          type: string
+        description: Optional lowercase public registrable domain for the application
+          in use, such as salesforce.com. Omit when the application is unknown. Unsupported
+          values are ignored. The header supplies context without changing access
+          or retry behavior.
       tags:
       - automations
       requestBody:
@@ -1134,7 +1160,7 @@ paths:
     get:
       operationId: automations_retrieve
       description: |-
-        Retrieve or update one organization-owned Strategy.
+        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract.
 
         Minimum key scope is **Read**.
       summary: Get an automation
@@ -1390,7 +1416,7 @@ paths:
     get:
       operationId: automations_activation_preflight_retrieve
       description: |-
-        Scope the workflow before calculating its activation confirmation.
+        Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Check whether an automation can be enabled
@@ -1542,6 +1568,14 @@ paths:
         description: Stable 1–255 character key. An exact retry returns the original
           receipt.
         required: true
+      - in: header
+        name: X-Tremi-Application
+        schema:
+          type: string
+        description: Optional lowercase public registrable domain for the application
+          in use, such as salesforce.com. Omit when the application is unknown. Unsupported
+          values are ignored. The header supplies context without changing access
+          or retry behavior.
       - in: path
         name: automation_id
         schema:
@@ -2192,7 +2226,7 @@ paths:
     post:
       operationId: automations_configuration_preflight_create
       description: |-
-        Return named publication blockers for the draft the user reviewed.
+        Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Check whether a draft can be published
@@ -2929,6 +2963,14 @@ paths:
         description: Stable retry key of 1 to 255 characters. Reuse it with the same
           inputs, timing, and metadata.
         required: true
+      - in: header
+        name: X-Tremi-Application
+        schema:
+          type: string
+        description: Optional lowercase public registrable domain for the application
+          in use, such as salesforce.com. Omit when the application is unknown. Unsupported
+          values are ignored. The header supplies context without changing access
+          or retry behavior.
       - in: path
         name: automation_id
         schema:
@@ -3129,7 +3171,7 @@ paths:
     post:
       operationId: automations_setup_options_create
       description: |-
-        Use the same scoped choices as recipe preparation for copied definitions.
+        Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Find compatible setup resources
@@ -3150,7 +3192,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/RecipeSlotOption'
+                  $ref: '#/components/schemas/PublicDraftSetupOption'
           description: ''
         '503':
           content:
@@ -3288,7 +3330,7 @@ paths:
     post:
       operationId: automations_validate_create
       description: |-
-        Return canonical config or a structured HTTP 400 validation response.
+        Check and normalize a proposed automation without saving it. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Validate an automation configuration
@@ -3299,6 +3341,121 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/StrategyValidationRequest'
+            examples:
+              ReviewAndFollowUpOnAnOrder:
+                value:
+                  config:
+                    schema_version: 1
+                    inputs:
+                    - key: email
+                      label: Email address
+                      type: email
+                    - key: phone_number
+                      label: Mobile number
+                      type: phone_number
+                    - key: order_no
+                      label: Order number
+                      type: string
+                    - key: sms_allowed
+                      label: SMS allowed
+                      type: boolean
+                    trigger:
+                      type: manual
+                    pursuit:
+                      destinations:
+                        email_input: email
+                      steps:
+                      - key: outreach
+                        channel: email
+                        subject: Order {{order_no}}
+                        body: Your order is ready.
+                    completion: {}
+                    completion_actions:
+                    - key: approve
+                      type: flag_for_review
+                      input_mapping:
+                        message:
+                          type: template
+                          template: Review follow-up for {{order_no}}.
+                    - key: email_receipt
+                      type: send_email
+                      sender_id: native:email
+                      input_mapping:
+                        recipient:
+                          type: run_input
+                          input_key: email
+                        subject:
+                          type: template
+                          template: Order {{order_no}}
+                        body:
+                          type: literal
+                          value: Your order is ready for pickup.
+                    - key: sms_receipt
+                      type: send_sms
+                      sender_id: native:42
+                      run_when:
+                        source:
+                          type: run_input
+                          input_key: sms_allowed
+                        operator: equals
+                        value: true
+                      input_mapping:
+                        recipient:
+                          type: run_input
+                          input_key: phone_number
+                        body:
+                          type: template
+                          template: Order {{order_no}} is ready for pickup.
+                    - key: start_follow_up
+                      type: run_workflow
+                      target_strategy_id: 88347ed8-1320-44f1-8378-441fbc2ea8f7
+                      input_mapping:
+                        phone_number:
+                          type: run_input
+                          input_key: phone_number
+                    - key: notify_order_system
+                      type: http_request
+                      http_request:
+                        body_format: json
+                      bindings:
+                        order_reference:
+                          type: run_input
+                          input_key: order_no
+                      input_mapping:
+                        method:
+                          type: literal
+                          value: POST
+                        url:
+                          type: literal
+                          value: https://example.com/order-status
+                        headers:
+                          type: literal
+                          value:
+                            X-Event: order_ready
+                        body:
+                          type: json_template
+                          template:
+                            order_no: '{{information.order_reference}}'
+                    - key: record_row
+                      type: capability
+                      action_id: 74f03846-7d32-4b6d-9827-dc9d041e12c3
+                      input_mapping:
+                        myColumnData:
+                          type: list
+                          items:
+                          - type: run_input
+                            input_key: order_no
+                          - type: literal
+                            value: Ready
+                summary: Review and follow up on an order
+                description: Prepare a review gate, two messages, a child workflow,
+                  an HTTP request, and a saved spreadsheet action. Replace the synthetic
+                  sender, workflow, URL, and capability selections with your own.
+                  For the spreadsheet step, save Pipedream's Add Single Row action
+                  (google_sheets-add-single-row version 3.0.2) with a sheetId string
+                  and worksheetId integer in the capability settings. Map myColumnData
+                  to an array of strings. Request include_input_contract=true to confirm
+                  the selected action's field names and types.
         required: true
       security:
       - organizationApiKeyAuth: []
@@ -3309,6 +3466,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/StrategyValidationResponse'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                Pursuit-onlyConditionPlacedInCompletion:
+                  value:
+                    config:
+                    - loc:
+                      - completion
+                      - conditions
+                      - '0'
+                      - type
+                      input: sms_reply_received
+                      msg: Move sms_reply_received to config.pursuit.stop_conditions.
+                        Choose a separate completion condition that establishes the
+                        objective.
+                      type: pursuit_stop_only
+                  summary: Pursuit-only condition placed in completion
+          description: The draft has an invalid value, configuration or setup reference.
         '503':
           content:
             application/json:
@@ -3385,32 +3577,6 @@ paths:
                   summary: Insufficient key scope
           description: The organization's public API access is suspended. The key
             lacks the required scope.
-        '400':
-          content:
-            application/json:
-              schema:
-                anyOf:
-                - $ref: '#/components/schemas/ApiErrorDetail'
-                - type: object
-                  description: Validation errors keyed by field, with nested errors
-                    for nested values.
-                  additionalProperties:
-                    type:
-                    - string
-                    - array
-                    - object
-                    description: For each input field, read the message, list of messages,
-                      or nested validation errors that explain which values to correct.
-                - type: array
-                  items:
-                    type: string
-              examples:
-                MalformedJSON:
-                  value:
-                    detail: 'JSON parse error - Expecting property name enclosed in
-                      double quotes: line 1 column 2 (char 1)'
-                  summary: Malformed JSON
-          description: Malformed JSON or values that did not pass validation.
         '415':
           content:
             application/json:
@@ -4487,7 +4653,7 @@ paths:
     get:
       operationId: communication_records_retrieve
       description: |-
-        Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available.
+        Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host.
 
         Minimum key scope is **Read**.
       summary: Get a communication record
@@ -4500,6 +4666,14 @@ paths:
         required: true
         description: UUID of this individual communication attempt. Use it to read
           the transcript or message content for that attempt.
+      - in: query
+        name: include_recording
+        schema:
+          type: boolean
+          default: false
+        description: Return the call's stored, permitted mixed recording link when
+          true. Does not affect transcript availability. This option also applies
+          through MCP, where the requesting client receives the link in the tool result.
       tags:
       - communication-records
       security:
@@ -4511,6 +4685,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicCommunicationRecord'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                UnrecognizedRecordingPreference:
+                  value:
+                    include_recording:
+                    - Must be a valid boolean.
+                  summary: Unrecognized recording preference
+          description: The recording preference is invalid.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnknownRecord:
+                  value:
+                    detail: No CommunicationRecord matches the given query.
+                  summary: Unknown record
+          description: The communication record is unavailable to this organization.
         '401':
           headers:
             WWW-Authenticate:
@@ -4534,17 +4745,6 @@ paths:
                     detail: Invalid organization API key.
                   summary: Invalid organization key
           description: Missing or invalid organization API key.
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
-              examples:
-                NotFound:
-                  value:
-                    detail: Not found.
-                  summary: Not found
-          description: The resource is unavailable to this caller or the API is unavailable.
         '406':
           content:
             application/json:
@@ -4990,7 +5190,7 @@ paths:
     get:
       operationId: configured_capabilities_retrieve
       description: |-
-        Retrieve or update one organization-owned configured capability.
+        Read a saved component selection. Request include_input_contract to discover the exact input fields, including dynamic fields for the saved account and configured selectors. Use the returned keys as mapping destinations and match each field's value type.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Get a configured action or trigger
@@ -5003,6 +5203,12 @@ paths:
         required: true
         description: UUID of the saved, configured action or trigger. Obtain it from
           the configured capabilities list.
+      - in: query
+        name: include_input_contract
+        schema:
+          type: boolean
+        description: Resolve the saved component's current input fields. Omit to read
+          saved metadata only.
       tags:
       - configured-capabilities
       security:
@@ -5012,8 +5218,63 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PublicConfiguredCapability'
+                $ref: '#/components/schemas/PublicConfiguredCapabilityDetail'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                ConnectionProviderMismatch:
+                  value:
+                    connection: Connection provider does not match the requested provider.
+                  summary: Connection provider mismatch
+          description: Invalid query parameters or a connection for a different provider.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnknownProvider:
+                  value:
+                    detail: No capability adapter is registered for this provider.
+                  summary: Unknown provider
+                ConnectionNotFound:
+                  value:
+                    detail: Connection does not belong to this organization.
+                  summary: Connection not found
+                NotFound:
+                  value:
+                    detail: Not found.
+                  summary: Not found
+          description: The provider, connection, or API is unavailable to this caller.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                ProviderUnavailable:
+                  value:
+                    detail: Capability provider is temporarily unavailable.
+                  summary: Provider unavailable
+          description: The capability provider is temporarily unavailable.
         '401':
           headers:
             WWW-Authenticate:
@@ -5037,17 +5298,6 @@ paths:
                     detail: Invalid organization API key.
                   summary: Invalid organization key
           description: Missing or invalid organization API key.
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiErrorDetail'
-              examples:
-                NotFound:
-                  value:
-                    detail: Not found.
-                  summary: Not found
-          description: The resource is unavailable to this caller or the API is unavailable.
         '406':
           content:
             application/json:
@@ -8609,7 +8859,7 @@ paths:
     get:
       operationId: runs_list
       description: |-
-        List redacted Strategy runs for the current organization.
+        Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
       summary: List automation runs
@@ -8810,7 +9060,7 @@ paths:
     get:
       operationId: runs_retrieve
       description: |-
-        Retrieve a workflow's evidence with optional business-value reveal.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
       summary: Get an automation run
@@ -10613,6 +10863,26 @@ components:
       - message
       - email
       type: string
+    CommunicationAnalysisReference:
+      type: object
+      description: Locate the immutable identity of the attempt's analysis within
+        a run.
+      properties:
+        run_id:
+          type: string
+          format: uuid
+          description: Owning run whose analysis endpoint exposes this result.
+        result_id:
+          type: string
+          format: uuid
+          description: Result to select within that run's analysis.
+        step_key:
+          type: string
+          description: Stable pursuit step or incoming entry that produced the result.
+      required:
+      - result_id
+      - run_id
+      - step_key
     CommunicationAttempt:
       type: object
       description: Timing, status and a link to the persisted attempt under any outcome.
@@ -10670,6 +10940,31 @@ components:
         * `chat` - Chat
         * `message` - Message
         * `email` - Email
+    CommunicationDelivery:
+      type: object
+      description: Persisted transport status for SMS and email attempts.
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CommunicationDeliveryStatusEnum'
+          description: |-
+            Persisted transport completion or failure. It does not prove that a recipient read or replied to the message.
+
+            * `failed` - Failed
+            * `completed` - Completed
+        failure_code:
+          type: string
+          description: Documented numeric SMS provider failure code, when available.
+      required:
+      - status
+    CommunicationDeliveryStatusEnum:
+      enum:
+      - failed
+      - completed
+      type: string
+      description: |-
+        * `failed` - Failed
+        * `completed` - Completed
     CommunicationRecordContent:
       oneOf:
       - $ref: '#/components/schemas/TranscriptContent'
@@ -10848,6 +11143,11 @@ components:
             $ref: '#/components/schemas/ConfigurationBlocker'
           description: Issues to resolve before publishing. Each entry identifies
             the affected automation when available and explains the change it needs.
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/StrategyValidationWarning'
+          description: Local workflow findings. Blocking warnings also appear in blockers.
         dependencies:
           type: array
           items:
@@ -10860,6 +11160,7 @@ components:
       - can_publish
       - dependencies
       - draft_revision
+      - warnings
     ConfigurationPublicationRequest:
       type: object
       description: Idempotent publication of the exact draft the user reviewed.
@@ -10962,6 +11263,253 @@ components:
       required:
       - id
       - name
+    ConfiguredCapabilityInputProperty:
+      type: object
+      description: Describe one provider field without exposing its saved or default
+        value.
+      properties:
+        key:
+          type: string
+          description: Exact provider property name used in input_mapping.
+        label:
+          type: string
+          description: Human-readable field label supplied by the provider.
+        value_type:
+          type: string
+          description: Provider value type. A suffix of [] denotes an array of the
+            given item type.
+        required:
+          type: boolean
+          description: Whether the provider requires a value from configuration, a
+            default, or a mapping.
+        has_saved_value:
+          type: boolean
+          description: Whether the provider treats the saved property as populated.
+        has_default:
+          type: boolean
+          description: Whether a provider default supplies a value when this property
+            is absent from saved settings.
+        runtime_override_supported:
+          type: boolean
+          description: Whether discovery recommends using this property as a per-run
+            mapping destination.
+        reload_on_change:
+          type: boolean
+          description: Whether changing this saved selector can change the list of
+            available properties.
+      required:
+      - has_default
+      - has_saved_value
+      - key
+      - label
+      - reload_on_change
+      - required
+      - runtime_override_supported
+      - value_type
+    ConversationOutcomes:
+      type: object
+      description: Per-attempt outcomes computed by the same rules as automation execution.
+      properties:
+        call_answered:
+          type: boolean
+          description: Whether Tremi classified this terminal call as answered. Voicemail
+            can also be true. This result does not establish human participation.
+        reached_voicemail:
+          type: boolean
+          description: The terminal call had a voicemail disconnection or explicit
+            provider voicemail observation.
+        chat_ended:
+          type: boolean
+          description: The chat reached a terminal event and status. Human participation
+            is a separate outcome.
+        user_responded:
+          type:
+          - boolean
+          - 'null'
+          description: Explicit human-response flag from a terminal chat. Null if
+            missing, malformed or not yet terminal.
+    ConversationProvider:
+      type: object
+      description: Provider lifecycle and evidence stored for the exact Call or Chat.
+      properties:
+        type:
+          allOf:
+          - $ref: '#/components/schemas/ConversationProviderTypeEnum'
+          description: |-
+            Provider that captured this call or two-way chat.
+
+            * `retell` - retell
+        event:
+          allOf:
+          - $ref: '#/components/schemas/EventEnum'
+          description: |-
+            Latest provider event retained for this attempt. An ended event can precede analysis.
+
+            * `call_started` - call_started
+            * `call_ended` - call_ended
+            * `call_analyzed` - call_analyzed
+            * `chat_started` - chat_started
+            * `chat_ended` - chat_ended
+            * `chat_analyzed` - chat_analyzed
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ConversationProviderStatusEnum'
+          description: |-
+            Latest status of the provider artifact. Tremi's attempt status may still be in progress after the conversation ends.
+
+            * `registered` - registered
+            * `ongoing` - ongoing
+            * `ended` - ended
+            * `error` - error
+            * `not_connected` - not_connected
+        started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Provider conversation start time, if captured.
+        ended_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Provider conversation end time, if captured.
+        duration_ms:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Duration in milliseconds, reported for calls and derived from
+            valid chat start and end times.
+        disconnection_reason:
+          description: |-
+            Recorded reason a call disconnected. Null when unreported. This field is not a native condition.
+
+            * `user_hangup` - User hangup
+            * `agent_hangup` - Agent hangup
+            * `call_transfer` - Call transfer
+            * `voicemail_reached` - Voicemail reached
+            * `ivr_reached` - IVR reached
+            * `inactivity` - Inactivity
+            * `max_duration_reached` - Max duration reached
+            * `dial_busy` - Dial busy
+            * `dial_failed` - Dial failed
+            * `dial_no_answer` - Dial no answer
+            * `invalid_destination` - Invalid destination
+            * `telephony_provider_permission_denied` - Telephony provider permission denied
+            * `telephony_provider_unavailable` - Telephony provider unavailable
+            * `sip_routing_error` - Sip routing error
+            * `marked_as_spam` - Marked as spam
+            * `user_declined` - User declined
+            * `concurrency_limit_reached` - Concurrency limit reached
+            * `no_concurrency_fallback` - No concurrency fallback
+            * `no_valid_payment` - No valid payment
+            * `scam_detected` - Scam detected
+            * `error_llm_websocket_open` - Error llm websocket open
+            * `error_llm_websocket_lost_connection` - Error llm websocket lost connection
+            * `error_llm_websocket_runtime` - Error llm websocket runtime
+            * `error_llm_websocket_corrupt_payload` - Error llm websocket corrupt payload
+            * `error_no_audio_received` - Error no audio received
+            * `error_asr` - Error asr
+            * `error_retell` - Error retell
+            * `error_unknown` - Error unknown
+            * `error_user_not_joined` - Error user not joined
+            * `registered_call_timeout` - Registered call timeout
+          oneOf:
+          - $ref: '#/components/schemas/DisconnectionReasonEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        transfer_ended_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Provider timestamp for the end of a call transfer, when recorded.
+        has_human_response:
+          type:
+          - boolean
+          - 'null'
+          description: Chat-only explicit provider response observation. Null when
+            unreported or malformed.
+        analysis:
+          oneOf:
+          - $ref: '#/components/schemas/ConversationProviderAnalysis'
+          - type: 'null'
+          description: Allowed provider observations for the attempt, or null when
+            none were reported.
+      required:
+      - analysis
+      - duration_ms
+      - ended_at
+      - event
+      - started_at
+      - status
+      - type
+    ConversationProviderAnalysis:
+      type: object
+      description: Allowlisted observations from Retell. These do not establish business
+        success.
+      properties:
+        in_voicemail:
+          type:
+          - boolean
+          - 'null'
+          description: Call-only provider voicemail observation. Null when missing
+            or malformed.
+        call_summary:
+          type: string
+          description: Full provider-authored call summary, when stored and permitted.
+        short_summary:
+          type: string
+          description: Short call summary from the provider's custom analysis, when
+            stored and permitted.
+        very_short_summary:
+          type: string
+          description: Very short call summary from the provider's custom analysis,
+            when stored and permitted.
+        chat_summary:
+          type: string
+          description: Provider-authored chat summary, when stored and permitted.
+        call_successful:
+          type:
+          - boolean
+          - 'null'
+          description: Whether Retell assessed this call as successful. Null when
+            unreported or malformed.
+        chat_successful:
+          type:
+          - boolean
+          - 'null'
+          description: Whether Retell assessed this chat as successful. Null when
+            unreported or malformed.
+        user_sentiment:
+          allOf:
+          - $ref: '#/components/schemas/UserSentimentEnum'
+          description: |-
+            Recorded Retell sentiment category, when a recognized value was supplied.
+
+            * `Positive` - Positive
+            * `Negative` - Negative
+            * `Neutral` - Neutral
+            * `Unknown` - Unknown
+    ConversationProviderStatusEnum:
+      enum:
+      - registered
+      - ongoing
+      - ended
+      - error
+      - not_connected
+      type: string
+      description: |-
+        * `registered` - registered
+        * `ongoing` - ongoing
+        * `ended` - ended
+        * `error` - error
+        * `not_connected` - not_connected
+    ConversationProviderTypeEnum:
+      enum:
+      - retell
+      type: string
+      description: '* `retell` - retell'
     CreateResourceChoice:
       additionalProperties: false
       description: |-
@@ -11032,6 +11580,70 @@ components:
       description: |-
         * `inbound` - Inbound
         * `outbound` - Outbound
+    DisconnectionReasonEnum:
+      enum:
+      - user_hangup
+      - agent_hangup
+      - call_transfer
+      - voicemail_reached
+      - ivr_reached
+      - inactivity
+      - max_duration_reached
+      - dial_busy
+      - dial_failed
+      - dial_no_answer
+      - invalid_destination
+      - telephony_provider_permission_denied
+      - telephony_provider_unavailable
+      - sip_routing_error
+      - marked_as_spam
+      - user_declined
+      - concurrency_limit_reached
+      - no_concurrency_fallback
+      - no_valid_payment
+      - scam_detected
+      - error_llm_websocket_open
+      - error_llm_websocket_lost_connection
+      - error_llm_websocket_runtime
+      - error_llm_websocket_corrupt_payload
+      - error_no_audio_received
+      - error_asr
+      - error_retell
+      - error_unknown
+      - error_user_not_joined
+      - registered_call_timeout
+      type: string
+      description: |-
+        * `user_hangup` - User hangup
+        * `agent_hangup` - Agent hangup
+        * `call_transfer` - Call transfer
+        * `voicemail_reached` - Voicemail reached
+        * `ivr_reached` - IVR reached
+        * `inactivity` - Inactivity
+        * `max_duration_reached` - Max duration reached
+        * `dial_busy` - Dial busy
+        * `dial_failed` - Dial failed
+        * `dial_no_answer` - Dial no answer
+        * `invalid_destination` - Invalid destination
+        * `telephony_provider_permission_denied` - Telephony provider permission denied
+        * `telephony_provider_unavailable` - Telephony provider unavailable
+        * `sip_routing_error` - Sip routing error
+        * `marked_as_spam` - Marked as spam
+        * `user_declined` - User declined
+        * `concurrency_limit_reached` - Concurrency limit reached
+        * `no_concurrency_fallback` - No concurrency fallback
+        * `no_valid_payment` - No valid payment
+        * `scam_detected` - Scam detected
+        * `error_llm_websocket_open` - Error llm websocket open
+        * `error_llm_websocket_lost_connection` - Error llm websocket lost connection
+        * `error_llm_websocket_runtime` - Error llm websocket runtime
+        * `error_llm_websocket_corrupt_payload` - Error llm websocket corrupt payload
+        * `error_no_audio_received` - Error no audio received
+        * `error_asr` - Error asr
+        * `error_retell` - Error retell
+        * `error_unknown` - Error unknown
+        * `error_user_not_joined` - Error user not joined
+        * `registered_call_timeout` - Registered call timeout
     DraftCompletion:
       additionalProperties: false
       description: Preserve completion conditions and their existing timeout rules.
@@ -11044,25 +11656,21 @@ components:
                 call_answered: '#/components/schemas/StrategyCallAnsweredConditionSchema'
                 chat_ended: '#/components/schemas/StrategyChatEndedConditionSchema'
                 external_event: '#/components/schemas/DraftExternalEventCondition'
-                incoming_call_received: '#/components/schemas/StrategyIncomingCallReceivedConditionSchema'
-                incoming_chat_received: '#/components/schemas/StrategyIncomingChatReceivedConditionSchema'
                 reached_voicemail: '#/components/schemas/StrategyReachedVoicemailConditionSchema'
-                sms_reply_received: '#/components/schemas/StrategySmsReplyReceivedConditionSchema'
                 user_responded: '#/components/schemas/StrategyUserRespondedConditionSchema'
               propertyName: type
             oneOf:
             - $ref: '#/components/schemas/StrategyCallAnsweredConditionSchema'
-            - $ref: '#/components/schemas/StrategySmsReplyReceivedConditionSchema'
             - $ref: '#/components/schemas/StrategyReachedVoicemailConditionSchema'
             - $ref: '#/components/schemas/StrategyChatEndedConditionSchema'
             - $ref: '#/components/schemas/StrategyUserRespondedConditionSchema'
-            - $ref: '#/components/schemas/StrategyIncomingChatReceivedConditionSchema'
-            - $ref: '#/components/schemas/StrategyIncomingCallReceivedConditionSchema'
             - $ref: '#/components/schemas/StrategyAnalysisParameterConditionSchema'
             - $ref: '#/components/schemas/DraftExternalEventCondition'
           title: Conditions
           type: array
-          description: Native or external conditions combined with OR semantics.
+          description: Any one supported condition completes the objective. Required
+            evidence depends on the selected rule. SMS replies and incoming receipts
+            belong in pursuit stop.
         timeout:
           anyOf:
           - $ref: '#/components/schemas/StrategyCompletionTimeoutSchema'
@@ -11096,7 +11704,8 @@ components:
           - type: 'null'
           default: null
           title: Action Id
-          description: UUID of the specific follow-up action execution.
+          description: UUID of the saved configured capability to use. Required when
+            type is capability.
         sender_id:
           anyOf:
           - type: string
@@ -11259,7 +11868,8 @@ components:
           - type: 'null'
           default: null
           title: Action Id
-          description: UUID of the specific follow-up action execution.
+          description: UUID of the saved configured capability to use. Required when
+            type is capability.
         sender_id:
           anyOf:
           - type: string
@@ -11515,8 +12125,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/DraftInboundEntryChannelEnum'
           title: Channel
-          description: Transport used for the communication, such as voice, AI text,
-            SMS or email.
+          description: Incoming channel. Use call for voice, chat for an AI text conversation,
+            or message for SMS.
         next_step_key:
           anyOf:
           - type: string
@@ -11954,6 +12564,22 @@ components:
       enum:
       - provider_unavailable
       type: string
+    EventEnum:
+      enum:
+      - call_started
+      - call_ended
+      - call_analyzed
+      - chat_started
+      - chat_ended
+      - chat_analyzed
+      type: string
+      description: |-
+        * `call_started` - call_started
+        * `call_ended` - call_ended
+        * `call_analyzed` - call_analyzed
+        * `chat_started` - chat_started
+        * `chat_ended` - chat_ended
+        * `chat_analyzed` - chat_analyzed
     ExistingResourceChoice:
       additionalProperties: false
       description: Select an existing resource, retaining optional unfinished creation
@@ -12000,6 +12626,20 @@ components:
       - 1
       - 2
       type: integer
+    IncomingAnalysisField:
+      type: object
+      description: Display a receiving agent's declared analysis field without its
+        prompt.
+      properties:
+        name:
+          type: string
+          description: Field name available to incoming conversation conditions.
+        type:
+          type: string
+          description: Declared analysis type for this field on the receiving agent.
+      required:
+      - name
+      - type
     JsonValue: {}
     Kind0fbEnum:
       enum:
@@ -12142,6 +12782,8 @@ components:
         * `bearer` - bearer
         * `basic` - basic
         * `api_key` - api_key
+    NullEnum:
+      type: 'null'
     OptionsStatusEnum:
       enum:
       - not_applicable
@@ -13090,6 +13732,14 @@ components:
           readOnly: true
           description: Numbered, published automation configuration to execute or
             inspect.
+        communication_run:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+          description: Identifier of the linked run in hosted Tremi. Null when no
+            communication run is linked.
         group_id:
           type:
           - string
@@ -13223,6 +13873,7 @@ components:
       - automation_id
       - automation_version
       - cancelled_at
+      - communication_run
       - completed_at
       - created_at
       - effective_scheduled_at
@@ -13552,8 +14203,8 @@ components:
       - scheduled_at
     PublicCommunicationRecord:
       type: object
-      description: Return the exact record while exposing only captured communication
-        content.
+      description: Present only captured evidence from the exact organization-owned
+        attempt.
       properties:
         attempt_number:
           type: integer
@@ -13601,19 +14252,52 @@ components:
           - $ref: '#/components/schemas/CommunicationRecordContent'
           - type: 'null'
           readOnly: true
-          description: Captured content for this individual attempt. Calls and chats
-            include a transcript, messages include the SMS body, and emails include
-            the subject and available text and HTML bodies. Null when no content has
-            been captured.
+          description: Permitted evidence for this attempt. Calls and chats can return
+            structured dialogue, and calls can return a recording on request. Messages
+            and emails retain their rendered bodies. Null when no permitted evidence
+            is available.
+        provider:
+          oneOf:
+          - $ref: '#/components/schemas/ConversationProvider'
+          - type: 'null'
+          readOnly: true
+          description: Selected lifecycle and analysis observations from this attempt's
+            Call or Chat provider. Null for other channels or when no owned artifact
+            is available.
+        outcomes:
+          oneOf:
+          - $ref: '#/components/schemas/ConversationOutcomes'
+          - type: 'null'
+          readOnly: true
+          description: Tremi's automation outcomes for this exact Call or Chat attempt.
+            Null when no applicable artifact is available.
+        delivery:
+          oneOf:
+          - $ref: '#/components/schemas/CommunicationDelivery'
+          - type: 'null'
+          readOnly: true
+          description: Persisted SMS or email transport status and available safe
+            failure information. Null for voice calls, two-way chats and missing artifacts.
+        analysis:
+          oneOf:
+          - $ref: '#/components/schemas/CommunicationAnalysisReference'
+          - type: 'null'
+          readOnly: true
+          description: Reference to this attempt's authoritative result in run analysis,
+            including later corrections. Null when no owned result is available.
       required:
+      - analysis
       - attempt_number
       - channel
       - communication_record_id
       - communication_record_url
       - content
       - created_at
+      - delivery
       - direction
       - finished_at
+      - outcomes
+      - provider
       - started_at
       - status
     PublicConfiguredCapability:
@@ -13651,7 +14335,7 @@ components:
             * `action` - Action
         status:
           allOf:
-          - $ref: '#/components/schemas/PublicConfiguredCapabilityStatusEnum'
+          - $ref: '#/components/schemas/Status815Enum'
           readOnly: true
           description: |-
             Whether the capability is a draft, active, disabled, or archived.
@@ -13709,6 +14393,118 @@ components:
           type: string
           readOnly: true
           description: Stable non-secret code for the latest deployment failure.
+      required:
+      - activation_error_code
+      - app_key
+      - app_name
+      - component_key
+      - component_name
+      - component_version
+      - connection
+      - id
+      - kind
+      - name
+      - provider
+      - status
+      - version
+    PublicConfiguredCapabilityDetail:
+      type: object
+      description: Describe detail reads that optionally include an input contract.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Stable UUID for this Strategy resource.
+        connection:
+          type: string
+          format: uuid
+          description: Authorized provider account used by this capability.
+        provider:
+          type: string
+          readOnly: true
+          description: Integration that owns the selected app, account or component.
+        name:
+          type: string
+          description: Organization-visible name used in Strategy capability selectors.
+          maxLength: 255
+        description:
+          type: string
+          description: Optional explanation of the external event or action.
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PublicConfiguredCapabilityKindEnum'
+          description: |-
+            Whether the configured component receives events or executes actions.
+
+            * `event` - Event
+            * `action` - Action
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status815Enum'
+          readOnly: true
+          description: |-
+            Whether the capability is a draft, active, disabled, or archived.
+
+            * `draft` - Draft
+            * `active` - Active
+            * `disabled` - Disabled
+            * `archived` - Archived
+        version:
+          type: integer
+          readOnly: true
+          description: Monotonic provider-configuration version managed by the model
+            manager.
+        app_key:
+          type: string
+          description: Provider-stable application identifier.
+          maxLength: 255
+        app_name:
+          type: string
+          description: Provider application display name captured during authoring.
+          maxLength: 255
+        component_key:
+          type: string
+          description: Provider-stable event or action component identifier.
+          maxLength: 255
+        component_name:
+          type: string
+          description: Provider component display name captured during authoring.
+          maxLength: 255
+        component_version:
+          type: string
+          description: Exact provider component version configured for deployment.
+          maxLength: 100
+        configured_properties:
+          type: object
+          additionalProperties:
+            description: Use the provider property key and the value accepted by that
+              property.
+          writeOnly: true
+          description: Values supplied for the selected component's configurable properties.
+        configured_property_labels:
+          type: object
+          additionalProperties:
+            type: string
+            description: Each value is the provider's display label for the option
+              stored under the corresponding property key.
+          writeOnly: true
+          description: Display labels saved for the selected option values.
+        configuration_state_id:
+          type: string
+          writeOnly: true
+          description: Provider state token that links dependent option lookups to
+            the configuration being edited.
+        activation_error_code:
+          type: string
+          readOnly: true
+          description: Stable non-secret code for the latest deployment failure.
+        input_contract:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfiguredCapabilityInputProperty'
+          description: Visible provider input fields for the saved settings. Present
+            when requested.
       required:
       - activation_error_code
       - app_key
@@ -13804,18 +14600,6 @@ components:
       - connection
       - kind
       - name
-    PublicConfiguredCapabilityStatusEnum:
-      enum:
-      - draft
-      - active
-      - disabled
-      - archived
-      type: string
-      description: |-
-        * `draft` - Draft
-        * `active` - Active
-        * `disabled` - Disabled
-        * `archived` - Archived
     PublicConnection:
       type: object
       description: Expose connection references, validation state and supported callback
@@ -14004,6 +14788,31 @@ components:
       required:
       - app_url
       - name
+    PublicDraftSetupOption:
+      type: object
+      description: Add known incoming-analysis fields on phone-number choices for
+        Call or Chat.
+      properties:
+        value:
+          type: string
+          description: Value supplied for this field, interpreted according to its
+            declared type.
+        label:
+          type: string
+          description: Human-readable name shown beside this resource or choice.
+        incoming_analysis_fields:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/IncomingAnalysisField'
+          description: Receiving agent fields for this phone number and requested
+            Call or Chat channel. An empty list means the agent declares no fields.
+            A null value means the definition is unknown. Omitted for other types
+            of choices or channels.
+      required:
+      - label
+      - value
     PublicOrganization:
       type: object
       description: Identify the organization authorized by this request.
@@ -14829,6 +15638,14 @@ components:
       - resource_id
       title: ResolvedSetupReference
       type: object
+    RoleEnum:
+      enum:
+      - agent
+      - user
+      type: string
+      description: |-
+        * `agent` - agent
+        * `user` - user
     RunMetadataPatch:
       type: object
       description: Carry the metadata updates that will replace the supplied top-level
@@ -14892,6 +15709,18 @@ components:
         * `cancelled` - Cancelled
         * `failed` - Failed
         * `expired` - Expired
+    Status815Enum:
+      enum:
+      - draft
+      - active
+      - disabled
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `active` - Active
+        * `disabled` - Disabled
+        * `archived` - Archived
     StrategyActionComparisonConditionSchema:
       additionalProperties: false
       description: Compare a resolved value with an explicitly supplied JSON value.
@@ -15213,10 +16042,17 @@ components:
           items:
             $ref: '#/components/schemas/StrategyActivationDependency'
           description: Saved resources this operation must check before it can succeed.
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/StrategyValidationWarning'
+          description: Local findings for this exact configuration. Blocking warnings
+            also appear in issues.
       required:
       - dependencies
       - issues
       - version
+      - warnings
     StrategyActivationRequest:
       type: object
       description: Pin the workflow and exact dependency versions approved for activation.
@@ -15414,10 +16250,11 @@ components:
     StrategyAnalysisParameterConditionSchema:
       additionalProperties: false
       description: |-
-        Compare one scalar result from a terminal Call or Chat attempt.
+        Compare a named scalar finding from an exact Call or Chat step. Missing evidence never matches.
 
-        The exact parameter key is provider-owned. Missing fields never match,
-        including negative comparisons; booleans remain distinct from text/numbers.
+        Use ``inbound_conversation`` as the step key to select this run's own
+        incoming Call or Chat. Missing fields never match, including negative
+        comparisons. Exact equality keeps booleans, text and numbers distinct.
         ``comparison_mode`` optionally recognizes explicit Boolean-like text aliases.
         Truthiness operators do not take a comparison value.
       properties:
@@ -15430,8 +16267,8 @@ components:
         step_key:
           title: Step Key
           type: string
-          description: Stable key for the outreach step that owns this attempt or
-            rule.
+          description: One Call or Chat step key. Use inbound_conversation for the
+            conversation that started this run.
         parameter_key:
           title: Parameter Key
           type: string
@@ -15453,7 +16290,8 @@ components:
           - $ref: '#/components/schemas/ComparisonModeEnum'
           default: exact
           title: Comparison Mode
-          description: How values are interpreted before evaluating a comparison.
+          description: Exact preserves scalar types. Boolean_like recognizes true/false,
+            yes/no or y/n text when comparing with a Boolean.
       required:
       - step_key
       - parameter_key
@@ -15699,11 +16537,16 @@ components:
     StrategyCallAnsweredConditionSchema:
       additionalProperties: false
       description: |-
-        Match when a recipient answers an applicable phone pursuit step.
+        Match a terminal call classified as answered. Voicemail can also be true. Use analysis to establish human participation.
+
+        User hangup, agent hangup, transfer, inactivity and maximum duration count
+        as answered. Use explicit analysis evidence to establish human participation.
 
         Fields:
           type: Condition discriminator; always ``call_answered``.
-          step_keys: Optional phone-step filter. Empty means any phone step.
+          step_keys: Filter by the authored Call steps or explicitly include
+            ``inbound_conversation`` for this run's own incoming Call. Empty follows
+            the unfiltered Call rule, including eligible correlated activity for earlier runs.
       properties:
         type:
           const: call_answered
@@ -15716,7 +16559,8 @@ components:
             type: string
           title: Step Keys
           type: array
-          description: Configured outreach steps to which this condition applies.
+          description: Optional Call step keys. Include inbound_conversation to use
+            this run's incoming Call.
       title: StrategyCallAnsweredConditionSchema
       type: object
     StrategyCallPursuitStepSchema:
@@ -15775,8 +16619,10 @@ components:
       description: |-
         Interrupt an earlier workflow when a correlated incoming conversation arrives.
 
-        The receipt's default Strategy may differ from this workflow's Strategy.
-        Pause mode waits for admission; receipt mode cancels even if admission fails.
+        Match the organization and customer phone number pair on an eligible Call,
+        Chat or SMS sender or this run's incoming number. Receipt mode needs no prior
+        outreach or default incoming automation. Pause mode waits for admission of
+        an assigned incoming workflow before canceling.
       properties:
         type:
           allOf:
@@ -16148,23 +16994,24 @@ components:
     StrategyChatEndedConditionSchema:
       additionalProperties: false
       description: |-
-        Match when an applicable two-way Retell chat reaches its terminal event.
+        Match when a two-way chat becomes terminal, regardless of human participation.
 
-        ``step_keys`` follows the same filtering semantics as call-answer conditions,
-        but every referenced step must use the ``chat`` channel.
+        Filter by Chat step keys or explicitly include ``inbound_conversation`` to
+        use this run's own incoming Chat. An empty list retains unfiltered matching.
       properties:
         type:
           const: chat_ended
           default: chat_ended
           title: Type
           type: string
-          description: Condition discriminator. Always `call_answered`.
+          description: Condition discriminator. Always `chat_ended`.
         step_keys:
           items:
             type: string
           title: Step Keys
           type: array
-          description: Configured outreach steps to which this condition applies.
+          description: Optional Chat step keys. Include inbound_conversation to use
+            this run's incoming Chat.
       title: StrategyChatEndedConditionSchema
       type: object
     StrategyChatPursuitStepSchema:
@@ -17018,47 +17865,49 @@ components:
     StrategyIncomingCallReceivedConditionSchema:
       additionalProperties: false
       description: |-
-        Stop all remaining outreach when a correlated incoming call starts.
+        Stop pursuit on a correlated incoming Call after eligible Call, Chat or SMS outreach.
 
         Only pursuit stop rules may use this condition. Optional ``step_keys`` select
-        earlier Call or Chat attempts that establish the customer, receiving number
-        and Retell account. They do not restrict which remaining channels are stopped.
+        earlier Call, Chat or message steps that establish the matching number pair.
+        All remaining outreach channels then stop independently of the selected filter.
       properties:
         type:
           const: incoming_call_received
           default: incoming_call_received
           title: Type
           type: string
-          description: Condition discriminator. Always `call_answered`.
+          description: Condition discriminator. Always `incoming_call_received`.
         step_keys:
           items:
             type: string
           title: Step Keys
           type: array
-          description: Configured outreach steps to which this condition applies.
+          description: Optional earlier Call, Chat or message step keys that establish
+            prior outreach on the matching number pair.
       title: StrategyIncomingCallReceivedConditionSchema
       type: object
     StrategyIncomingChatReceivedConditionSchema:
       additionalProperties: false
       description: |-
-        Stop outreach when the same contact starts a separate incoming chat.
+        Stop pursuit on a correlated incoming Chat after eligible Chat or SMS outreach.
 
-        Only pursuit stop rules may use this condition. ``step_keys`` restricts the
-        earlier outbound Chat attempts that establish contact; it never attributes
-        incoming analysis to an authored outbound step. Empty means any Chat attempt.
+        Only pursuit stop rules may use this condition. Filter by earlier Chat or
+        message step keys. An empty list checks all eligible attempts. The incoming
+        Chat must use the same organization and customer number pair.
       properties:
         type:
           const: incoming_chat_received
           default: incoming_chat_received
           title: Type
           type: string
-          description: Condition discriminator. Always `call_answered`.
+          description: Condition discriminator. Always `incoming_chat_received`.
         step_keys:
           items:
             type: string
           title: Step Keys
           type: array
-          description: Configured outreach steps to which this condition applies.
+          description: Optional earlier Chat or message step keys that establish prior
+            outreach on the matching number pair.
       title: StrategyIncomingChatReceivedConditionSchema
       type: object
     StrategyInformationActionValueSourceSchema:
@@ -17744,20 +18593,25 @@ components:
       type: object
     StrategyReachedVoicemailConditionSchema:
       additionalProperties: false
-      description: Match a terminal phone attempt with an explicit voicemail report.
+      description: |-
+        Match a voicemail disconnection or an explicit voicemail observation on a terminal call.
+
+        A false result leaves human participation uncertain. This condition can be
+        true on the same attempt as call_answered.
       properties:
         type:
           const: reached_voicemail
           default: reached_voicemail
           title: Type
           type: string
-          description: Condition discriminator. Always `call_answered`.
+          description: Condition discriminator. Always `reached_voicemail`.
         step_keys:
           items:
             type: string
           title: Step Keys
           type: array
-          description: Configured outreach steps to which this condition applies.
+          description: Optional Call step keys. Include inbound_conversation to use
+            this run's incoming Call.
       title: StrategyReachedVoicemailConditionSchema
       type: object
     StrategyRecipe:
@@ -18173,27 +19027,30 @@ components:
           - type: 'null'
           default: null
           title: Scheduled At Input
-          description: Name of the automation input that can set the first outreach
-            time.
+          description: Declare which datetime input supplies the first outreach time.
+            Omit to allow direct scheduling through the run request.
         override_business_hours:
           default: false
           title: Override Business Hours
           type: boolean
-          description: Whether the specific action is permitted to start outside normal
-            business hours.
+          description: Allow the first explicitly scheduled outreach to start outside
+            business and contact hours. Later outreach follows its normal hours. Defaults
+            to false.
       title: StrategySchedulingSchema
       type: object
     StrategySmsReplyReceivedConditionSchema:
       additionalProperties: false
-      description: Stop outreach when Tremi observes a reply to an applicable outbound
-        SMS.
+      description: |-
+        Stop pursuit after a correlated reply to successful earlier SMS outreach.
+
+        Use this in pursuit stop. The sender account and number pair must match.
       properties:
         type:
           const: sms_reply_received
           default: sms_reply_received
           title: Type
           type: string
-          description: Condition discriminator. Always `call_answered`.
+          description: Condition discriminator. Always `sms_reply_received`.
         step_keys:
           items:
             type: string
@@ -18301,7 +19158,7 @@ components:
     StrategyUserRespondedConditionSchema:
       additionalProperties: false
       description: |-
-        Compare a terminal chat's explicit human-response flag, scoped by steps.
+        Compare a terminal Chat's explicit human-response flag. Unknown matches neither choice.
 
         Missing flags are unknown and never match either boolean choice.
       properties:
@@ -18310,13 +19167,14 @@ components:
           default: user_responded
           title: Type
           type: string
-          description: Condition discriminator. Always `call_answered`.
+          description: Condition discriminator. Always `user_responded`.
         step_keys:
           items:
             type: string
           title: Step Keys
           type: array
-          description: Configured outreach steps to which this condition applies.
+          description: Optional Chat step keys. Include inbound_conversation to use
+            this run's incoming Chat.
         value:
           title: Value
           type: boolean
@@ -18349,8 +19207,8 @@ components:
         valid:
           type: boolean
           readOnly: true
-          description: Whether the submitted values passed the documented validation
-            checks.
+          description: True when the normalized configuration can be saved as a draft.
+            Review warnings to determine publication readiness.
         config:
           allOf:
           - $ref: '#/components/schemas/StrategyDraftConfigSchema'
@@ -18364,10 +19222,42 @@ components:
           readOnly: true
           description: Setup resources and bindings that still need to be reviewed
             for this draft.
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/StrategyValidationWarning'
+          readOnly: true
+          description: Findings that may need attention before publication. Existing
+            blockers have blocks_publication set to true. Warnings do not prevent
+            saving.
       required:
       - config
       - draft_setup
       - valid
+      - warnings
+    StrategyValidationWarning:
+      type: object
+      description: Describe a finding and its effect on workflow publication or activation.
+      properties:
+        code:
+          type: string
+          description: Stable category identifying the kind of workflow finding.
+        path:
+          type: string
+          description: Dot-separated wire field path with zero-based list indices,
+            rooted at config or draft_setup.
+        message:
+          type: string
+          description: Explain what to review or change in the workflow.
+        blocks_publication:
+          type: boolean
+          description: True when this must be resolved before publishing or enabling.
+            The draft can still be saved.
+      required:
+      - blocks_publication
+      - code
+      - message
+      - path
     StrategyWattsonMessageTransportSchema:
       additionalProperties: false
       description: Use Tremi's SMS transport even when a connected provider shares
@@ -18441,14 +19331,63 @@ components:
       type: string
     TranscriptContent:
       type: object
-      description: The captured text of a call or chat, when available.
+      description: Dialogue and optional recording for one call or chat attempt.
       properties:
         transcript:
-          type: string
-          description: Human-readable dialogue captured for this one call or AI text
-            conversation.
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/TranscriptTurn'
+          description: Ordered dialogue from one permitted source. Null when only
+            a recording is available.
+        recording_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: Stored mixed recording URL for this call, returned only on
+            request. Null when unavailable or restricted. Use directly without passing
+            the Tremi API key.
       required:
       - transcript
+    TranscriptTurn:
+      type: object
+      description: One turn of dialogue. Historical free text may lack a speaker and
+        timing.
+      properties:
+        role:
+          description: |-
+            Speaker recorded for this turn. Null for dialogue recovered from historical plain text.
+
+            * `agent` - agent
+            * `user` - user
+          oneOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        content:
+          type: string
+          description: Permitted text captured in this turn of dialogue.
+        start:
+          type: number
+          format: double
+          minimum: 0
+          description: Call start offset in seconds from the mixed recording. Zero
+            also serves as the playback fallback when timing is missing.
+        end:
+          type: number
+          format: double
+          minimum: 0
+          description: Call end offset in seconds from the mixed recording. Defaults
+            to zero when timing is missing.
+        created_at:
+          type: string
+          format: date-time
+          description: Absolute creation time of the first chat message in this turn.
+            Omitted when unknown.
+      required:
+      - content
+      - role
     TremiEnvironmentNameEnum:
       enum:
       - local
@@ -18480,6 +19419,18 @@ components:
       - flag_for_review
       - http_request
       type: string
+    UserSentimentEnum:
+      enum:
+      - Positive
+      - Negative
+      - Neutral
+      - Unknown
+      type: string
+      description: |-
+        * `Positive` - Positive
+        * `Negative` - Negative
+        * `Neutral` - Neutral
+        * `Unknown` - Unknown
     ValueTypeEnum:
       enum:
       - string
@@ -18518,6 +19469,130 @@ tags:
     An automation defines what Tremi does when you start a run or a configured
     trigger fires. The configuration describes the inputs, steps, and any connections or capabilities
     the automation needs.
+
+    The Chrome side panel can use the optional `X-Tremi-Application` header with
+    [list automations](#tag/automations/operation/automations_list) to find recent
+    workspace activity for the current application. With an authorized page, supply
+    the same canonical domain when creating an automation or starting a run to record
+    that operation's application context.
+
+    ### Choose evidence for the objective
+
+    `call_answered` classifies a terminal Call by its disconnection reason. Voicemail can also
+    be true. If you need to reach a person or confirm an appointment, collect a typed finding
+    such as `human_participated` or `appointment_confirmed` and test it with `analysis_parameter`.
+    Set `step_key` on an analysis condition to one Call or Chat step and `parameter_key` to the
+    exact finding key. For a run started by an incoming Call or Chat, set `step_key` to
+    `inbound_conversation` to select that conversation explicitly.
+    Its receiving agent owns the analysis definitions. For an incoming-only workflow, set
+    `pursuit.steps` to an empty list and omit the outbound objective. Set the inbound entry's
+    `channel` to `call`, `chat`, or `message` (SMS). Call and Chat setup options can include
+    `incoming_analysis_fields` with the configured names and types. A null list means those
+    fields are unknown. Incoming SMS does not supply Call or Chat analysis.
+
+    Missing values satisfy neither positive nor negative comparisons. Exact equality preserves
+    JSON scalar types. For a source that returns text, compare with text such as `"confirmed"`.
+    Use `boolean_like` for equality or inequality against a Boolean when the source emits
+    true/false, yes/no or y/n text. Numeric ordering also accepts numeric strings. Truthiness
+    takes no comparison value. The strings true and false use their Boolean meanings, and other
+    nonempty strings are truthy. When voicemail and typed human participation evidence overlap,
+    base the business decision on the explicit analysis finding.
+
+    Tremi checks completion before pursuit stop. Each list matches when any rule matches.
+    Use the supported condition and step combination for the evidence you need.
+
+    | Condition | Pursuit stop | Completion | Evidence and step filter |
+    | --- | --- | --- | --- |
+    | `call_answered` | Yes | Yes | Terminal Call classification. Filter by Call steps. |
+    | `reached_voicemail` | Yes | Yes | Terminal Call with voicemail disconnect reason or explicit observation. Filter by Call steps. |
+    | `chat_ended` | Yes | Yes | Terminal Chat. Filter by Chat steps. |
+    | `user_responded` | Yes | Yes | An applicable Chat step and explicit response flag. Unknown matches neither choice. |
+    | `sms_reply_received` | Yes | No | Correlated reply to successful earlier SMS. Filter by `message` steps. |
+    | `incoming_call_received` | Yes | No | Correlated new incoming Call. Filter by earlier Call, Chat or successful SMS (`message`) steps. |
+    | `incoming_chat_received` | Yes | No | Correlated new incoming Chat. Filter by earlier Chat or successful SMS (`message`) steps. |
+    | `analysis_parameter` | Yes | Yes | Named scalar finding from one Call or Chat step, including `inbound_conversation`. |
+    | `external_event` | Yes | Yes | Configured event matched to a required scalar run input. |
+
+    An empty step filter matches any eligible outreach step. Unfiltered answered, voicemail and
+    chat-ended rules can also match eligible correlated incoming activity for an earlier run.
+    To use a workflow's own triggering conversation, explicitly include `inbound_conversation`
+    in `step_keys` for those rules or `user_responded`, with the appropriate channel. Those conditions
+    can resolve while follow-ups follow their usual schedule. Once a rule finishes the workflow
+    or stops pursuit, already started work can finish and only eligible remaining work is suppressed.
+
+    Stop contacting on receipt depends on qualifying prior outreach and the matching organization,
+    account and number routing. It stops remaining outreach while independent actions and completion
+    retain their own rules. To cancel the whole workflow and its future actions, configure
+    `cancellation.conditions`. A Call or Chat can match the same customer and any applicable
+    organization number on the run, including an SMS sender. A verified Call and SMS route on the
+    same organization number can belong to different provider accounts. Immediate cancellation requires neither
+    prior outreach nor a default incoming automation. Pause until replacement needs an assigned
+    incoming workflow and only cancels on successful admission. Plain inbound SMS uses its own
+    reply handling and does not trigger whole-workflow cancellation.
+
+    The workflow variables `strategy_call_answered`, `strategy_reached_voicemail`,
+    `strategy_chat_ended` and `strategy_user_responded` aggregate applicable attempts.
+    A true observation remains true for the run. A chat response remains unknown until
+    an explicit flag is observed. The Communication Record response shows outcomes for
+    one exact attempt. A transcript quote, recording URL or provider disconnect reason
+    can inform review and has no direct native condition. Use an authored analysis finding
+    for a business rule, or use supported conversation context and computed values in
+    follow-up actions.
+
+    [Validate the configuration](#tag/automations/operation/automations_validate_create)
+    before asking for approval. Use field errors to repair a rejected proposal. A successful
+    response returns normalized settings and `warnings`. Save a draft while resolving warnings
+    that have `blocks_publication: true`. Those warnings also appear among publication blockers or
+    activation issues. Advisory warnings flag uncertainties such as external field definitions.
+    They do not block publication or activation. Review the normalized conditions and actions
+    against the intended outcome before saving.
+
+    ### Choose senders and defer incomplete setup
+
+    Use the call, chat and message fields in `pursuit.senders` to select each organization's sending
+    number independently. For SMS, include an explicit `message_transport` with
+    `{"provider": "wattson"}` or `{"provider": "twilio", "connection_id": "<connection UUID>"}`.
+    SMS sender numbers belong to that provider account. If a resource is still being set up, put a
+    reference such as `{"setup_resource": "sms_number"}` in the sender field, and declare a matching
+    `draft_setup.resources` item such as the following.
+
+    ```json
+    {"key":"sms_number","label":"SMS number","kind":"phone_number","channel":"message","provider":"wattson","choice":{"mode":"later"}}
+    ```
+
+    Use the resource kind required by the field. The pursuit phone-number fields use `phone_number`,
+    an Email sender row uses `email`, and a built-in action's general sender selection uses `sender`.
+    Use [setup options](#tag/automations/operation/automations_setup_options_create) to resolve
+    choices. Keep the resource key stable while editing.
+
+    A completion timeout is measured from acceptance, or from the first effective scheduled
+    dispatch time when the run is scheduled. Without explicit completion conditions, completion
+    follows the pursuit outcome. Native conditions can end unsatisfied at exhaustion. Configured
+    external events may still arrive after outreach ends. To schedule the first outreach outside
+    both business and contact hours, use `scheduling.override_business_hours` with the
+    scheduled-time input. With no scheduled time, the override has no effect. Later steps follow
+    their normal hours.
+
+    ### Map inputs and chain workflows
+
+    Declare typed run inputs before referencing their keys. Event trigger `input_mapping` maps
+    each run input key to a JSONPath into the provider event payload. For a required
+    `phone_number` input, `{"phone_number": "$.reporter.mobile"}` reads a phone number string
+    from the event. The mapped value must satisfy the declared type.
+
+    Use `run_workflow` with `target_strategy_id`. Read the
+    [target automation's published inputs](#tag/automations/operation/automations_retrieve)
+    and map those exact destination keys. You can save a reference to a draft target while
+    configuring it. Enable the target before the action tries to create a child run. If the target
+    retires an optional input, you can remove that mapping independently of publishing the target.
+
+    For a configured action, set `type` to `capability` and use the configured capability ID
+    as `action_id`. Inspect the saved action's input contract before choosing mapping keys.
+    Use `run_when` for a value-based condition on one action, such as an SMS consent input.
+    Actions run on successful workflows by default. Set `run_on_workflow_failure` to include
+    failed, unsatisfied, or expired workflows. Use `run_only_on_workflow_failure` to restrict the
+    action to those outcomes. Both settings preserve approval and prior-action checks.
+    See the action examples on [Validate an automation configuration](#tag/automations/operation/automations_validate_create).
 
     ### Create, publish, and run
 
@@ -18611,7 +19686,32 @@ tags:
     [run analysis](#tag/runs/operation/runs_analysis_retrieve) to
     [read its content](#tag/communication-records/operation/communication_records_retrieve).
     Each retry has its own ID and content. You can also retrieve a standalone inbound record
-    when you know its ID. Content can be null when the provider did not capture it.
+    when you know its ID.
+
+    1. Select the attempt using `communication_record_id`. Dispatch lists provide stage and
+       timing information without exposing dialogue or playable links.
+    2. Compare `provider` observations with Tremi's `outcomes`. An answered call can also be
+       voicemail. A Chat can end without a reported human response. Transport completion for
+       SMS and email does not establish that someone read or answered it.
+    3. Review `content.transcript` for Call or Chat. As in Tremi activity, consecutive
+       messages from one speaker can form a single turn. Tool entries are excluded.
+       Call offsets are seconds into the mixed recording and default to zero when missing.
+       Chat timestamps mark the first message in a turn, when available.
+    4. Request `include_recording=true` on a Call detail to obtain its stored mixed link when
+       available. The equivalent MCP argument exposes the link to the requesting client.
+       Treat it as sensitive. Load it directly and send no Tremi API key to the media host.
+       Seek only when the turn has a valid start, including zero. Keep the text available if
+       playback fails. Stored links can expire or point to deleted media, and a link already
+       disclosed may remain usable after key revocation. A detail read does not refresh it.
+    5. If `analysis` is present, read [run analysis](#tag/runs/operation/runs_analysis_retrieve)
+       and select `result_id`. It identifies the associated attempt and shows permitted
+       original observations, current corrections, merged findings and computed results.
+       Corrections can postdate rule execution.
+
+    Content can be unavailable when audio or dialogue was not captured or provider storage
+    settings restrict it. Hosted sensitive-value display settings do not control authorized
+    communication evidence reads. The separate run-analysis endpoint applies its own field
+    masking. A finding can identify the associated attempt without identifying a specific sentence.
 - name: configured-capabilities
   x-displayName: Configured Capabilities
   description: |-
@@ -18626,6 +19726,14 @@ tags:
     Pass the reviewed version as `expected_version` if you want Tremi to reject deployment when
     the settings have changed in the meantime. Use its ID when an automation or recipe asks for
     a configured capability.
+
+    Before mapping workflow inputs to a configured action, [read the saved capability](#tag/configured-capabilities/operation/configured_capabilities_retrieve)
+    with `include_input_contract=true`. This also works as an MCP tool argument. Tremi resolves
+    the fields for the exact saved component, including fields added by saved Pipedream selections
+    such as a spreadsheet or worksheet. Use the returned keys and value types in `input_mapping`.
+    Use `required`, `has_saved_value` and `has_default` to tell which properties still need a
+    value. If discovery returns 503, retry the lookup. A temporary discovery warning on automation
+    validation is advisory.
 - name: connections
   x-displayName: Connections
   description: |-
@@ -18760,6 +19868,10 @@ tags:
     steps and past attempts. Follow the `communication_record_url` to read a transcript or
     the actual content of a sent message. The [action list](#tag/runs/operation/runs_actions_list)
     shows separately tracked follow-up work.
+
+    Use the run's `id` in Automation API requests. When present, `communication_run` identifies
+    the linked run in hosted Tremi. Viewing it there requires signing in to an account with
+    access to that organization.
 
     ### Track external processing
 

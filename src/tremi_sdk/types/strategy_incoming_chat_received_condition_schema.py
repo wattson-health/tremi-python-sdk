@@ -12,18 +12,19 @@ StrategyIncomingChatReceivedConditionSchemaType = typing.Union[
 
 
 class StrategyIncomingChatReceivedConditionSchema(BaseModel):
-    """Stop outreach when the same contact starts a separate incoming chat. Only pursuit stop rules may use this condition. ``step_keys`` restricts the earlier outbound Chat attempts that establish contact; it never attributes incoming analysis to an authored outbound step. Empty means any Chat attempt.
+    """Stop pursuit on a correlated incoming Chat after eligible Chat or SMS outreach. Only pursuit stop rules may use this condition. Filter by earlier Chat or message step keys. An empty list checks all eligible attempts. The incoming Chat must use the same organization and customer number pair.
 
-    :param type: Condition discriminator. Always `call_answered`., defaults to None
+    :param type: Condition discriminator. Always `incoming_chat_received`., defaults to None
     :type type: StrategyIncomingChatReceivedConditionSchemaType, optional
-    :param step_keys: Configured outreach steps to which this condition applies., defaults to None
+    :param step_keys: Optional earlier Chat or message step keys that establish prior outreach on the matching number pair., defaults to None
     :type step_keys: List[str], optional
     """
 
     type: Optional[StrategyIncomingChatReceivedConditionSchemaType] = Field(
-        default=None, description="Condition discriminator. Always `call_answered`."
+        default=None,
+        description="Condition discriminator. Always `incoming_chat_received`.",
     )
     step_keys: Optional[List[str]] = Field(
         default=None,
-        description="Configured outreach steps to which this condition applies.",
+        description="Optional earlier Chat or message step keys that establish prior outreach on the matching number pair.",
     )

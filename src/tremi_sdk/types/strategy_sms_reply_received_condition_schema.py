@@ -12,16 +12,17 @@ StrategySmsReplyReceivedConditionSchemaType = typing.Union[
 
 
 class StrategySmsReplyReceivedConditionSchema(BaseModel):
-    """Stop outreach when Tremi observes a reply to an applicable outbound SMS.
+    """Stop pursuit after a correlated reply to successful earlier SMS outreach. Use this in pursuit stop. The sender account and number pair must match.
 
-    :param type: Condition discriminator. Always `call_answered`., defaults to None
+    :param type: Condition discriminator. Always `sms_reply_received`., defaults to None
     :type type: StrategySmsReplyReceivedConditionSchemaType, optional
     :param step_keys: Configured outreach steps to which this condition applies., defaults to None
     :type step_keys: List[str], optional
     """
 
     type: Optional[StrategySmsReplyReceivedConditionSchemaType] = Field(
-        default=None, description="Condition discriminator. Always `call_answered`."
+        default=None,
+        description="Condition discriminator. Always `sms_reply_received`.",
     )
     step_keys: Optional[List[str]] = Field(
         default=None,

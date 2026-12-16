@@ -157,6 +157,7 @@ client.automations.list(
 
 - `limit`
 - `offset`
+- `tremi_application`
 
 </details>
 
@@ -187,6 +188,10 @@ client.automations.create(
                             'body': 'Thanks for your time.'}]}},
 )
 ```
+
+**Parameters:**
+
+- `tremi_application`
 
 </details>
 
@@ -298,6 +303,7 @@ client.automations.bulk_runs_create(
 
 - `automation_id` (required)
 - `idempotency_key` (required)
+- `tremi_application`
 
 </details>
 
@@ -436,7 +442,7 @@ client = TremiApi(
 )
 client.automations.configuration_publish_create(
     automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    expected_draft_revision=6,
+    expected_draft_revision=8,
     idempotency_key="47efaba0-5dde-418e-956d-7a03bb715aa6",
 )
 ```
@@ -549,6 +555,7 @@ client.automations.runs_create(
 
 - `automation_id` (required)
 - `idempotency_key` (required)
+- `tremi_application`
 
 </details>
 
@@ -626,7 +633,7 @@ client.capabilities.apps_retrieve(
     provider="provider",
     connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     cursor="cursor",
-    limit=5,
+    limit=3,
     search="search",
 )
 ```
@@ -816,13 +823,15 @@ client = TremiApi(
     token="YOUR_TOKEN",
 )
 client.communication_records.retrieve(
-    communication_record_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    communication_record_id='d90b909c-3c08-4c61-ad30-980f30ef7f4d',
+    include_recording=True,
 )
 ```
 
 **Parameters:**
 
 - `communication_record_id` (required)
+- `include_recording`
 
 </details>
 
@@ -847,12 +856,12 @@ client.configured_capabilities.list(
     component_key="component_key",
     connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    include_archived=False,
+    include_archived=True,
     kind=[
         "action"
     ],
-    limit=7,
-    offset=7,
+    limit=2,
+    offset=9,
     ordering=[
         "-created_at"
     ],
@@ -929,12 +938,14 @@ client = TremiApi(
 )
 client.configured_capabilities.retrieve(
     configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    include_input_contract=True,
 )
 ```
 
 **Parameters:**
 
 - `configured_capability_id` (required)
+- `include_input_contract`
 
 </details>
 
@@ -1010,9 +1021,9 @@ client.connections.list(
         "production"
     ],
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    include_archived=True,
-    limit=6,
-    offset=2,
+    include_archived=False,
+    limit=4,
+    offset=8,
     ordering=[
         "-created_at"
     ],
@@ -1315,7 +1326,7 @@ client = TremiApi(
 )
 client.recipes.create(
     recipe_key="recipe_key",
-    version=1,
+    version=9,
 )
 ```
 
@@ -1341,7 +1352,7 @@ client = TremiApi(
 )
 client.recipes.prepare_create(
     recipe_key="recipe_key",
-    version=6,
+    version=9,
 )
 ```
 
@@ -1367,7 +1378,7 @@ client = TremiApi(
 )
 client.recipes.slot_options_create(
     recipe_key="recipe_key",
-    version=5,
+    version=1,
     slot="slot",
 )
 ```
@@ -1556,8 +1567,8 @@ client = TremiApi(
 )
 client.run_groups.rows_list(
     group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=2,
-    offset=4,
+    limit=0,
+    offset=6,
 )
 ```
 
@@ -1645,7 +1656,7 @@ client = TremiApi(
 )
 client.runs.acknowledge_create(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    acknowledgment_revision=3,
+    acknowledgment_revision=6,
 )
 ```
 
@@ -1671,8 +1682,8 @@ client = TremiApi(
 )
 client.runs.actions_list(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=7,
-    offset=0,
+    limit=3,
+    offset=9,
 )
 ```
 
@@ -1776,7 +1787,7 @@ client = TremiApi(
 client.runs.dispatches_list(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     limit=4,
-    offset=2,
+    offset=3,
 )
 ```
 
@@ -1830,8 +1841,8 @@ client = TremiApi(
 )
 client.runs.resume_review_create(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    acknowledgment_revision=3,
-    analysis_revision=10,
+    acknowledgment_revision=4,
+    analysis_revision=6,
     review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
 )
 ```

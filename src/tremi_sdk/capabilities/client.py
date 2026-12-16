@@ -207,7 +207,7 @@ class CapabilitiesClient(BaseService):
             provider="provider",
             connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             cursor="cursor",
-            limit=5,
+            limit=3,
             search="search",
         )
         """
@@ -995,7 +995,7 @@ class AsyncCapabilitiesClient(CapabilitiesClient):
                 provider="provider",
                 connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 cursor="cursor",
-                limit=5,
+                limit=3,
                 search="search",
             )
 

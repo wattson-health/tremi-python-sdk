@@ -77,7 +77,9 @@ if typing.TYPE_CHECKING:
         PublicAutomationRunReceipt as PublicAutomationRunReceipt,
     )
     from .draft_setup_options import DraftSetupOptions as DraftSetupOptions
-    from .recipe_slot_option import RecipeSlotOption as RecipeSlotOption
+    from .public_draft_setup_option import (
+        PublicDraftSetupOption as PublicDraftSetupOption,
+    )
     from .strategy_validation_request import (
         StrategyValidationRequest as StrategyValidationRequest,
     )
@@ -125,6 +127,9 @@ if typing.TYPE_CHECKING:
     )
     from .public_configured_capability import (
         PublicConfiguredCapability as PublicConfiguredCapability,
+    )
+    from .public_configured_capability_detail import (
+        PublicConfiguredCapabilityDetail as PublicConfiguredCapabilityDetail,
     )
     from .patched_public_configured_capability_request import (
         PatchedPublicConfiguredCapabilityRequest as PatchedPublicConfiguredCapabilityRequest,
@@ -176,6 +181,7 @@ if typing.TYPE_CHECKING:
     from .recipe_slot_options_request import (
         RecipeSlotOptionsRequest as RecipeSlotOptionsRequest,
     )
+    from .recipe_slot_option import RecipeSlotOption as RecipeSlotOption
     from .paginated_public_run_group_list import (
         PaginatedPublicRunGroupList as PaginatedPublicRunGroupList,
     )
@@ -318,12 +324,9 @@ if typing.TYPE_CHECKING:
         DraftCompletion as DraftCompletion,
         DraftCompletionConditionsItem as DraftCompletionConditionsItem,
         DraftCompletionConditionsItem_CallAnswered as DraftCompletionConditionsItem_CallAnswered,
-        DraftCompletionConditionsItem_SmsReplyReceived as DraftCompletionConditionsItem_SmsReplyReceived,
         DraftCompletionConditionsItem_ReachedVoicemail as DraftCompletionConditionsItem_ReachedVoicemail,
         DraftCompletionConditionsItem_ChatEnded as DraftCompletionConditionsItem_ChatEnded,
         DraftCompletionConditionsItem_UserResponded as DraftCompletionConditionsItem_UserResponded,
-        DraftCompletionConditionsItem_IncomingChatReceived as DraftCompletionConditionsItem_IncomingChatReceived,
-        DraftCompletionConditionsItem_IncomingCallReceived as DraftCompletionConditionsItem_IncomingCallReceived,
         DraftCompletionConditionsItem_AnalysisParameter as DraftCompletionConditionsItem_AnalysisParameter,
         DraftCompletionConditionsItem_ExternalEvent as DraftCompletionConditionsItem_ExternalEvent,
     )
@@ -796,6 +799,9 @@ if typing.TYPE_CHECKING:
     from .strategy_activation_dependency import (
         StrategyActivationDependency as StrategyActivationDependency,
     )
+    from .strategy_validation_warning import (
+        StrategyValidationWarning as StrategyValidationWarning,
+    )
     from .kind0fb_enum import Kind0fbEnum as Kind0fbEnum
     from .bulk_run_spacing import BulkRunSpacing as BulkRunSpacing
     from .bulk_run_row import BulkRunRow as BulkRunRow
@@ -828,6 +834,7 @@ if typing.TYPE_CHECKING:
         RecipeSlotProvider as RecipeSlotProvider,
         RecipeSlotChannel as RecipeSlotChannel,
     )
+    from .incoming_analysis_field import IncomingAnalysisField as IncomingAnalysisField
     from .strategy_capability_app_projection import (
         StrategyCapabilityAppProjection as StrategyCapabilityAppProjection,
     )
@@ -861,14 +868,40 @@ if typing.TYPE_CHECKING:
     from .communication_record_content import (
         CommunicationRecordContent as CommunicationRecordContent,
     )
+    from .conversation_provider import ConversationProvider as ConversationProvider
+    from .conversation_outcomes import ConversationOutcomes as ConversationOutcomes
+    from .communication_delivery import CommunicationDelivery as CommunicationDelivery
+    from .communication_analysis_reference import (
+        CommunicationAnalysisReference as CommunicationAnalysisReference,
+    )
     from .transcript_content import TranscriptContent as TranscriptContent
     from .message_content import MessageContent as MessageContent
     from .email_content import EmailContent as EmailContent
+    from .transcript_turn import TranscriptTurn as TranscriptTurn
+    from .role_enum import RoleEnum as RoleEnum
+    from .conversation_provider_type_enum import (
+        ConversationProviderTypeEnum as ConversationProviderTypeEnum,
+    )
+    from .event_enum import EventEnum as EventEnum
+    from .conversation_provider_status_enum import (
+        ConversationProviderStatusEnum as ConversationProviderStatusEnum,
+    )
+    from .disconnection_reason_enum import (
+        DisconnectionReasonEnum as DisconnectionReasonEnum,
+    )
+    from .conversation_provider_analysis import (
+        ConversationProviderAnalysis as ConversationProviderAnalysis,
+    )
+    from .user_sentiment_enum import UserSentimentEnum as UserSentimentEnum
+    from .communication_delivery_status_enum import (
+        CommunicationDeliveryStatusEnum as CommunicationDeliveryStatusEnum,
+    )
     from .public_configured_capability_kind_enum import (
         PublicConfiguredCapabilityKindEnum as PublicConfiguredCapabilityKindEnum,
     )
-    from .public_configured_capability_status_enum import (
-        PublicConfiguredCapabilityStatusEnum as PublicConfiguredCapabilityStatusEnum,
+    from .status815enum import Status815Enum as Status815Enum
+    from .configured_capability_input_property import (
+        ConfiguredCapabilityInputProperty as ConfiguredCapabilityInputProperty,
     )
     from .provider_enum import ProviderEnum as ProviderEnum
     from .environment_enum import EnvironmentEnum as EnvironmentEnum
@@ -1190,6 +1223,10 @@ if typing.TYPE_CHECKING:
         CapabilitiesProvidersRetrieveForbiddenResponse as CapabilitiesProvidersRetrieveForbiddenResponse,
         CapabilitiesProvidersRetrieveForbiddenResponseData as CapabilitiesProvidersRetrieveForbiddenResponseData,
     )
+    from .communication_records_retrieve_bad_request_response import (
+        CommunicationRecordsRetrieveBadRequestResponse as CommunicationRecordsRetrieveBadRequestResponse,
+        CommunicationRecordsRetrieveBadRequestResponseData as CommunicationRecordsRetrieveBadRequestResponseData,
+    )
     from .configured_capabilities_list_bad_request_response import (
         ConfiguredCapabilitiesListBadRequestResponse as ConfiguredCapabilitiesListBadRequestResponse,
         ConfiguredCapabilitiesListBadRequestResponseData as ConfiguredCapabilitiesListBadRequestResponseData,
@@ -1205,6 +1242,10 @@ if typing.TYPE_CHECKING:
     from .configured_capabilities_create_forbidden_response import (
         ConfiguredCapabilitiesCreateForbiddenResponse as ConfiguredCapabilitiesCreateForbiddenResponse,
         ConfiguredCapabilitiesCreateForbiddenResponseData as ConfiguredCapabilitiesCreateForbiddenResponseData,
+    )
+    from .configured_capabilities_retrieve_bad_request_response import (
+        ConfiguredCapabilitiesRetrieveBadRequestResponse as ConfiguredCapabilitiesRetrieveBadRequestResponse,
+        ConfiguredCapabilitiesRetrieveBadRequestResponseData as ConfiguredCapabilitiesRetrieveBadRequestResponseData,
     )
     from .configured_capabilities_retrieve_forbidden_response import (
         ConfiguredCapabilitiesRetrieveForbiddenResponse as ConfiguredCapabilitiesRetrieveForbiddenResponse,
@@ -1379,6 +1420,7 @@ if typing.TYPE_CHECKING:
         RunsResumeReviewCreateForbiddenResponseData as RunsResumeReviewCreateForbiddenResponseData,
     )
     from .json_value import JsonValue as JsonValue
+    from .null_enum import NullEnum as NullEnum
 
 
 # Names a model annotation can mention besides a model class. Pydantic re-evaluates an INHERITED
@@ -1427,7 +1469,7 @@ _MODEL_TO_MODULE = {
     "PublicAutomationRunRequest": "public_automation_run_request",
     "PublicAutomationRunReceipt": "public_automation_run_receipt",
     "DraftSetupOptions": "draft_setup_options",
-    "RecipeSlotOption": "recipe_slot_option",
+    "PublicDraftSetupOption": "public_draft_setup_option",
     "StrategyValidationRequest": "strategy_validation_request",
     "StrategyValidationResponse": "strategy_validation_response",
     "StrategyCapabilityAppListProjection": "strategy_capability_app_list_projection",
@@ -1444,6 +1486,7 @@ _MODEL_TO_MODULE = {
     "ConfiguredCapabilitiesListRequestStatus": "configured_capabilities_list_request_status",
     "PublicConfiguredCapabilityRequest": "public_configured_capability_request",
     "PublicConfiguredCapability": "public_configured_capability",
+    "PublicConfiguredCapabilityDetail": "public_configured_capability_detail",
     "PatchedPublicConfiguredCapabilityRequest": "patched_public_configured_capability_request",
     "StrategyConfiguredCapabilityDeployRequest": "strategy_configured_capability_deploy_request",
     "PaginatedPublicConnectionList": "paginated_public_connection_list",
@@ -1466,6 +1509,7 @@ _MODEL_TO_MODULE = {
     "StrategyRecipePrepare": "strategy_recipe_prepare",
     "RecipePrepared": "recipe_prepared",
     "RecipeSlotOptionsRequest": "recipe_slot_options_request",
+    "RecipeSlotOption": "recipe_slot_option",
     "PaginatedPublicRunGroupList": "paginated_public_run_group_list",
     "RunGroupsListRequestOrdering": "run_groups_list_request_ordering",
     "RunGroupsListRequestStatus": "run_groups_list_request_status",
@@ -1551,12 +1595,9 @@ _MODEL_TO_MODULE = {
     "DraftCompletion": "draft_completion",
     "DraftCompletionConditionsItem": "draft_completion",
     "DraftCompletionConditionsItem_CallAnswered": "draft_completion",
-    "DraftCompletionConditionsItem_SmsReplyReceived": "draft_completion",
     "DraftCompletionConditionsItem_ReachedVoicemail": "draft_completion",
     "DraftCompletionConditionsItem_ChatEnded": "draft_completion",
     "DraftCompletionConditionsItem_UserResponded": "draft_completion",
-    "DraftCompletionConditionsItem_IncomingChatReceived": "draft_completion",
-    "DraftCompletionConditionsItem_IncomingCallReceived": "draft_completion",
     "DraftCompletionConditionsItem_AnalysisParameter": "draft_completion",
     "DraftCompletionConditionsItem_ExternalEvent": "draft_completion",
     "DraftCompletionAction": "draft_completion_action",
@@ -1870,6 +1911,7 @@ _MODEL_TO_MODULE = {
     "PublicAutomationInput": "public_automation_input",
     "PublicAutomationInputTypeEnum": "public_automation_input_type_enum",
     "StrategyActivationDependency": "strategy_activation_dependency",
+    "StrategyValidationWarning": "strategy_validation_warning",
     "Kind0fbEnum": "kind0fb_enum",
     "BulkRunSpacing": "bulk_run_spacing",
     "BulkRunRow": "bulk_run_row",
@@ -1886,6 +1928,7 @@ _MODEL_TO_MODULE = {
     "RecipeSlot": "recipe_slot",
     "RecipeSlotProvider": "recipe_slot",
     "RecipeSlotChannel": "recipe_slot",
+    "IncomingAnalysisField": "incoming_analysis_field",
     "StrategyCapabilityAppProjection": "strategy_capability_app_projection",
     "StrategyCapabilityProjection": "strategy_capability_projection",
     "RequiredDispatchChannelsAnyOfEnum": "required_dispatch_channels_any_of_enum",
@@ -1899,11 +1942,25 @@ _MODEL_TO_MODULE = {
     "CommunicationChannelEnum": "communication_channel_enum",
     "DirectionEnum": "direction_enum",
     "CommunicationRecordContent": "communication_record_content",
+    "ConversationProvider": "conversation_provider",
+    "ConversationOutcomes": "conversation_outcomes",
+    "CommunicationDelivery": "communication_delivery",
+    "CommunicationAnalysisReference": "communication_analysis_reference",
     "TranscriptContent": "transcript_content",
     "MessageContent": "message_content",
     "EmailContent": "email_content",
+    "TranscriptTurn": "transcript_turn",
+    "RoleEnum": "role_enum",
+    "ConversationProviderTypeEnum": "conversation_provider_type_enum",
+    "EventEnum": "event_enum",
+    "ConversationProviderStatusEnum": "conversation_provider_status_enum",
+    "DisconnectionReasonEnum": "disconnection_reason_enum",
+    "ConversationProviderAnalysis": "conversation_provider_analysis",
+    "UserSentimentEnum": "user_sentiment_enum",
+    "CommunicationDeliveryStatusEnum": "communication_delivery_status_enum",
     "PublicConfiguredCapabilityKindEnum": "public_configured_capability_kind_enum",
-    "PublicConfiguredCapabilityStatusEnum": "public_configured_capability_status_enum",
+    "Status815Enum": "status815enum",
+    "ConfiguredCapabilityInputProperty": "configured_capability_input_property",
     "ProviderEnum": "provider_enum",
     "EnvironmentEnum": "environment_enum",
     "PublicConnectionStatusEnum": "public_connection_status_enum",
@@ -2013,10 +2070,12 @@ _MODEL_TO_MODULE = {
     "CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse": "capabilities_components_properties_options_retrieve_bad_request_response",
     "CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse": "capabilities_components_properties_options_retrieve_forbidden_response",
     "CapabilitiesProvidersRetrieveForbiddenResponse": "capabilities_providers_retrieve_forbidden_response",
+    "CommunicationRecordsRetrieveBadRequestResponse": "communication_records_retrieve_bad_request_response",
     "ConfiguredCapabilitiesListBadRequestResponse": "configured_capabilities_list_bad_request_response",
     "ConfiguredCapabilitiesListForbiddenResponse": "configured_capabilities_list_forbidden_response",
     "ConfiguredCapabilitiesCreateBadRequestResponse": "configured_capabilities_create_bad_request_response",
     "ConfiguredCapabilitiesCreateForbiddenResponse": "configured_capabilities_create_forbidden_response",
+    "ConfiguredCapabilitiesRetrieveBadRequestResponse": "configured_capabilities_retrieve_bad_request_response",
     "ConfiguredCapabilitiesRetrieveForbiddenResponse": "configured_capabilities_retrieve_forbidden_response",
     "ConfiguredCapabilitiesPartialUpdateBadRequestResponse": "configured_capabilities_partial_update_bad_request_response",
     "ConfiguredCapabilitiesPartialUpdateForbiddenResponse": "configured_capabilities_partial_update_forbidden_response",
@@ -2061,6 +2120,7 @@ _MODEL_TO_MODULE = {
     "RunsResumeReviewCreateBadRequestResponse": "runs_resume_review_create_bad_request_response",
     "RunsResumeReviewCreateForbiddenResponse": "runs_resume_review_create_forbidden_response",
     "JsonValue": "json_value",
+    "NullEnum": "null_enum",
     "ApiErrorDetailData": "api_error_detail",
     "PublicApiSuspensionErrorData": "public_api_suspension_error",
     "ActionsRerunCreateBadRequestResponseData": "actions_rerun_create_bad_request_response",
@@ -2110,10 +2170,12 @@ _MODEL_TO_MODULE = {
     "CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponseData": "capabilities_components_properties_options_retrieve_bad_request_response",
     "CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponseData": "capabilities_components_properties_options_retrieve_forbidden_response",
     "CapabilitiesProvidersRetrieveForbiddenResponseData": "capabilities_providers_retrieve_forbidden_response",
+    "CommunicationRecordsRetrieveBadRequestResponseData": "communication_records_retrieve_bad_request_response",
     "ConfiguredCapabilitiesListBadRequestResponseData": "configured_capabilities_list_bad_request_response",
     "ConfiguredCapabilitiesListForbiddenResponseData": "configured_capabilities_list_forbidden_response",
     "ConfiguredCapabilitiesCreateBadRequestResponseData": "configured_capabilities_create_bad_request_response",
     "ConfiguredCapabilitiesCreateForbiddenResponseData": "configured_capabilities_create_forbidden_response",
+    "ConfiguredCapabilitiesRetrieveBadRequestResponseData": "configured_capabilities_retrieve_bad_request_response",
     "ConfiguredCapabilitiesRetrieveForbiddenResponseData": "configured_capabilities_retrieve_forbidden_response",
     "ConfiguredCapabilitiesPartialUpdateBadRequestResponseData": "configured_capabilities_partial_update_bad_request_response",
     "ConfiguredCapabilitiesPartialUpdateForbiddenResponseData": "configured_capabilities_partial_update_forbidden_response",
@@ -2186,7 +2248,7 @@ _REBUILD_NAMES = frozenset(
         "PublicAutomationRunRequest",
         "PublicAutomationRunReceipt",
         "DraftSetupOptions",
-        "RecipeSlotOption",
+        "PublicDraftSetupOption",
         "StrategyValidationRequest",
         "StrategyValidationResponse",
         "StrategyCapabilityAppListProjection",
@@ -2199,6 +2261,7 @@ _REBUILD_NAMES = frozenset(
         "PaginatedPublicConfiguredCapabilityList",
         "PublicConfiguredCapabilityRequest",
         "PublicConfiguredCapability",
+        "PublicConfiguredCapabilityDetail",
         "PatchedPublicConfiguredCapabilityRequest",
         "StrategyConfiguredCapabilityDeployRequest",
         "PaginatedPublicConnectionList",
@@ -2217,6 +2280,7 @@ _REBUILD_NAMES = frozenset(
         "StrategyRecipePrepare",
         "RecipePrepared",
         "RecipeSlotOptionsRequest",
+        "RecipeSlotOption",
         "PaginatedPublicRunGroupList",
         "PublicRunGroup",
         "PublicRunGroupAction",
@@ -2283,12 +2347,9 @@ _REBUILD_NAMES = frozenset(
         "StrategyCancellationSchema",
         "DraftCompletion",
         "DraftCompletionConditionsItem_CallAnswered",
-        "DraftCompletionConditionsItem_SmsReplyReceived",
         "DraftCompletionConditionsItem_ReachedVoicemail",
         "DraftCompletionConditionsItem_ChatEnded",
         "DraftCompletionConditionsItem_UserResponded",
-        "DraftCompletionConditionsItem_IncomingChatReceived",
-        "DraftCompletionConditionsItem_IncomingCallReceived",
         "DraftCompletionConditionsItem_AnalysisParameter",
         "DraftCompletionConditionsItem_ExternalEvent",
         "DraftCompletionAction",
@@ -2493,6 +2554,7 @@ _REBUILD_NAMES = frozenset(
         "LaterResourceChoice",
         "PublicAutomationInput",
         "StrategyActivationDependency",
+        "StrategyValidationWarning",
         "BulkRunSpacing",
         "BulkRunRow",
         "PublicBulkRunResultRow",
@@ -2503,15 +2565,23 @@ _REBUILD_NAMES = frozenset(
         "ConfigurationBlocker",
         "ConfigurationDependency",
         "RecipeSlot",
+        "IncomingAnalysisField",
         "StrategyCapabilityAppProjection",
         "StrategyCapabilityProjection",
         "StrategyCapabilityPropertyProjection",
         "StrategyCapabilityPropertyBundleProjection",
         "StrategyCapabilityOptionProjection",
         "StrategyCapabilityProviderProjection",
+        "ConversationProvider",
+        "ConversationOutcomes",
+        "CommunicationDelivery",
+        "CommunicationAnalysisReference",
         "TranscriptContent",
         "MessageContent",
         "EmailContent",
+        "TranscriptTurn",
+        "ConversationProviderAnalysis",
+        "ConfiguredCapabilityInputProperty",
         "NativeConnectionConfig",
         "ApiConfigValidator",
         "AutotaskTaskNoteConfig",
@@ -2601,10 +2671,12 @@ _INTERNAL_NAMES = frozenset(
         "CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponseData",
         "CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponseData",
         "CapabilitiesProvidersRetrieveForbiddenResponseData",
+        "CommunicationRecordsRetrieveBadRequestResponseData",
         "ConfiguredCapabilitiesListBadRequestResponseData",
         "ConfiguredCapabilitiesListForbiddenResponseData",
         "ConfiguredCapabilitiesCreateBadRequestResponseData",
         "ConfiguredCapabilitiesCreateForbiddenResponseData",
+        "ConfiguredCapabilitiesRetrieveBadRequestResponseData",
         "ConfiguredCapabilitiesRetrieveForbiddenResponseData",
         "ConfiguredCapabilitiesPartialUpdateBadRequestResponseData",
         "ConfiguredCapabilitiesPartialUpdateForbiddenResponseData",

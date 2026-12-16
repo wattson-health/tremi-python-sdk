@@ -226,9 +226,9 @@ class RunGroupsClient(BaseService):
         client.run_groups.list(
             created_at_after="2023-07-20T21:03:51.582Z",
             created_at_before="2023-07-20T21:03:51.582Z",
-            limit=4,
+            limit=2,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-            offset=5,
+            offset=0,
             ordering=[
                 "-created_at"
             ],
@@ -691,8 +691,8 @@ class RunGroupsClient(BaseService):
         )
         client.run_groups.rows_list(
             group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=2,
-            offset=4,
+            limit=0,
+            offset=6,
         )
         """
 
@@ -951,9 +951,9 @@ class AsyncRunGroupsClient(RunGroupsClient):
             await client.run_groups.list(
                 created_at_after="2023-07-20T21:03:51.582Z",
                 created_at_before="2023-07-20T21:03:51.582Z",
-                limit=4,
+                limit=2,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-                offset=5,
+                offset=0,
                 ordering=[
                     "-created_at"
                 ],
@@ -1257,8 +1257,8 @@ class AsyncRunGroupsClient(RunGroupsClient):
         async def main() -> None:
             await client.run_groups.rows_list(
                 group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=2,
-                offset=4,
+                limit=0,
+                offset=6,
             )
 
 
