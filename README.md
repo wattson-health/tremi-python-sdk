@@ -51,8 +51,4 @@ print(run.id)
 
 To read the run's status, pass the returned ID as `run_id` to `client.runs.retrieve`.
 
-## Resource events
-
-The SDK source includes [resource event streams](reference.md#resource-events). These streams are unreleased. With v0.1.0, read run status and other resource changes through the REST methods.
-
 [Apache 2.0 license](LICENSE)
