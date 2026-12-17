@@ -28,6 +28,9 @@ if typing.TYPE_CHECKING:
     from .paginated_public_automation_summary_list import (
         PaginatedPublicAutomationSummaryList as PaginatedPublicAutomationSummaryList,
     )
+    from .automations_list_request_ordering import (
+        AutomationsListRequestOrdering as AutomationsListRequestOrdering,
+    )
     from .public_automation_create_request import (
         PublicAutomationCreateRequest as PublicAutomationCreateRequest,
     )
@@ -70,6 +73,10 @@ if typing.TYPE_CHECKING:
     from .strategy_activation_request import (
         StrategyActivationRequest as StrategyActivationRequest,
     )
+    from .patched_run_metadata_patch import (
+        PatchedRunMetadataPatch as PatchedRunMetadataPatch,
+    )
+    from .run_metadata_patch import RunMetadataPatch as RunMetadataPatch
     from .public_automation_run_request import (
         PublicAutomationRunRequest as PublicAutomationRunRequest,
     )
@@ -193,10 +200,6 @@ if typing.TYPE_CHECKING:
     )
     from .public_run_group import PublicRunGroup as PublicRunGroup
     from .public_run_group_action import PublicRunGroupAction as PublicRunGroupAction
-    from .patched_run_metadata_patch import (
-        PatchedRunMetadataPatch as PatchedRunMetadataPatch,
-    )
-    from .run_metadata_patch import RunMetadataPatch as RunMetadataPatch
     from .paginated_public_run_group_row_list import (
         PaginatedPublicRunGroupRowList as PaginatedPublicRunGroupRowList,
     )
@@ -1063,6 +1066,10 @@ if typing.TYPE_CHECKING:
         ActionsSkipCreateForbiddenResponse as ActionsSkipCreateForbiddenResponse,
         ActionsSkipCreateForbiddenResponseData as ActionsSkipCreateForbiddenResponseData,
     )
+    from .automations_list_bad_request_response import (
+        AutomationsListBadRequestResponse as AutomationsListBadRequestResponse,
+        AutomationsListBadRequestResponseData as AutomationsListBadRequestResponseData,
+    )
     from .automations_list_forbidden_response import (
         AutomationsListForbiddenResponse as AutomationsListForbiddenResponse,
         AutomationsListForbiddenResponseData as AutomationsListForbiddenResponseData,
@@ -1154,6 +1161,14 @@ if typing.TYPE_CHECKING:
     from .automations_enable_create_forbidden_response import (
         AutomationsEnableCreateForbiddenResponse as AutomationsEnableCreateForbiddenResponse,
         AutomationsEnableCreateForbiddenResponseData as AutomationsEnableCreateForbiddenResponseData,
+    )
+    from .automations_metadata_partial_update_bad_request_response import (
+        AutomationsMetadataPartialUpdateBadRequestResponse as AutomationsMetadataPartialUpdateBadRequestResponse,
+        AutomationsMetadataPartialUpdateBadRequestResponseData as AutomationsMetadataPartialUpdateBadRequestResponseData,
+    )
+    from .automations_metadata_partial_update_forbidden_response import (
+        AutomationsMetadataPartialUpdateForbiddenResponse as AutomationsMetadataPartialUpdateForbiddenResponse,
+        AutomationsMetadataPartialUpdateForbiddenResponseData as AutomationsMetadataPartialUpdateForbiddenResponseData,
     )
     from .automations_runs_create_bad_request_response import (
         AutomationsRunsCreateBadRequestResponse as AutomationsRunsCreateBadRequestResponse,
@@ -1450,6 +1465,7 @@ _MODEL_TO_MODULE = {
     "PublicActionSkipContext": "public_action_skip_context",
     "ActionSkipRequest": "action_skip_request",
     "PaginatedPublicAutomationSummaryList": "paginated_public_automation_summary_list",
+    "AutomationsListRequestOrdering": "automations_list_request_ordering",
     "PublicAutomationCreateRequest": "public_automation_create_request",
     "PublicAutomationSummary": "public_automation_summary",
     "PublicAutomationDetail": "public_automation_detail",
@@ -1466,6 +1482,8 @@ _MODEL_TO_MODULE = {
     "ConfigurationPublicationRequest": "configuration_publication_request",
     "StrategyConfigurationVersion": "strategy_configuration_version",
     "StrategyActivationRequest": "strategy_activation_request",
+    "PatchedRunMetadataPatch": "patched_run_metadata_patch",
+    "RunMetadataPatch": "run_metadata_patch",
     "PublicAutomationRunRequest": "public_automation_run_request",
     "PublicAutomationRunReceipt": "public_automation_run_receipt",
     "DraftSetupOptions": "draft_setup_options",
@@ -1515,8 +1533,6 @@ _MODEL_TO_MODULE = {
     "RunGroupsListRequestStatus": "run_groups_list_request_status",
     "PublicRunGroup": "public_run_group",
     "PublicRunGroupAction": "public_run_group_action",
-    "PatchedRunMetadataPatch": "patched_run_metadata_patch",
-    "RunMetadataPatch": "run_metadata_patch",
     "PaginatedPublicRunGroupRowList": "paginated_public_run_group_row_list",
     "PaginatedPublicAutomationRunList": "paginated_public_automation_run_list",
     "RunsListRequestOrdering": "runs_list_request_ordering",
@@ -2030,6 +2046,7 @@ _MODEL_TO_MODULE = {
     "ActionsResumeCreateForbiddenResponse": "actions_resume_create_forbidden_response",
     "ActionReplacementError": "action_replacement_error",
     "ActionsSkipCreateForbiddenResponse": "actions_skip_create_forbidden_response",
+    "AutomationsListBadRequestResponse": "automations_list_bad_request_response",
     "AutomationsListForbiddenResponse": "automations_list_forbidden_response",
     "AutomationsCreateBadRequestResponse": "automations_create_bad_request_response",
     "AutomationsCreateForbiddenResponse": "automations_create_forbidden_response",
@@ -2053,6 +2070,8 @@ _MODEL_TO_MODULE = {
     "AutomationsDisableCreateForbiddenResponse": "automations_disable_create_forbidden_response",
     "AutomationsEnableCreateBadRequestResponse": "automations_enable_create_bad_request_response",
     "AutomationsEnableCreateForbiddenResponse": "automations_enable_create_forbidden_response",
+    "AutomationsMetadataPartialUpdateBadRequestResponse": "automations_metadata_partial_update_bad_request_response",
+    "AutomationsMetadataPartialUpdateForbiddenResponse": "automations_metadata_partial_update_forbidden_response",
     "AutomationsRunsCreateBadRequestResponse": "automations_runs_create_bad_request_response",
     "AutomationsRunsCreateForbiddenResponse": "automations_runs_create_forbidden_response",
     "AutomationsSetupOptionsCreateBadRequestResponse": "automations_setup_options_create_bad_request_response",
@@ -2130,6 +2149,7 @@ _MODEL_TO_MODULE = {
     "ActionsResumeCreateForbiddenResponseData": "actions_resume_create_forbidden_response",
     "ActionReplacementErrorData": "action_replacement_error",
     "ActionsSkipCreateForbiddenResponseData": "actions_skip_create_forbidden_response",
+    "AutomationsListBadRequestResponseData": "automations_list_bad_request_response",
     "AutomationsListForbiddenResponseData": "automations_list_forbidden_response",
     "AutomationsCreateBadRequestResponseData": "automations_create_bad_request_response",
     "AutomationsCreateForbiddenResponseData": "automations_create_forbidden_response",
@@ -2153,6 +2173,8 @@ _MODEL_TO_MODULE = {
     "AutomationsDisableCreateForbiddenResponseData": "automations_disable_create_forbidden_response",
     "AutomationsEnableCreateBadRequestResponseData": "automations_enable_create_bad_request_response",
     "AutomationsEnableCreateForbiddenResponseData": "automations_enable_create_forbidden_response",
+    "AutomationsMetadataPartialUpdateBadRequestResponseData": "automations_metadata_partial_update_bad_request_response",
+    "AutomationsMetadataPartialUpdateForbiddenResponseData": "automations_metadata_partial_update_forbidden_response",
     "AutomationsRunsCreateBadRequestResponseData": "automations_runs_create_bad_request_response",
     "AutomationsRunsCreateForbiddenResponseData": "automations_runs_create_forbidden_response",
     "AutomationsSetupOptionsCreateBadRequestResponseData": "automations_setup_options_create_bad_request_response",
@@ -2245,6 +2267,8 @@ _REBUILD_NAMES = frozenset(
         "ConfigurationPublicationRequest",
         "StrategyConfigurationVersion",
         "StrategyActivationRequest",
+        "PatchedRunMetadataPatch",
+        "RunMetadataPatch",
         "PublicAutomationRunRequest",
         "PublicAutomationRunReceipt",
         "DraftSetupOptions",
@@ -2284,8 +2308,6 @@ _REBUILD_NAMES = frozenset(
         "PaginatedPublicRunGroupList",
         "PublicRunGroup",
         "PublicRunGroupAction",
-        "PatchedRunMetadataPatch",
-        "RunMetadataPatch",
         "PaginatedPublicRunGroupRowList",
         "PaginatedPublicAutomationRunList",
         "PublicAutomationRun",
@@ -2631,6 +2653,7 @@ _INTERNAL_NAMES = frozenset(
         "ActionsResumeCreateForbiddenResponseData",
         "ActionReplacementErrorData",
         "ActionsSkipCreateForbiddenResponseData",
+        "AutomationsListBadRequestResponseData",
         "AutomationsListForbiddenResponseData",
         "AutomationsCreateBadRequestResponseData",
         "AutomationsCreateForbiddenResponseData",
@@ -2654,6 +2677,8 @@ _INTERNAL_NAMES = frozenset(
         "AutomationsDisableCreateForbiddenResponseData",
         "AutomationsEnableCreateBadRequestResponseData",
         "AutomationsEnableCreateForbiddenResponseData",
+        "AutomationsMetadataPartialUpdateBadRequestResponseData",
+        "AutomationsMetadataPartialUpdateForbiddenResponseData",
         "AutomationsRunsCreateBadRequestResponseData",
         "AutomationsRunsCreateForbiddenResponseData",
         "AutomationsSetupOptionsCreateBadRequestResponseData",

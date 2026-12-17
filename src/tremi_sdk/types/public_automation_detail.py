@@ -4,6 +4,7 @@ from pydantic import Field
 from typing import Optional
 from typing import Any
 from typing import Union
+from typing import Dict
 from .utils.base_model import BaseModel
 from .status082enum import Status082Enum
 from .public_automation_input import PublicAutomationInput
@@ -18,6 +19,8 @@ class PublicAutomationDetail(BaseModel):
     :type name: str, optional
     :param description: Optional explanation of the objective and intended use., defaults to None
     :type description: str, optional
+    :param metadata: Current caller-owned values shared with workspace readers, independent of publication., defaults to None
+    :type metadata: Dict[str, Any], optional
     :param version: Report the runnable version when a publication exists., defaults to None
     :type version: int, optional
     :param status: * `draft` - Draft * `activating` - Activating * `enabled` - Enabled * `activation_failed` - Activation failed * `archived` - Archived
@@ -38,6 +41,10 @@ class PublicAutomationDetail(BaseModel):
     description: Optional[str] = Field(
         default=None,
         description="Optional explanation of the objective and intended use.",
+    )
+    metadata: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Current caller-owned values shared with workspace readers, independent of publication.",
     )
     version: Optional[int] = Field(
         default=None,

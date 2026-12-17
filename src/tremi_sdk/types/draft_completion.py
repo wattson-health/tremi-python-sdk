@@ -76,17 +76,17 @@ DraftCompletionConditionsItem_adapter = TypeAdapter(DraftCompletionConditionsIte
 class DraftCompletion(BaseModel):
     """Preserve completion conditions and their existing timeout rules.
 
-    :param conditions: Any one supported condition completes the objective. Required evidence depends on the selected rule. SMS replies and incoming receipts belong in pursuit stop., defaults to None
+    :param conditions: Any one supported condition completes the objective. With no completion conditions, completion follows the pursuit outcome. Tremi checks completion before pursuit stop. SMS replies and incoming receipts belong in pursuit stop., defaults to None
     :type conditions: List[DraftCompletionConditionsItem], optional
-    :param timeout: Maximum time the workflow will wait for its completion condition., defaults to None
+    :param timeout: Optional time limit for reaching the objective. Without an explicit completion rule, the pursuit outcome determines completion. Native conditions can remain unsatisfied at exhaustion. Configured external events can arrive after outreach ends., defaults to None
     :type timeout: StrategyCompletionTimeoutSchema, optional
     """
 
     conditions: Optional[List[DraftCompletionConditionsItem]] = Field(
         default=None,
-        description="Any one supported condition completes the objective. Required evidence depends on the selected rule. SMS replies and incoming receipts belong in pursuit stop.",
+        description="Any one supported condition completes the objective. With no completion conditions, completion follows the pursuit outcome. Tremi checks completion before pursuit stop. SMS replies and incoming receipts belong in pursuit stop.",
     )
     timeout: Optional[StrategyCompletionTimeoutSchema] = Field(
         default=None,
-        description="Maximum time the workflow will wait for its completion condition.",
+        description="Optional time limit for reaching the objective. Without an explicit completion rule, the pursuit outcome determines completion. Native conditions can remain unsatisfied at exhaustion. Configured external events can arrive after outreach ends.",
     )

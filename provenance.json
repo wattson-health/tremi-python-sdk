@@ -1,7 +1,7 @@
 {
-  "source_commit": "762ebce012d79055aeb7a57f065e2bb8980c7fc8",
+  "source_commit": "5d7a4ab9b50e2175b1f8051d01f1c04ab134679f",
   "source_ref": "refs/heads/main",
-  "schema_sha256": "577beb89907011bc1c57371c1aed54b77e135f4f26649e5cbaf1060cca29158c",
+  "schema_sha256": "1c7bb8bc06666db5a71fa07e2ae518a291089ad1ec9c44346bca70350829ab49",
   "fern_cli": "5.245.1",
   "fern_generator": "6.25.0",
   "events_schema_sha256": "9cf768eff9e10297348ecaf92c74b1a7110e750689472b4136a80197b9c7b283"

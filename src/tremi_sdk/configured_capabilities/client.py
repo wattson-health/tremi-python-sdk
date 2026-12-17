@@ -166,7 +166,7 @@ class ConfiguredCapabilitiesClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicConfiguredCapabilityList:
         """
-        List reusable capabilities or create an undeployed draft.
+        List reusable actions and triggers configured for this organization.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -256,8 +256,8 @@ class ConfiguredCapabilitiesClient(BaseService):
             kind=[
                 "action"
             ],
-            limit=2,
-            offset=9,
+            limit=9,
+            offset=6,
             ordering=[
                 "-created_at"
             ],
@@ -357,7 +357,7 @@ class ConfiguredCapabilitiesClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PublicConfiguredCapability:
         """
-        List reusable capabilities or create an undeployed draft.
+        Save a new draft using the selected provider component, version, connection and property values. Deploy it when the settings are ready to be used by an automation.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -522,7 +522,7 @@ class ConfiguredCapabilitiesClient(BaseService):
         )
         client.configured_capabilities.retrieve(
             configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_input_contract=True,
+            include_input_contract=False,
         )
         """
 
@@ -585,7 +585,7 @@ class ConfiguredCapabilitiesClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PublicConfiguredCapability:
         """
-        Retrieve or update one organization-owned configured capability.
+        Save changes to this configured action or trigger's draft settings.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1029,7 +1029,7 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicConfiguredCapabilityList]:  # type: ignore[override]
         """
-        List reusable capabilities or create an undeployed draft.
+        List reusable actions and triggers configured for this organization.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1124,8 +1124,8 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 kind=[
                     "action"
                 ],
-                limit=2,
-                offset=9,
+                limit=9,
+                offset=6,
                 ordering=[
                     "-created_at"
                 ],
@@ -1185,7 +1185,7 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicConfiguredCapability]:  # type: ignore[override]
         """
-        List reusable capabilities or create an undeployed draft.
+        Save a new draft using the selected provider component, version, connection and property values. Deploy it when the settings are ready to be used by an automation.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -1326,7 +1326,7 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         async def main() -> None:
             await client.configured_capabilities.retrieve(
                 configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_input_contract=True,
+                include_input_contract=False,
             )
 
 
@@ -1365,7 +1365,7 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicConfiguredCapability]:  # type: ignore[override]
         """
-        Retrieve or update one organization-owned configured capability.
+        Save changes to this configured action or trigger's draft settings.
 
         Minimum key scope is **Read/Run/Create**.
 

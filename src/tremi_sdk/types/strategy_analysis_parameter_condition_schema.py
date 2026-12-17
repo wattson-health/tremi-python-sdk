@@ -21,7 +21,7 @@ class StrategyAnalysisParameterConditionSchema(BaseModel):
     :type type: StrategyAnalysisParameterConditionSchemaType, optional
     :param step_key: One Call or Chat step key. Use inbound_conversation for the conversation that started this run.
     :type step_key: str
-    :param parameter_key: Configured identifier of the analysis field to read.
+    :param parameter_key: Exact key of a caller-defined scalar analysis finding from the selected Call or Chat step. To verify human participation, choose an explicit finding such as human_participated. Missing evidence matches neither positive nor negative conditions.
     :type parameter_key: str
     :param operator: operator, defaults to None
     :type operator: StrategyAnalysisParameterConditionSchemaOperatorEnum, optional
@@ -39,7 +39,7 @@ class StrategyAnalysisParameterConditionSchema(BaseModel):
         description="One Call or Chat step key. Use inbound_conversation for the conversation that started this run."
     )
     parameter_key: str = Field(
-        description="Configured identifier of the analysis field to read."
+        description="Exact key of a caller-defined scalar analysis finding from the selected Call or Chat step. To verify human participation, choose an explicit finding such as human_participated. Missing evidence matches neither positive nor negative conditions."
     )
     operator: Optional[StrategyAnalysisParameterConditionSchemaOperatorEnum] = Field(
         default=None

@@ -193,7 +193,7 @@ class RecipesClient(BaseService):
         self, recipe_key: str, *, request_options: Optional[RequestOptions] = None
     ) -> StrategyRecipe:
         """
-        Never reveal historical or staff-only draft content.
+        Read the current published version of a recipe available to your organization. The response includes its key, version, name, category and a `document` with the automation template, setup slots and provenance. Use the key and version when finding compatible resources, previewing bindings or creating a draft.
 
         Minimum key scope is **Read**.
 
@@ -313,7 +313,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.create(
             recipe_key="recipe_key",
-            version=9,
+            version=2,
         )
         """
 
@@ -417,7 +417,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.prepare_create(
             recipe_key="recipe_key",
-            version=9,
+            version=3,
         )
         """
 
@@ -515,7 +515,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.slot_options_create(
             recipe_key="recipe_key",
-            version=1,
+            version=6,
             slot="slot",
         )
         """
@@ -731,7 +731,7 @@ class AsyncRecipesClient(RecipesClient):
         self, recipe_key: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[StrategyRecipe]:  # type: ignore[override]
         """
-        Never reveal historical or staff-only draft content.
+        Read the current published version of a recipe available to your organization. The response includes its key, version, name, category and a `document` with the automation template, setup slots and provenance. Use the key and version when finding compatible resources, previewing bindings or creating a draft.
 
         Minimum key scope is **Read**.
 
@@ -831,7 +831,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.create(
                 recipe_key="recipe_key",
-                version=9,
+                version=2,
             )
 
 
@@ -905,7 +905,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.prepare_create(
                 recipe_key="recipe_key",
-                version=9,
+                version=3,
             )
 
 
@@ -973,7 +973,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.slot_options_create(
                 recipe_key="recipe_key",
-                version=1,
+                version=6,
                 slot="slot",
             )
 

@@ -16,7 +16,7 @@ class StrategyChatPursuitStepSchema(BaseModel):
 
     :param key: Stable identifier referenced by conditions and execution records.
     :type key: str
-    :param delay_from_previous_attempt: Reuse Communication's delay contract under a Strategy schema identity. A distinct class name prevents OpenAPI component-name collisions between Communication's DRF-generated serializer and Strategy's full Pydantic schema while preserving the exact validated field shape., defaults to None
+    :param delay_from_previous_attempt: Delay an outreach step relative to the previous attempt by the specified duration., defaults to None
     :type delay_from_previous_attempt: StrategyPursuitDelaySchema, optional
     :param channel: Transport used for the communication, such as voice, AI text, SMS or email., defaults to None
     :type channel: StrategyChatPursuitStepSchemaChannel, optional
@@ -31,7 +31,7 @@ class StrategyChatPursuitStepSchema(BaseModel):
     )
     delay_from_previous_attempt: Optional[StrategyPursuitDelaySchema] = Field(
         default=None,
-        description="Reuse Communication's delay contract under a Strategy schema identity. A distinct class name prevents OpenAPI component-name collisions between Communication's DRF-generated serializer and Strategy's full Pydantic schema while preserving the exact validated field shape.",
+        description="Delay an outreach step relative to the previous attempt by the specified duration.",
     )
     channel: Optional[StrategyChatPursuitStepSchemaChannel] = Field(
         default=None,

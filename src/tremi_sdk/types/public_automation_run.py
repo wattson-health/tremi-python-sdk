@@ -18,6 +18,8 @@ class PublicAutomationRun(BaseModel):
     :type id: str, optional
     :param automation_id: UUID of the automation that owns this resource or configuration., defaults to None
     :type automation_id: str, optional
+    :param automation_name: Current name of the automation in the run's organization. Null if the automation is unavailable., defaults to None
+    :type automation_name: str, optional
     :param automation_version: Numbered, published automation configuration to execute or inspect., defaults to None
     :type automation_version: int, optional
     :param communication_run: Identifier of the linked run in hosted Tremi. Null when no communication run is linked., defaults to None
@@ -66,6 +68,10 @@ class PublicAutomationRun(BaseModel):
     automation_id: Optional[str] = Field(
         default=None,
         description="UUID of the automation that owns this resource or configuration.",
+    )
+    automation_name: Optional[str] = Field(
+        default=None,
+        description="Current name of the automation in the run's organization. Null if the automation is unavailable.",
     )
     automation_version: Optional[int] = Field(
         default=None,

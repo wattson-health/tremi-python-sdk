@@ -18,9 +18,9 @@ class PublicConnectionCreate(BaseModel):
     :type provider: PublicConnectionCreateProviderEnum
     :param environment: * `production` - Production * `test` - Test, defaults to None
     :type environment: EnvironmentEnum, optional
-    :param external_account_id: Provider account identity. For Twilio, supply the Account SID. For Autotask, supply the API username. Retell, SendGrid, and HTTP can generate a local connection identity when this field is omitted., defaults to None
+    :param external_account_id: Supply the Account SID for Twilio or the API username for Autotask. Retell, SendGrid and HTTP can generate a local account identity when omitted., defaults to None
     :type external_account_id: str, optional
-    :param external_app_key: For Autotask, the API user's integration tracking identifier. Set the API user's secret separately using the connection credential endpoint., defaults to None
+    :param external_app_key: For Autotask, supply the API user's integration tracking identifier. Set the secret through the connection credential endpoint., defaults to None
     :type external_app_key: str, optional
     :param config: The provider determines which non-secret settings apply., defaults to None
     :type config: NativeConnectionConfig, optional
@@ -37,11 +37,11 @@ class PublicConnectionCreate(BaseModel):
     )
     external_account_id: Optional[str] = Field(
         default=None,
-        description="Provider account identity. For Twilio, supply the Account SID. For Autotask, supply the API username. Retell, SendGrid, and HTTP can generate a local connection identity when this field is omitted.",
+        description="Supply the Account SID for Twilio or the API username for Autotask. Retell, SendGrid and HTTP can generate a local account identity when omitted.",
     )
     external_app_key: Optional[str] = Field(
         default=None,
-        description="For Autotask, the API user's integration tracking identifier. Set the API user's secret separately using the connection credential endpoint.",
+        description="For Autotask, supply the API user's integration tracking identifier. Set the secret through the connection credential endpoint.",
     )
     config: Optional[NativeConnectionConfig] = Field(
         default=None,

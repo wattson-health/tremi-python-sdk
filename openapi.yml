@@ -5,76 +5,18 @@ info:
   description: |-
     Build automations, start runs, and review results for your organization.
 
-    ### Get started
+    1. [Create an organization API key](https://app.tremi.ai/settings/api) in the workspace you want to use.
+    2. Send it as `Authorization: Bearer <key>` with each request. Production keys start
+       with `wk_live_`.
+    3. [Get your organization](https://app.tremi.ai/api/public/v1/#tag/organization/operation/organization_retrieve)
+       using **Test Request** or your HTTP client. Check the workspace `name` and
+       `access_key.scope`. Use `environment.app_url` for links to your Tremi dashboard.
 
-    1. [Create an organization API key](https://app.tremi.ai/settings/api) and choose the scope you need.
-    2. Send the key in the `Authorization: Bearer <key>` header.
-    3. Optionally [get your organization](#tag/organization/operation/organization_retrieve) to confirm the workspace and key scope, and find the hosted app URL.
+    **Read** covers lookup and results. **Read/Run** adds submissions, run controls and
+    review. **Read/Run/Create** also covers authoring, provider setup and publishing.
 
-    Organization API keys issued on local, staging, and production deployments start with
-    `wk_local_`, `wk_staging_`, and `wk_live_` respectively. Use the key with its issuing
-    deployment. Environment-aware SDKs use these prefixes to choose the API origin. Keys without an
-    environment prefix are invalid. Rotate them in **Settings → API access** and replace
-    the stored key in each integration. Adding a prefix to an old key will not work.
-
-    ### Key scopes
-
-    - **Read** lets you view automations, runs, groups, actions, results, dispatches, and communication content.
-    - **Read/Run** also lets you start or schedule runs, edit run and group metadata, manage groups, and review or correct results.
-    - **Read/Run/Create** also lets you edit drafts, connect providers, configure actions and triggers,
-      and publish or read saved versions.
-
-    ### From a draft to its results
-
-    1. [Choose a recipe](#tag/recipes/operation/strategy_recipe_list)
-       or [create a draft from JSON](#tag/automations/operation/automations_create).
-       If it uses a provider, [set up a connection](#tag/connections) and select the
-       capabilities the automation needs.
-    2. Save the configuration, review its dependencies, and
-       [publish the draft](#tag/automations/operation/automations_configuration_publish_create).
-    3. Check the enabled automation's inputs. You can
-       [retrieve a specific configuration version](#tag/automations/operation/automations_configuration_versions_retrieve).
-       [Start one run](#tag/automations/operation/automations_runs_create)
-       or [submit a group](#tag/automations/operation/automations_bulk_runs_create).
-       When retrying either submission, reuse the same `Idempotency-Key` and request body.
-    4. [Find the run ID for each row in a group](#tag/run-groups/operation/run_groups_rows_list), then
-       [inspect a run's outreach](#tag/runs/operation/runs_dispatches_list),
-       [read its analysis](#tag/runs/operation/runs_analysis_retrieve), or
-       [inspect its actions](#tag/runs/operation/runs_actions_list).
-
-    ### Resource events
-
-    Receive organization resource changes on `wss://app.tremi.ai/ws/api/public/v1/events/`.
-    Send `{"type":"authenticate","api_key":"<your-key>"}` as the first frame.
-    After `{"type":"ready","version":1}`, subscribe locally through an SDK listener or consume
-    `resource.changed` frames directly. Each frame carries a public resource name and optional ID.
-    The key must have the same scope and object access required by the REST read.
-
-    Read keys receive actions, automations, communication records, organization, run dispatches, run
-    groups, and runs. A run dispatch event carries the owning run ID when an ID is present. Use it to
-    [list that run's dispatches](#tag/runs/operation/runs_dispatches_list).
-    Read/Run/Create keys also receive automation configurations, configured capabilities, and connections.
-
-    Use the SDK's ready callback to refresh current state after initial authentication and each reconnect.
-    Client-visible close codes `4400`, `4401`, and `4403` mark terminal protocol, key, or availability failures.
-    Retry after the connection recycles (`4500`) or a handshake must be retried (`4503`).
-    Events are best-effort hints. When there is no ID, refresh the relevant collection or any resources
-    you are already tracking. Keep caller-supplied keys out of deployed browser and extension assets.
-
-    [Events wire schema](/api/public/v1/events-schema/)
-
-    ### Error responses
-
-    Check the HTTP status and the example for the operation that failed. A response may include
-    a `detail` message, field errors, or a structured result such as a batch validation preview.
-    When `Retry-After` is present, wait the indicated number of seconds before trying again.
-
-    A valid key receives HTTP 403 with `code: public_api_suspended` on REST and MCP while public API
-    access is suspended. Invalid, expired, and revoked keys still receive HTTP 401. Event subscriptions
-    close with `unavailable` and code `4403` while the organization cannot use the API.
-
-    Use the method shown for the operation. An unsupported method can return `405 Method Not Allowed`.
-    Unexpected service or infrastructure failures, such as an HTTP 500, can return a different response format.
+    Next, [make your first request](https://app.tremi.ai/api/public/v1/guides/first-request/), [set up an SDK](https://app.tremi.ai/api/public/v1/guides/sdk-setup/)
+    or [explore the automation lifecycle](https://app.tremi.ai/api/public/v1/guides/automation-lifecycle/).
 paths:
   /api/public/v1/actions/{action_id}/:
     get:
@@ -824,7 +766,7 @@ paths:
     get:
       operationId: automations_list
       description: |-
-        List automations in the key's organization across all lifecycle statuses. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace.
+        List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation.
 
         Minimum key scope is **Read**.
       summary: List automations
@@ -843,12 +785,45 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: metadata
+        schema:
+          type: string
+        description: URL-encoded JSON object for typed or nested matches. Every supplied
+          value must be contained in saved metadata. Objects may have extra keys.
+          Arrays may have extra elements, and element order and duplicates do not
+          affect the match. A JSON string is distinct from a number, boolean or null.
+          Send one metadata filter per request.
+        examples:
+          NestedMetadataFilter:
+            value: '{"source":{"system":"crm"},"tags":["follow-up"],"reviewed":false}'
+            summary: Nested metadata filter
       - name: offset
         required: false
         in: query
         description: The initial index from which to return the results.
         schema:
           type: integer
+      - in: query
+        name: ordering
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - -created_at
+            - -updated_at
+            - created_at
+            - updated_at
+        description: |-
+          Ordering
+
+          * `created_at` - Created at
+          * `-created_at` - Created at (descending)
+          * `updated_at` - Updated at
+          * `-updated_at` - Updated at (descending)
+        explode: false
+        style: form
       tags:
       - automations
       security:
@@ -869,6 +844,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedPublicAutomationSummaryList'
           description: Paginated automation summaries.
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                InvalidMetadataFilter:
+                  value:
+                    metadata:
+                    - Metadata must be a JSON object.
+                  summary: Invalid metadata filter
+                RepeatedMetadataFilter:
+                  value:
+                    metadata: Send one metadata filter.
+                  summary: Repeated metadata filter
+                InvalidOrdering:
+                  value:
+                    ordering:
+                    - Select a valid choice. name is not one of the available choices.
+                  summary: Invalid ordering
+          description: The metadata filter is repeated or invalid, or the requested
+            order is unsupported.
         '401':
           headers:
             WWW-Authenticate:
@@ -1160,7 +1171,7 @@ paths:
     get:
       operationId: automations_retrieve
       description: |-
-        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract.
+        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
 
         Minimum key scope is **Read**.
       summary: Get an automation
@@ -1263,10 +1274,10 @@ paths:
     patch:
       operationId: automations_partial_update
       description: |-
-        Retrieve or update one organization-owned Strategy.
+        Change the name or description of an automation. Omitted fields retain their current values. To change caller-owned JSON instead, [update automation metadata](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_metadata_partial_update).
 
         Minimum key scope is **Read/Run/Create**.
-      summary: Update automation details
+      summary: Update an automation's name or description
       parameters:
       - in: path
         name: automation_id
@@ -1554,9 +1565,9 @@ paths:
     post:
       operationId: automations_bulk_runs_create
       description: |-
-        Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata.
+        Accept all selected rows together for one version of an enabled automation. [Validate the batch](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_bulk_runs_validate_create) before submitting the reviewed version, time zone, spacing and rows. Tremi revalidates before accepting the whole batch. Use an explicit offset for local times skipped or repeated by daylight saving. Use `group_id`, when present, to [read current group progress](https://app.tremi.ai/api/public/v1/#tag/run-groups/operation/run_groups_retrieve). Top-level metadata belongs to the batch. Each row can save independent run metadata.
 
-        Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409.
+        Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the idempotency key for a different batch in the same scope returns HTTP 409. The scope is specific to the automation and the organization API key's identity. Rotating the existing key's secret preserves that identity. A different API key, even for the same organization, can submit a duplicate batch.
 
         Minimum key scope is **Read/Run**.
       summary: Submit a batch of automation runs
@@ -1784,7 +1795,7 @@ paths:
     post:
       operationId: automations_bulk_runs_validate_create
       description: |-
-        Preview selected rows, row errors, and effective schedules before submission.
+        Preview selected rows and effective schedules without creating runs. Provide an IANA time zone and an explicit offset for local times skipped or repeated by a daylight saving transition. HTTP 200 can contain `valid: false`. Review the top-level and per-row errors before you [submit the same batch](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_bulk_runs_create).
 
         Minimum key scope is **Read/Run**.
       summary: Validate a batch of automation runs
@@ -1938,7 +1949,7 @@ paths:
     get:
       operationId: automations_configuration_retrieve
       description: |-
-        Read published and draft views; secrets remain write-only.
+        Read the published configuration and any saved draft. If no draft exists, `draft` is null. Copy the current `draft_revision` into `expected_draft_revision` when you save or publish an edit. Provider credentials are write-only.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Get an automation's configuration
@@ -2048,7 +2059,7 @@ paths:
     put:
       operationId: automations_configuration_update
       description: |-
-        Save a shared draft after checking its optimistic authoring token.
+        [Read the automation configuration](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_configuration_retrieve) and copy its `draft_revision` into `expected_draft_revision`. Submit the reviewed draft under `configuration`. The published version stays available to live runs. If HTTP 409 reports that the draft changed, read it again and review the intervening edits before saving with the new revision.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Save an automation draft
@@ -2665,7 +2676,7 @@ paths:
     post:
       operationId: automations_disable_create
       description: |-
-        Apply a transition and return the updated safe Strategy view.
+        Stop the automation from accepting new runs and return its updated state. Its published configuration remains available to read.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Disable an automation
@@ -2796,7 +2807,7 @@ paths:
     post:
       operationId: automations_enable_create
       description: |-
-        Activate only the saved workflow version the user reviewed.
+        Enable the reviewed published version so it can accept new runs. Resolve activation issues and confirm the expected version before submitting.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Enable an automation
@@ -2945,13 +2956,183 @@ paths:
         default:
           description: An unexpected error occurred. The response format can vary.
       x-required-scope: read_run_create
+  /api/public/v1/automations/{automation_id}/metadata/:
+    patch:
+      operationId: automations_metadata_partial_update
+      description: |-
+        Set caller-chosen metadata keys on this automation in any lifecycle state without changing the draft or published version. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+
+        Minimum key scope is **Read/Run/Create**.
+      summary: Update automation metadata
+      parameters:
+      - in: path
+        name: automation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: UUID of the automation. Use the id returned when you list or
+          create automations.
+      tags:
+      - automations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRunMetadataPatch'
+            examples:
+              IntegrationProcessingDetails:
+                value:
+                  metadata:
+                    external_system:
+                      name: crm
+                    reviewed: true
+                summary: Integration processing details
+      security:
+      - organizationApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunMetadataPatch'
+              examples:
+                IntegrationProcessingDetails:
+                  value:
+                    metadata:
+                      external_system:
+                        name: crm
+                      reviewed: true
+                  summary: Integration processing details
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/ApiErrorDetail'
+                - type: object
+                  description: Validation errors keyed by field, with nested errors
+                    for nested values.
+                  additionalProperties:
+                    type:
+                    - string
+                    - array
+                    - object
+                    description: For each input field, read the message, list of messages,
+                      or nested validation errors that explain which values to correct.
+                - type: array
+                  items:
+                    type: string
+              examples:
+                MetadataIsNotAnObject:
+                  value:
+                    metadata:
+                    - Metadata must be a JSON object.
+                  summary: Metadata is not an object
+          description: The request is malformed or metadata could not be stored as
+            a JSON object.
+        '401':
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                enum:
+                - Bearer
+              description: Bearer authentication challenge.
+              required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                MissingOrganizationKey:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: Missing organization key
+                InvalidOrganizationKey:
+                  value:
+                    detail: Invalid organization API key.
+                  summary: Invalid organization key
+          description: Missing or invalid organization API key.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                NotFound:
+                  value:
+                    detail: Not found.
+                  summary: Not found
+          description: The resource is unavailable to this caller or the API is unavailable.
+        '406':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedAcceptHeader:
+                  value:
+                    detail: Could not satisfy the request Accept header.
+                  summary: Unsupported Accept header
+          description: The Accept header does not allow a supported response format.
+        '403':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/PublicApiSuspensionError'
+                - $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                PublicAPISuspended:
+                  value:
+                    code: public_api_suspended
+                    detail: The organization's public API access is suspended.
+                  summary: Public API suspended
+                InsufficientKeyScope:
+                  value:
+                    detail: You do not have permission to perform this action.
+                  summary: Insufficient key scope
+          description: The organization's public API access is suspended. The key
+            lacks the required scope.
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                UnsupportedContentType:
+                  value:
+                    detail: Unsupported media type "text/plain" in request.
+                  summary: Unsupported content type
+          description: The request body is not sent as JSON.
+        '429':
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying, when a wait time is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorDetail'
+              examples:
+                RequestRateLimitExceeded:
+                  value:
+                    detail: Request was throttled. Expected available in 60 seconds.
+                  summary: Request rate limit exceeded
+          description: The request rate limit was exceeded.
+        default:
+          description: An unexpected error occurred. The response format can vary.
+      x-required-scope: read_run_create
   /api/public/v1/automations/{automation_id}/runs/:
     post:
       operationId: automations_runs_create
       description: |-
-        Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
+        Start or schedule a run of an enabled automation. [Get the enabled automation](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_retrieve) for its published input names, types and required values. Send those values in `inputs`. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
 
-        Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
+        Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the idempotency key for a different run request in the same scope returns HTTP 409. The scope is specific to the automation and the organization API key's identity. Rotating the existing key's secret preserves that identity. A different API key, even for the same organization, can start a duplicate run.
 
         Minimum key scope is **Read/Run**.
       summary: Start an automation run
@@ -3330,7 +3511,7 @@ paths:
     post:
       operationId: automations_validate_create
       description: |-
-        Check and normalize a proposed automation without saving it. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
+        Check and normalize a proposed automation without saving it. To configure analysis from an incoming Call or Chat, use `inbound_conversation` as the step key and choose a finding from `incoming_analysis_fields` returned by setup options. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Validate an automation configuration
@@ -4653,7 +4834,7 @@ paths:
     get:
       operationId: communication_records_retrieve
       description: |-
-        Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host.
+        Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. These reads do not follow hosted display preferences. Run analysis applies its own field masking and can reflect corrections made after rules ran.
 
         Minimum key scope is **Read**.
       summary: Get a communication record
@@ -4791,7 +4972,7 @@ paths:
     get:
       operationId: configured_capabilities_list
       description: |-
-        List reusable capabilities or create an undeployed draft.
+        List reusable actions and triggers configured for this organization.
 
         Minimum key scope is **Read/Run/Create**.
       summary: List configured actions and triggers
@@ -5045,7 +5226,7 @@ paths:
     post:
       operationId: configured_capabilities_create
       description: |-
-        List reusable capabilities or create an undeployed draft.
+        Save a new draft using the selected provider component, version, connection and property values. Deploy it when the settings are ready to be used by an automation.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Create a configured action or trigger
@@ -5350,7 +5531,7 @@ paths:
     patch:
       operationId: configured_capabilities_partial_update
       description: |-
-        Retrieve or update one organization-owned configured capability.
+        Save changes to this configured action or trigger's draft settings.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Update a configured action or trigger
@@ -5671,7 +5852,7 @@ paths:
     get:
       operationId: connections_list
       description: |-
-        List named provider connections or create safe metadata.
+        List this organization's provider accounts and their current connection states.
 
         Minimum key scope is **Read/Run/Create**.
       summary: List connections
@@ -6098,7 +6279,7 @@ paths:
     get:
       operationId: connections_retrieve
       description: |-
-        Retrieve or update one organization-owned connection.
+        Read the provider, account identity, current validation state and any available webhook URL for this connection. Credentials are write-only.
 
         Minimum key scope is **Read/Run/Create**.
       summary: Get a connection
@@ -6525,7 +6706,7 @@ paths:
     get:
       operationId: organization_retrieve
       description: |-
-        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
+        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use `environment.app_url` as the base for Tremi dashboard links. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
 
         Minimum key scope is **Read**.
       summary: Get your organization
@@ -6556,8 +6737,8 @@ paths:
                       scope: read
                       expires_at: null
                     environment:
-                      name: staging
-                      app_url: https://staging.tremi.ai
+                      name: production
+                      app_url: https://app.tremi.ai
                   summary: Organization and calling key
           description: ''
         '401':
@@ -7281,7 +7462,7 @@ paths:
     get:
       operationId: strategy_recipe_retrieve
       description: |-
-        Never reveal historical or staff-only draft content.
+        Read the current published version of a recipe available to your organization. The response includes its key, version, name, category and a `document` with the automation template, setup slots and provenance. Use the key and version when finding compatible resources, previewing bindings or creating a draft.
 
         Minimum key scope is **Read**.
       summary: Get a recipe
@@ -7919,7 +8100,7 @@ paths:
     get:
       operationId: run_groups_list
       description: |-
-        List paginated Strategy import groups.
+        Return batches in the organization, newest first by default. A recipient can match any member of a batch. Each matching batch still reports counts for all its members.
 
         Minimum key scope is **Read**.
       summary: List run groups
@@ -7990,8 +8171,12 @@ paths:
         name: search
         schema:
           type: string
-        description: Search text used to match the relevant automation, group, or
-          app names.
+        description: Exact batch UUID, or a case-insensitive substring of the batch
+          name, its automation's current name or description, a recipient's email
+          address, or a saved recipient contact's first or last name. Recipient phone
+          numbers match digits with or without punctuation. Recipients come from scheduled
+          or dispatched communication. A Read key can find a recipient even if the
+          source input is masked in responses.
       - in: query
         name: status
         schema:
@@ -8123,7 +8308,7 @@ paths:
     get:
       operationId: run_groups_retrieve
       description: |-
-        Retrieve one group's summary; members use the existing workflows API.
+        Read current group status, member counts, metadata and available controls.
 
         Minimum key scope is **Read**.
       summary: Read a run group
@@ -8227,7 +8412,7 @@ paths:
     post:
       operationId: run_groups_cancel_create
       description: |-
-        Cancel remaining workflows through their owning producer.
+        Request cancellation of eligible runs. Finished and otherwise ineligible runs remain unchanged.
 
         Minimum key scope is **Read/Run**.
       summary: Cancel eligible runs in a group
@@ -8743,7 +8928,7 @@ paths:
     get:
       operationId: run_groups_rows_list
       description: |-
-        Use each returned run ID to retrieve its current status, analysis, or actions.
+        List accepted rows in batch order. Each entry maps the caller's row_id to a run_id. Use the run ID to retrieve current status, analysis or actions.
 
         Minimum key scope is **Read**.
       summary: List accepted rows in a run group
@@ -8859,7 +9044,7 @@ paths:
     get:
       operationId: runs_list
       description: |-
-        Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available.
+        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
       summary: List automation runs
@@ -8921,6 +9106,16 @@ paths:
           * `-updated_at` - Updated at (descending)
         explode: false
         style: form
+      - in: query
+        name: search
+        schema:
+          type: string
+          maxLength: 255
+        description: Exact run UUID, or a case-insensitive substring of the automation's
+          current name or description, a recipient's email address, or a saved recipient
+          contact's first or last name. Recipient phone numbers match digits with
+          or without punctuation. Recipients come from scheduled or dispatched communication.
+          A Read key can find a recipient even if the source input is masked in responses.
       - in: query
         name: status
         schema:
@@ -9831,7 +10026,7 @@ paths:
     get:
       operationId: runs_dispatches_list
       description: |-
-        Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Cancelled plans that never materialized and runs without outreach return an empty list. Once steps materialize, the list includes every recorded attempt, ordered by attempt number.
+        Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Plans cancelled before dispatch and runs without outreach return an empty list. When dispatches are created, each step includes its recorded attempts in attempt order.
 
         Minimum key scope is **Read**.
       summary: List a run's outreach dispatches
@@ -10787,12 +10982,13 @@ components:
         row_id:
           type: string
           maxLength: 64
-          description: Caller-provided row identifier used to map the input row back
-            to its run.
+          description: Caller-provided identifier unique within the batch. Map this
+            value to the run ID in the receipt.
         position:
           type: integer
           minimum: 0
-          description: Zero-based position of this row in the original source order.
+          description: Unique source position within this batch. Tremi sorts rows
+            by this value before planning the schedule. Positions need not be consecutive.
         selected:
           type: boolean
           default: true
@@ -10816,8 +11012,9 @@ components:
           type:
           - string
           - 'null'
-          description: Caller-requested start time, before adjustments for configured
-            hours.
+          description: Optional requested start time. Null, blank and omission leave
+            the row without an explicit time. Use an explicit UTC offset on a local
+            time skipped or repeated during a daylight saving transition.
       required:
       - inputs
       - position
@@ -11114,7 +11311,8 @@ components:
       - version
     ConfigurationDraftToken:
       type: object
-      description: Optimistic identity token required for every authoring mutation.
+      description: Revision of the draft you reviewed. Read the current configuration
+        to obtain it.
       properties:
         expected_draft_revision:
           type: integer
@@ -11312,12 +11510,15 @@ components:
       properties:
         call_answered:
           type: boolean
-          description: Whether Tremi classified this terminal call as answered. Voicemail
-            can also be true. This result does not establish human participation.
+          description: Whether Tremi classified the terminal call as answered using
+            its disconnection reason. The same call can also reach voicemail. Confirm
+            human participation separately, for example with an explicit analysis
+            finding.
         reached_voicemail:
           type: boolean
-          description: The terminal call had a voicemail disconnection or explicit
-            provider voicemail observation.
+          description: Whether the terminal call had a voicemail disconnection reason
+            or an explicit provider voicemail observation. This can be true on an
+            answered call. A false value alone does not establish human participation.
         chat_ended:
           type: boolean
           description: The chat reached a terminal event and status. Human participation
@@ -11668,15 +11869,19 @@ components:
             - $ref: '#/components/schemas/DraftExternalEventCondition'
           title: Conditions
           type: array
-          description: Any one supported condition completes the objective. Required
-            evidence depends on the selected rule. SMS replies and incoming receipts
-            belong in pursuit stop.
+          description: Any one supported condition completes the objective. With no
+            completion conditions, completion follows the pursuit outcome. Tremi checks
+            completion before pursuit stop. SMS replies and incoming receipts belong
+            in pursuit stop.
         timeout:
           anyOf:
           - $ref: '#/components/schemas/StrategyCompletionTimeoutSchema'
           - type: 'null'
           default: null
-          description: Maximum time the workflow will wait for its completion condition.
+          description: Optional time limit for reaching the objective. Without an
+            explicit completion rule, the pursuit outcome determines completion. Native
+            conditions can remain unsatisfied at exhaustion. Configured external events
+            can arrive after outreach ends.
       title: DraftCompletion
       type: object
     DraftCompletionAction:
@@ -11885,7 +12090,9 @@ components:
           - $ref: '#/components/schemas/DraftResourceReference'
           - type: 'null'
           title: Target Strategy Id
-          description: UUID of the automation launched by this follow-up action.
+          description: Target automation UUID for a run_workflow action. You can save
+            a draft target, but it must be enabled when the action runs. Map destination
+            names to its published input contract.
         input_mapping:
           additionalProperties:
             discriminator:
@@ -11988,8 +12195,9 @@ components:
           - type: 'null'
           default: null
           title: Run When
-          description: Workflow outcome or timing condition that makes the action
-            eligible.
+          description: Optional value condition evaluated for this action, such as
+            a consent input. The action must also satisfy outcome, approval and prior-action
+            checks.
         follow_up:
           anyOf:
           - $ref: '#/components/schemas/StrategyActionFollowUpSchema'
@@ -12241,7 +12449,8 @@ components:
           minItems: 0
           title: Steps
           type: array
-          description: Ordered outbound attempts across Communication channels.
+          description: Ordered outreach attempts by channel. Use an empty list for
+            an incoming-only automation and omit the outbound objective.
         stop_conditions:
           items:
             discriminator:
@@ -12268,7 +12477,9 @@ components:
             - $ref: '#/components/schemas/DraftExternalEventCondition'
           title: Stop Conditions
           type: array
-          description: Rules that can stop the remaining outreach steps.
+          description: Any matching rule can stop remaining pursuit after completion
+            is checked. Already-started attempts can finish. Independent actions and
+            completion retain their own rules.
       required:
       - destinations
       - steps
@@ -13030,7 +13241,8 @@ components:
           description: Entries returned on this page or in the current discovery result.
     PatchedPublicAutomationMetadataRequest:
       type: object
-      description: Describe the writable metadata of an existing automation.
+      description: Describe the name and description an integration can edit on an
+        automation.
       properties:
         name:
           type: string
@@ -13480,7 +13692,7 @@ components:
       - fields
     PublicActionSkipControls:
       type: object
-      description: Describe skip eligibility and the required optimistic token.
+      description: Show whether the action can be skipped and which version to review.
       properties:
         can_skip:
           type: boolean
@@ -13488,11 +13700,12 @@ components:
             the displayed evidence.
         unavailable_reason:
           type: string
-          description: Reason options or captured values could not be loaded.
+          description: Why the action cannot be skipped, or blank if no reason is
+            available.
         action_version:
           type: string
-          description: Version of the execution evidence reviewed by the caller. Use
-            it to guard action changes.
+          description: Current action version. Copy it into observed_action_version
+            when requesting a skip.
       required:
       - action_version
       - can_skip
@@ -13570,6 +13783,14 @@ components:
           type: string
           readOnly: true
           description: Optional explanation of the objective and intended use.
+        metadata:
+          type: object
+          additionalProperties:
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          readOnly: true
+          description: Current caller-owned values shared with workspace readers,
+            independent of publication.
         version:
           type: integer
           description: Report the runnable version when a publication exists.
@@ -13603,6 +13824,7 @@ components:
       - description
       - id
       - inputs
+      - metadata
       - name
       - published_version
       - status
@@ -13727,6 +13949,13 @@ components:
           format: uuid
           readOnly: true
           description: UUID of the automation that owns this resource or configuration.
+        automation_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: Current name of the automation in the run's organization. Null
+            if the automation is unavailable.
         automation_version:
           type: integer
           readOnly: true
@@ -13871,6 +14100,7 @@ components:
       - action_controls
       - analysis_revision
       - automation_id
+      - automation_name
       - automation_version
       - cancelled_at
       - communication_run
@@ -13956,22 +14186,21 @@ components:
       - status
     PublicAutomationRunRequest:
       type: object
-      description: Document the object shape produced by the shared run input validation.
+      description: Accept input values for an enabled automation.
       properties:
         inputs:
           type: object
           additionalProperties:
             description: Use the automation's declared input name as the key and supply
               a value of the input's configured type.
-          description: Values keyed by declared automation input names. Use the selected
-            automation's input types and requiredness.
+          description: Values keyed by automation input name. Supply the required
+            inputs using the types shown by Get an automation.
         metadata:
           type: object
           additionalProperties:
             description: Values can be strings, numbers, booleans, null, arrays, or
               nested objects. Top-level keys are caller-chosen nonblank labels.
-          description: Optional caller-chosen keys and JSON values attached to this
-            run for lookup or use as external references.
+          description: Optional caller-chosen keys and JSON values saved on this run.
         scheduled_at:
           type:
           - string
@@ -13998,6 +14227,14 @@ components:
           type: string
           readOnly: true
           description: Optional explanation of the objective and intended use.
+        metadata:
+          type: object
+          additionalProperties:
+            description: Values can be strings, numbers, booleans, null, arrays, or
+              nested objects. Top-level keys are caller-chosen nonblank labels.
+          readOnly: true
+          description: Current caller-owned values shared with workspace readers,
+            independent of publication.
         version:
           type: integer
           description: Report the runnable version when a publication exists.
@@ -14017,6 +14254,7 @@ components:
       required:
       - description
       - id
+      - metadata
       - name
       - status
       - version
@@ -14119,8 +14357,8 @@ components:
           additionalProperties:
             description: Values can be strings, numbers, booleans, null, arrays, or
               nested objects. Top-level keys are caller-chosen nonblank labels.
-          description: Optional caller-chosen keys and JSON values attached to the
-            entire accepted batch.
+          description: Caller-owned JSON values stored on the batch as a whole. Each
+            row can supply its own metadata.
         timezone:
           type: string
           maxLength: 100
@@ -14133,8 +14371,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BulkRunRow'
-          description: Ordered batch entries with each row's selection and scheduling
-            information.
+          minItems: 1
+          maxItems: 2000
+          description: Each row_id and each position must be unique across the batch,
+            including unselected rows. Only selected rows can produce runs.
         automation_version:
           type: integer
           minimum: 1
@@ -14152,20 +14392,22 @@ components:
         batch_id:
           type: string
           format: uuid
-          description: UUID of the batch acceptance receipt. Use group_id for current
+          description: UUID of the stable acceptance receipt. Use group_id for current
             batch progress.
         rows:
           type: array
           items:
             $ref: '#/components/schemas/PublicBulkRunResultRow'
-          description: Ordered batch entries with each row's selection and scheduling
-            information.
+          description: Accepted rows mapped from each caller-provided row_id to its
+            run_id, with requested and effective schedules. Replays return the original
+            mapping.
         group_id:
           type:
           - string
           - 'null'
           format: uuid
-          description: UUID of the batch associated with these runs.
+          description: UUID of the accepted run group, or null if the receipt has
+            no linked group. Each accepted row still has its own run_id.
       required:
       - batch_id
       - group_id
@@ -14640,8 +14882,14 @@ components:
           allOf:
           - $ref: '#/components/schemas/PublicConnectionStatusEnum'
           readOnly: true
-          description: Lifecycle of the account. Pending credentials require validation.
-            Active accounts are ready to use. Check error_code for failed validation.
+          description: |-
+            Current provider validation state. Pending credentials need validation. Active accounts are ready to use. Check error_code for failed validation.
+
+            * `pending` - Pending
+            * `active` - Active
+            * `error` - Error
+            * `disabled` - Disabled
+            * `archived` - Archived
         external_app_key:
           type: string
           readOnly: true
@@ -14695,9 +14943,8 @@ components:
           maxLength: 255
         provider:
           $ref: '#/components/schemas/PublicConnectionCreateProviderEnum'
-          description: Integration for this connection. Choose autotask, http, retell,
-            sendgrid, or twilio. To connect a Pipedream account, create a Connect
-            session instead.
+          description: Provider used by this connection. Authorize Pipedream accounts
+            through a Connect session.
         environment:
           allOf:
           - $ref: '#/components/schemas/EnvironmentEnum'
@@ -14708,21 +14955,22 @@ components:
             * `test` - Test
         external_account_id:
           type: string
+          description: Supply the Account SID for Twilio or the API username for Autotask.
+            Retell, SendGrid and HTTP can generate a local account identity when omitted.
           maxLength: 255
-          description: Provider account identity. For Twilio, supply the Account SID.
-            For Autotask, supply the API username. Retell, SendGrid, and HTTP can
-            generate a local connection identity when this field is omitted.
         external_app_key:
           type: string
-          description: For Autotask, the API user's integration tracking identifier.
-            Set the API user's secret separately using the connection credential endpoint.
+          description: For Autotask, supply the API user's integration tracking identifier.
+            Set the secret through the connection credential endpoint.
           maxLength: 255
         config:
           allOf:
           - $ref: '#/components/schemas/NativeConnectionConfig'
-          description: Non-secret provider configuration. Autotask needs its API root
-            and capability settings. HTTP needs its origin and authentication mode.
-            Retell, SendGrid, and Twilio can omit this object.
+          description: Non-secret settings for the selected provider. Autotask requires
+            api_root_url and api_config. HTTP requires an HTTPS origin and a mode
+            of bearer, basic or api_key. Supply username for basic, or name and optional
+            placement (header or query) for api_key. Retell, SendGrid and Twilio can
+            omit this object.
       required:
       - name
       - provider
@@ -14990,7 +15238,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/CommunicationRunStatusEnum'
           readOnly: true
-          description: Aggregate state derived from the group's member runs.
+          description: |-
+            Rolled-up lifecycle status of the group's communication runs.
+
+            * `pending` - Pending
+            * `in_progress` - In progress
+            * `paused` - Paused
+            * `cancelling` - Cancelling
+            * `cancelled` - Cancelled
+            * `completed` - Completed
         created_at:
           type: string
           format: date-time
@@ -16272,7 +16528,10 @@ components:
         parameter_key:
           title: Parameter Key
           type: string
-          description: Configured identifier of the analysis field to read.
+          description: Exact key of a caller-defined scalar analysis finding from
+            the selected Call or Chat step. To verify human participation, choose
+            an explicit finding such as human_participated. Missing evidence matches
+            neither positive nor negative conditions.
         operator:
           allOf:
           - $ref: '#/components/schemas/StrategyAnalysisParameterConditionSchemaOperatorEnum'
@@ -16283,15 +16542,17 @@ components:
         value:
           $ref: '#/components/schemas/JsonValue'
           default: null
-          description: Value supplied for this field, interpreted according to its
-            declared type.
+          description: For equals and not_equals, supply a scalar value of the matching
+            type. Numeric ordering also accepts numeric strings. Omit the value for
+            truthiness checks.
         comparison_mode:
           allOf:
           - $ref: '#/components/schemas/ComparisonModeEnum'
           default: exact
           title: Comparison Mode
-          description: Exact preserves scalar types. Boolean_like recognizes true/false,
-            yes/no or y/n text when comparing with a Boolean.
+          description: Exact mode preserves scalar types. Boolean-like mode accepts
+            true/false, yes/no and y/n strings when comparing equality or inequality
+            against a Boolean.
       required:
       - step_key
       - parameter_key
@@ -16635,8 +16896,9 @@ components:
           - $ref: '#/components/schemas/StrategyCancellationConditionSchemaModeEnum'
           default: cancel_on_receipt
           title: Mode
-          description: Scheduling, authentication, or execution option selected for
-            this setting.
+          description: Cancel on receipt without prior outreach or an assigned incoming
+            automation, or pause until an assigned replacement workflow successfully
+            starts.
       title: StrategyCancellationConditionSchema
       type: object
     StrategyCancellationConditionSchemaModeEnum:
@@ -16660,8 +16922,9 @@ components:
             $ref: '#/components/schemas/StrategyCancellationConditionSchema'
           title: Conditions
           type: array
-          description: Rules evaluated together according to the enclosing completion
-            or pursuit policy.
+          description: Rules for canceling the whole workflow and future actions on
+            an eligible incoming Call or Chat. An SMS sender can identify the organization
+            number, but an incoming SMS does not trigger cancellation.
       title: StrategyCancellationSchema
       type: object
     StrategyCapabilityAppListProjection:
@@ -17073,8 +17336,9 @@ components:
           minimum: 1
           title: Value
           type: integer
-          description: Maximum duration before the run times out, expressed in the
-            supplied unit.
+          description: Maximum duration before the run times out, in the supplied
+            unit. Counts from acceptance or from the effective first dispatch time
+            if the run is scheduled.
         unit:
           $ref: '#/components/schemas/TimeUnitEnum'
           default: days
@@ -18533,12 +18797,8 @@ components:
       type: object
     StrategyPursuitDelaySchema:
       additionalProperties: false
-      description: |-
-        Reuse Communication's delay contract under a Strategy schema identity.
-
-        A distinct class name prevents OpenAPI component-name collisions between
-        Communication's DRF-generated serializer and Strategy's full Pydantic schema
-        while preserving the exact validated field shape.
+      description: Delay an outreach step relative to the previous attempt by the
+        specified duration.
       properties:
         name:
           const: Delay from previous attempt
@@ -18972,8 +19232,9 @@ components:
           title: Type
           type: string
         metadata_key:
-          description: Exact, case-sensitive key in the run's metadata object. Choose
-            any nonblank key without NUL. A missing or blank value is skipped.
+          description: Exact, case-sensitive top-level key in this run's metadata.
+            Choose a nonblank key without NUL. Missing, blank and non-string values
+            are skipped.
           examples:
           - external_id
           minLength: 1
@@ -19451,438 +19712,77 @@ components:
 tags:
 - name: actions
   x-displayName: Actions
-  description: |-
-    Actions are follow-up work that Tremi performs during or after a run, such as
-    sending a message or updating a connected app. Inspect an action to see its status and outcome.
-
-    Start by [listing the run's actions](#tag/runs/operation/runs_actions_list) to get an action ID.
-    [Get the action execution](#tag/actions/operation/actions_retrieve) before deciding whether to
-    [skip it](#tag/actions/operation/actions_skip_retrieve),
-    [resume it](#tag/actions/operation/actions_resume_create), or
-    [rerun it](#tag/actions/operation/actions_rerun_create). After reinstatement, send the action's
-    `suspension_paused_at` value to Resume to continue the original request and keep its schedule.
-    Rerunning creates a new attempt and can repeat the external effect. Check the last outcome
-    before submitting a replay.
+  description: Actions are follow-up work during or after a run, such as sending a
+    message or updating a connected app. Start by [listing a run's actions](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_actions_list)
+    and [reading an execution](https://app.tremi.ai/api/public/v1/#tag/actions/operation/actions_retrieve).
+    Review its state before choosing whether to resume, rerun or skip it. [Follow
+    work and review outcomes](https://app.tremi.ai/api/public/v1/guides/monitor-a-batch/).
 - name: automations
   x-displayName: Automations
   description: |-
-    An automation defines what Tremi does when you start a run or a configured
-    trigger fires. The configuration describes the inputs, steps, and any connections or capabilities
-    the automation needs.
+    An automation defines inputs, outreach, completion and follow-up work. An enabled automation runs a published version when submitted or triggered. [Read the automation's inputs](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_retrieve), [edit its draft configuration](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_configuration_update) or [publish a draft](https://app.tremi.ai/api/public/v1/guides/publish-a-draft/).
 
-    The Chrome side panel can use the optional `X-Tremi-Application` header with
-    [list automations](#tag/automations/operation/automations_list) to find recent
-    workspace activity for the current application. With an authorized page, supply
-    the same canonical domain when creating an automation or starting a run to record
-    that operation's application context.
-
-    ### Choose evidence for the objective
-
-    `call_answered` classifies a terminal Call by its disconnection reason. Voicemail can also
-    be true. If you need to reach a person or confirm an appointment, collect a typed finding
-    such as `human_participated` or `appointment_confirmed` and test it with `analysis_parameter`.
-    Set `step_key` on an analysis condition to one Call or Chat step and `parameter_key` to the
-    exact finding key. For a run started by an incoming Call or Chat, set `step_key` to
-    `inbound_conversation` to select that conversation explicitly.
-    Its receiving agent owns the analysis definitions. For an incoming-only workflow, set
-    `pursuit.steps` to an empty list and omit the outbound objective. Set the inbound entry's
-    `channel` to `call`, `chat`, or `message` (SMS). Call and Chat setup options can include
-    `incoming_analysis_fields` with the configured names and types. A null list means those
-    fields are unknown. Incoming SMS does not supply Call or Chat analysis.
-
-    Missing values satisfy neither positive nor negative comparisons. Exact equality preserves
-    JSON scalar types. For a source that returns text, compare with text such as `"confirmed"`.
-    Use `boolean_like` for equality or inequality against a Boolean when the source emits
-    true/false, yes/no or y/n text. Numeric ordering also accepts numeric strings. Truthiness
-    takes no comparison value. The strings true and false use their Boolean meanings, and other
-    nonempty strings are truthy. When voicemail and typed human participation evidence overlap,
-    base the business decision on the explicit analysis finding.
-
-    Tremi checks completion before pursuit stop. Each list matches when any rule matches.
-    Use the supported condition and step combination for the evidence you need.
-
-    | Condition | Pursuit stop | Completion | Evidence and step filter |
-    | --- | --- | --- | --- |
-    | `call_answered` | Yes | Yes | Terminal Call classification. Filter by Call steps. |
-    | `reached_voicemail` | Yes | Yes | Terminal Call with voicemail disconnect reason or explicit observation. Filter by Call steps. |
-    | `chat_ended` | Yes | Yes | Terminal Chat. Filter by Chat steps. |
-    | `user_responded` | Yes | Yes | An applicable Chat step and explicit response flag. Unknown matches neither choice. |
-    | `sms_reply_received` | Yes | No | Correlated reply to successful earlier SMS. Filter by `message` steps. |
-    | `incoming_call_received` | Yes | No | Correlated new incoming Call. Filter by earlier Call, Chat or successful SMS (`message`) steps. |
-    | `incoming_chat_received` | Yes | No | Correlated new incoming Chat. Filter by earlier Chat or successful SMS (`message`) steps. |
-    | `analysis_parameter` | Yes | Yes | Named scalar finding from one Call or Chat step, including `inbound_conversation`. |
-    | `external_event` | Yes | Yes | Configured event matched to a required scalar run input. |
-
-    An empty step filter matches any eligible outreach step. Unfiltered answered, voicemail and
-    chat-ended rules can also match eligible correlated incoming activity for an earlier run.
-    To use a workflow's own triggering conversation, explicitly include `inbound_conversation`
-    in `step_keys` for those rules or `user_responded`, with the appropriate channel. Those conditions
-    can resolve while follow-ups follow their usual schedule. Once a rule finishes the workflow
-    or stops pursuit, already started work can finish and only eligible remaining work is suppressed.
-
-    Stop contacting on receipt depends on qualifying prior outreach and the matching organization,
-    account and number routing. It stops remaining outreach while independent actions and completion
-    retain their own rules. To cancel the whole workflow and its future actions, configure
-    `cancellation.conditions`. A Call or Chat can match the same customer and any applicable
-    organization number on the run, including an SMS sender. A verified Call and SMS route on the
-    same organization number can belong to different provider accounts. Immediate cancellation requires neither
-    prior outreach nor a default incoming automation. Pause until replacement needs an assigned
-    incoming workflow and only cancels on successful admission. Plain inbound SMS uses its own
-    reply handling and does not trigger whole-workflow cancellation.
-
-    The workflow variables `strategy_call_answered`, `strategy_reached_voicemail`,
-    `strategy_chat_ended` and `strategy_user_responded` aggregate applicable attempts.
-    A true observation remains true for the run. A chat response remains unknown until
-    an explicit flag is observed. The Communication Record response shows outcomes for
-    one exact attempt. A transcript quote, recording URL or provider disconnect reason
-    can inform review and has no direct native condition. Use an authored analysis finding
-    for a business rule, or use supported conversation context and computed values in
-    follow-up actions.
-
-    [Validate the configuration](#tag/automations/operation/automations_validate_create)
-    before asking for approval. Use field errors to repair a rejected proposal. A successful
-    response returns normalized settings and `warnings`. Save a draft while resolving warnings
-    that have `blocks_publication: true`. Those warnings also appear among publication blockers or
-    activation issues. Advisory warnings flag uncertainties such as external field definitions.
-    They do not block publication or activation. Review the normalized conditions and actions
-    against the intended outcome before saving.
-
-    ### Choose senders and defer incomplete setup
-
-    Use the call, chat and message fields in `pursuit.senders` to select each organization's sending
-    number independently. For SMS, include an explicit `message_transport` with
-    `{"provider": "wattson"}` or `{"provider": "twilio", "connection_id": "<connection UUID>"}`.
-    SMS sender numbers belong to that provider account. If a resource is still being set up, put a
-    reference such as `{"setup_resource": "sms_number"}` in the sender field, and declare a matching
-    `draft_setup.resources` item such as the following.
-
-    ```json
-    {"key":"sms_number","label":"SMS number","kind":"phone_number","channel":"message","provider":"wattson","choice":{"mode":"later"}}
-    ```
-
-    Use the resource kind required by the field. The pursuit phone-number fields use `phone_number`,
-    an Email sender row uses `email`, and a built-in action's general sender selection uses `sender`.
-    Use [setup options](#tag/automations/operation/automations_setup_options_create) to resolve
-    choices. Keep the resource key stable while editing.
-
-    A completion timeout is measured from acceptance, or from the first effective scheduled
-    dispatch time when the run is scheduled. Without explicit completion conditions, completion
-    follows the pursuit outcome. Native conditions can end unsatisfied at exhaustion. Configured
-    external events may still arrive after outreach ends. To schedule the first outreach outside
-    both business and contact hours, use `scheduling.override_business_hours` with the
-    scheduled-time input. With no scheduled time, the override has no effect. Later steps follow
-    their normal hours.
-
-    ### Map inputs and chain workflows
-
-    Declare typed run inputs before referencing their keys. Event trigger `input_mapping` maps
-    each run input key to a JSONPath into the provider event payload. For a required
-    `phone_number` input, `{"phone_number": "$.reporter.mobile"}` reads a phone number string
-    from the event. The mapped value must satisfy the declared type.
-
-    Use `run_workflow` with `target_strategy_id`. Read the
-    [target automation's published inputs](#tag/automations/operation/automations_retrieve)
-    and map those exact destination keys. You can save a reference to a draft target while
-    configuring it. Enable the target before the action tries to create a child run. If the target
-    retires an optional input, you can remove that mapping independently of publishing the target.
-
-    For a configured action, set `type` to `capability` and use the configured capability ID
-    as `action_id`. Inspect the saved action's input contract before choosing mapping keys.
-    Use `run_when` for a value-based condition on one action, such as an SMS consent input.
-    Actions run on successful workflows by default. Set `run_on_workflow_failure` to include
-    failed, unsatisfied, or expired workflows. Use `run_only_on_workflow_failure` to restrict the
-    action to those outcomes. Both settings preserve approval and prior-action checks.
-    See the action examples on [Validate an automation configuration](#tag/automations/operation/automations_validate_create).
-
-    ### Create, publish, and run
-
-    1. [Browse recipes](#tag/recipes/operation/strategy_recipe_list) to start from a template, or
-       [create a draft from JSON](#tag/automations/operation/automations_create) if you have a
-       configuration already. Keep the automation ID.
-    2. [Read the configuration](#tag/automations/operation/automations_configuration_retrieve) for
-       the current draft revision, then
-       [save your changes](#tag/automations/operation/automations_configuration_update) with that
-       revision as `expected_draft_revision`. If the draft has changed, reload it and review the
-       latest edits before saving again.
-    3. [Check publication readiness](#tag/automations/operation/automations_configuration_preflight_create)
-       and resolve the reported blockers. [Publish the reviewed draft](#tag/automations/operation/automations_configuration_publish_create)
-       using its revision and a UUID as `idempotency_key` in the request body. Reuse that key if
-       you retry the same publication request.
-    4. A live run needs an enabled, published automation. Request activation with `activate: true`
-       when publishing, or
-       [check activation readiness](#tag/automations/operation/automations_activation_preflight_retrieve)
-       and [enable it separately](#tag/automations/operation/automations_enable_create).
-    5. [Get the automation](#tag/automations/operation/automations_retrieve) to inspect its input
-       definitions. [Start a run](#tag/automations/operation/automations_runs_create) with your input
-       values and an `Idempotency-Key` header. For example, a workflow that declares an input named
-       `email` can accept:
-
-        ```json
-        {"inputs": {"email": "pat@example.com"}, "metadata": {"external_id": "0012"}}
-        ```
-
-    Keep the returned run ID to [check its status](#tag/runs/operation/runs_retrieve).
-    Saving draft edits leaves the published version available to live runs. If an earlier
-    publication matters for troubleshooting, use the version on the run to
-    [read that configuration](#tag/automations/operation/automations_configuration_versions_retrieve).
-
-    ### Display run metadata
-
-    Choose exact keys with string values from each run's metadata to use as an automation badge or as the
-    displayed name when the contact has no saved name. Add the references to `run_display`
-    in the draft configuration, then publish. For example:
-
-    ```json
-    {
-      "run_display": {
-        "contact_name_fallback": {
-          "type": "run_metadata",
-          "metadata_key": "display_name"
-        },
-        "badges": [
-          {
-            "type": "run_metadata",
-            "metadata_key": "external_id"
-          }
-        ]
-      }
-    }
-    ```
-
-    You can choose keys before any runs exist. Runs started with this configuration use
-    their own metadata. The run above shows the badge value `0012`. If the run also supplies
-    `display_name`, Tremi uses it when the contact has no saved name. When the configured
-    value is missing or blank, Tremi skips the badge or falls back to the run's phone
-    number or email for the contact name. People who can view the run can see the displayed
-    values.
+    [Update caller-owned JSON metadata](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_metadata_partial_update) independently of the draft or published version. [Use metadata to find and display work](https://app.tremi.ai/api/public/v1/guides/metadata/).
 - name: capabilities
   x-displayName: Capabilities
-  description: |-
-    Use the capability catalog to find what a provider app can do before you
-    configure it. An action performs work in an app. A trigger starts an automation when a configured
-    event arrives.
-
-    ### Find a component and its settings
-
-    1. [List providers](#tag/capabilities/operation/capabilities_providers_retrieve),
-       [find an app](#tag/capabilities/operation/capabilities_apps_retrieve), and
-       [browse actions and triggers](#tag/capabilities/operation/capabilities_components_retrieve)
-       for that app.
-    2. Keep the component key and exact version you select.
-       [Get its configuration fields](#tag/capabilities/operation/capabilities_components_configuration_retrieve)
-       to see what it accepts. For example, a messaging action may need a channel, and a channel
-       picker may depend on the connected account.
-    3. With a connection, [load fields and choices together](#tag/capabilities/operation/capabilities_components_configuration_bundle_retrieve)
-       or [look up a field's choices](#tag/capabilities/operation/capabilities_components_properties_options_retrieve)
-       as the user fills in the form. Carry forward the selected properties and any returned
-       configuration state ID as you resolve dependent fields.
-    4. [Create a configured action or trigger](#tag/configured-capabilities/operation/configured_capabilities_create)
-       when you have the connection, component version, and required values.
+  description: The capability catalog identifies actions and triggers offered by provider
+    apps. [Find a component](https://app.tremi.ai/api/public/v1/#tag/capabilities/operation/capabilities_components_retrieve)
+    and [read its fields and choices](https://app.tremi.ai/api/public/v1/#tag/capabilities/operation/capabilities_components_configuration_bundle_retrieve).
+    [Configure it with a provider account](https://app.tremi.ai/api/public/v1/guides/connect-providers/)
+    to use it in an automation.
 - name: communication-records
   x-displayName: Communication Records
-  description: |-
-    A communication record identifies one call, AI text conversation, SMS or email.
-    Follow a record link from [dispatch history](#tag/runs/operation/runs_dispatches_list) or
-    [run analysis](#tag/runs/operation/runs_analysis_retrieve) to
-    [read its content](#tag/communication-records/operation/communication_records_retrieve).
-    Each retry has its own ID and content. You can also retrieve a standalone inbound record
-    when you know its ID.
-
-    1. Select the attempt using `communication_record_id`. Dispatch lists provide stage and
-       timing information without exposing dialogue or playable links.
-    2. Compare `provider` observations with Tremi's `outcomes`. An answered call can also be
-       voicemail. A Chat can end without a reported human response. Transport completion for
-       SMS and email does not establish that someone read or answered it.
-    3. Review `content.transcript` for Call or Chat. As in Tremi activity, consecutive
-       messages from one speaker can form a single turn. Tool entries are excluded.
-       Call offsets are seconds into the mixed recording and default to zero when missing.
-       Chat timestamps mark the first message in a turn, when available.
-    4. Request `include_recording=true` on a Call detail to obtain its stored mixed link when
-       available. The equivalent MCP argument exposes the link to the requesting client.
-       Treat it as sensitive. Load it directly and send no Tremi API key to the media host.
-       Seek only when the turn has a valid start, including zero. Keep the text available if
-       playback fails. Stored links can expire or point to deleted media, and a link already
-       disclosed may remain usable after key revocation. A detail read does not refresh it.
-    5. If `analysis` is present, read [run analysis](#tag/runs/operation/runs_analysis_retrieve)
-       and select `result_id`. It identifies the associated attempt and shows permitted
-       original observations, current corrections, merged findings and computed results.
-       Corrections can postdate rule execution.
-
-    Content can be unavailable when audio or dialogue was not captured or provider storage
-    settings restrict it. Hosted sensitive-value display settings do not control authorized
-    communication evidence reads. The separate run-analysis endpoint applies its own field
-    masking. A finding can identify the associated attempt without identifying a specific sentence.
+  description: A communication record identifies one call, AI text conversation, SMS
+    or email, including a specific retry or a standalone inbound record. Find its
+    ID in [dispatch history](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_dispatches_list)
+    or [run analysis](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_analysis_retrieve).
+    [Read the exact attempt](https://app.tremi.ai/api/public/v1/#tag/communication-records/operation/communication_records_retrieve)
+    and [interpret its provider evidence and outcomes](https://app.tremi.ai/api/public/v1/guides/communication-outcomes/).
 - name: configured-capabilities
   x-displayName: Configured Capabilities
-  description: |-
-    A configured capability combines a specific action or trigger with an
-    authorized connection and the settings it needs. For example, an action can be configured to
-    send a message to a particular team channel, then reused in automations.
-
-    [Find the component and its settings](#tag/capabilities), then
-    [create a configured capability](#tag/configured-capabilities/operation/configured_capabilities_create).
-    Keep its ID and [review its current settings](#tag/configured-capabilities/operation/configured_capabilities_retrieve)
-    before [deploying it](#tag/configured-capabilities/operation/configured_capabilities_deploy_create).
-    Pass the reviewed version as `expected_version` if you want Tremi to reject deployment when
-    the settings have changed in the meantime. Use its ID when an automation or recipe asks for
-    a configured capability.
-
-    Before mapping workflow inputs to a configured action, [read the saved capability](#tag/configured-capabilities/operation/configured_capabilities_retrieve)
-    with `include_input_contract=true`. This also works as an MCP tool argument. Tremi resolves
-    the fields for the exact saved component, including fields added by saved Pipedream selections
-    such as a spreadsheet or worksheet. Use the returned keys and value types in `input_mapping`.
-    Use `required`, `has_saved_value` and `has_default` to tell which properties still need a
-    value. If discovery returns 503, retry the lookup. A temporary discovery warning on automation
-    validation is advisory.
+  description: A configured capability combines a reusable action or trigger with
+    its version, authorized account and property values. [Read the saved capability
+    and its input contract](https://app.tremi.ai/api/public/v1/#tag/configured-capabilities/operation/configured_capabilities_retrieve)
+    before mapping its inputs or [deploying the settings](https://app.tremi.ai/api/public/v1/#tag/configured-capabilities/operation/configured_capabilities_deploy_create).
+    [Set up a provider capability](https://app.tremi.ai/api/public/v1/guides/connect-providers/).
 - name: connections
   x-displayName: Connections
-  description: |-
-    A connection represents an app account authorized for your organization.
-    For example, connect a team account before configuring an action that writes to a channel in
-    that account.
-
-    [List connections](#tag/connections/operation/connections_list) to find a reusable account.
-    [Read a connection](#tag/connections/operation/connections_retrieve) to check its app and status.
-    Keep its ID for deployment and setup options.
-
-    ### Set up a connection you manage
-
-    1. [Create a pending connection](#tag/connections/operation/connections_create) with its provider and non-secret setup.
-    2. [Set the credential](#tag/connections/operation/connections_secret_update).
-       Send the provider-issued value in the write-only `secret` field.
-       Repeat the same request to retry safely. A different credential keeps the connection ID
-       and returns it to pending until revalidated. Restore archived connections in the dashboard.
-    3. [Validate the connection](#tag/connections/operation/connections_validate_create).
-       Use the connection when its status is `active`. A rejected provider check returns `error`
-       with an error code. Discover imported resources with
-       [setup options](#tag/automations/operation/automations_setup_options_create).
-
-    | Provider | Setup and next step |
-    | --- | --- |
-    | Autotask | Set `external_account_id` to the API user and `external_app_key` to the tracking identifier. Supply `config.api_root_url` and `config.api_config`, then set the API user's secret and validate. [Find and configure a compatible capability](#tag/capabilities). |
-    | HTTP | Supply `config.origin` as an HTTPS origin. Choose `mode` of `bearer`, `basic` with `username`, or `api_key` with `name` and optional `placement` of `header` or `query`. Send the matching credential. Validation checks saved settings locally. Use its connection ID when configuring the HTTP request capability. |
-    | Retell | Create the named connection, set the Retell API key, and validate to import eligible numbers. Request setup options for `phone_number`, `retell_agent`, and `retell_version`, binding the connection and agent slots as needed. Use the returned `webhook_url` for incoming provider events. |
-    | SendGrid | Create the named connection, set a SendGrid API key, and validate to import verified senders. Use setup options with an `email` slot to choose the sender. |
-    | Twilio | Set `external_account_id` to the Account SID and save its Auth Token. Validation imports eligible SMS numbers. Use setup options with a `phone_number` or `sender` slot and the `message` channel. Set the incoming messaging webhook to the returned `webhook_url`. |
-    | Pipedream | [Create a Connect link](#tag/pipedream/operation/pipedream_connect_token_create), then let the account owner sign in. Keep the verified connection from the session and [configure its capabilities](#tag/capabilities). |
-
-    For example, after validating a SendGrid connection, find its verified email addresses with
-    [setup options](#tag/automations/operation/automations_setup_options_create). Use the saved
-    connection ID in `bindings`:
-
-    ```json
-    {
-      "slot": {"key": "sender", "label": "Sender", "kind": "email", "provider": "sendgrid", "connection_slot": "account"},
-      "bindings": {"account": "<connection_id>"}
-    }
-    ```
+  description: A connection gives Tremi authorized access to a provider account. [List
+    connections](https://app.tremi.ai/api/public/v1/#tag/connections/operation/connections_list)
+    to reuse an account or [read a connection's status](https://app.tremi.ai/api/public/v1/#tag/connections/operation/connections_retrieve)
+    before using its ID in a capability or setup request. [Connect and validate an
+    account](https://app.tremi.ai/api/public/v1/guides/connect-providers/).
 - name: organization
   x-displayName: Organization
-  description: |-
-    [Get your organization](#tag/organization/operation/organization_retrieve)
-    to confirm which workspace owns the API key and review the key's scope and expiration.
-    An expiration of null means the key has no scheduled expiry. The environment describes the
-    deployment that handled the request. To link to an automation in Tremi, append
-    `/automations/{id}` to `environment.app_url` using the automation's ID. Other API calls and
-    event subscriptions authenticate independently, so you can call this endpoint when you need these details.
+  description: '[Get your organization](https://app.tremi.ai/api/public/v1/#tag/organization/operation/organization_retrieve)
+    to confirm the workspace, key scope and expiration. An expiration of null means
+    no scheduled expiry. Append `/automations/{id}` to `environment.app_url` to open
+    an automation in Tremi. [Make your first request](https://app.tremi.ai/api/public/v1/guides/first-request/).'
 - name: pipedream
   x-displayName: Pipedream
-  description: |-
-    Use Pipedream Connect to let an account owner authorize an app for Tremi.
-    Use this flow when your integration needs an account that your organization has not connected yet.
-
-    ### Authorize an account
-
-    1. [List apps you can connect](#tag/pipedream/operation/pipedream_apps_catalog_retrieve)
-       and choose the app key. [Create a sign-in link](#tag/pipedream/operation/pipedream_connect_token_create)
-       with that key. For example, if the catalog gives you `slack_v2`, send
-       `{"app_key": "slack_v2"}`.
-    2. Store the session ID and have the account owner open the returned Connect link. Treat the
-       sign-in session as short-lived. Start a new one if it expires.
-    3. [Check the session](#tag/pipedream/operation/pipedream_connect_sessions_retrieve) with the
-       same organization key. When the status is `connected`, keep the returned connection ID.
-       If your integration receives the provider account ID from the authorized flow, it can
-       [sync the account](#tag/pipedream/operation/pipedream_accounts_sync_create) for that session.
-    4. Use the connection to [find and configure an action or trigger](#tag/capabilities).
+  description: Pipedream Connect lets the account owner authorize a provider app for
+    Tremi. [Create a sign-in link](https://app.tremi.ai/api/public/v1/#tag/pipedream/operation/pipedream_connect_token_create)
+    and [check its session](https://app.tremi.ai/api/public/v1/#tag/pipedream/operation/pipedream_connect_sessions_retrieve)
+    for the resulting connection ID. [Authorize an account and configure its capabilities](https://app.tremi.ai/api/public/v1/guides/connect-providers/).
 - name: recipes
   x-displayName: Recipes
-  description: |-
-    A recipe is a published starting point for a new automation. It can include
-    slots where you choose organization resources, such as a connection or configured capability.
-
-    [Browse recipes](#tag/recipes/operation/strategy_recipe_list) and
-    [read one](#tag/recipes/operation/strategy_recipe_retrieve) to get its key, version, and slots.
-    [Find compatible resources](#tag/recipes/operation/recipes_slot_options_create) for a slot, then
-    [preview the draft](#tag/recipes/operation/recipes_prepare_create) to check the resulting config
-    and setup issues. [Create a draft from the recipe](#tag/recipes/operation/recipes_create) to
-    save an independent automation your organization can edit and publish.
+  description: A recipe is a published template for a new automation. [Read its version
+    and slots](https://app.tremi.ai/api/public/v1/#tag/recipes/operation/strategy_recipe_retrieve),
+    [preview the draft](https://app.tremi.ai/api/public/v1/#tag/recipes/operation/recipes_prepare_create)
+    with your organization's resources, then [create an independent draft](https://app.tremi.ai/api/public/v1/#tag/recipes/operation/recipes_create).
+    [Publish the resulting draft](https://app.tremi.ai/api/public/v1/guides/publish-a-draft/).
 - name: run-groups
   x-displayName: Run Groups
-  description: |-
-    A run group tracks the runs accepted from one batch. Use it when you need
-    to apply the same enabled automation to many rows, each with its own input values.
-
-    ### Validate, submit, and follow a batch
-
-    1. Pick the automation's published version. Give each row a unique `row_id` and `position`.
-       For example, you can validate a one-row batch for version 2 of an email automation with:
-
-        ```json
-        {
-          "automation_version": 2,
-          "timezone": "America/Los_Angeles",
-          "spacing": {"mode": "normal"},
-          "metadata": {"campaign_id": "campaign-04"},
-          "rows": [{"row_id": "customer-01", "position": 0, "inputs": {"email": "pat@example.com"}, "metadata": {"external_id": "0012"}}]
-        }
-        ```
-
-    2. [Validate the batch](#tag/automations/operation/automations_bulk_runs_validate_create)
-       to preview effective schedules and find errors before creating runs.
-    3. [Submit the batch](#tag/automations/operation/automations_bulk_runs_create) with an
-       `Idempotency-Key` header. Keep the group ID and row-to-run IDs from the receipt.
-       If the response is lost, retry the same body with the same key to get the original receipt.
-    4. [Check group status](#tag/run-groups/operation/run_groups_retrieve) or
-       [look up accepted rows](#tag/run-groups/operation/run_groups_rows_list) to follow individual
-       outcomes. Group controls let you pause, resume, or cancel eligible runs. Operations on
-       completed or otherwise ineligible runs may leave those runs as they are.
-
-    Group metadata belongs to the batch. Each row can save its own metadata on the accepted run.
-    [Update group metadata](#tag/run-groups/operation/run_groups_metadata_partial_update) at any
-    stage. PATCH replaces the complete value of each supplied key and preserves other keys.
-    To [filter groups](#tag/run-groups/operation/run_groups_list), send the URL-encoded JSON object `{"campaign_id":"campaign-04"}` in `metadata` to find the batch by its external reference.
+  description: A run group tracks runs admitted from one batch. [Read group progress](https://app.tremi.ai/api/public/v1/#tag/run-groups/operation/run_groups_retrieve),
+    [look up the accepted rows](https://app.tremi.ai/api/public/v1/#tag/run-groups/operation/run_groups_rows_list)
+    or [update the batch's own metadata](https://app.tremi.ai/api/public/v1/#tag/run-groups/operation/run_groups_metadata_partial_update).
+    [Validate and submit a batch safely](https://app.tremi.ai/api/public/v1/guides/submit-a-batch/)
+    or [monitor current results](https://app.tremi.ai/api/public/v1/guides/monitor-a-batch/).
 - name: runs
   x-displayName: Runs
-  description: |-
-    A run is one execution of an automation. Use the run ID from a submission
-    receipt to check its progress, review its analysis, and inspect any actions it performed.
-
-    [Start a run](#tag/automations/operation/automations_runs_create) on an enabled automation or
-    [find existing runs](#tag/runs/operation/runs_list). Follow
-    [the run status](#tag/runs/operation/runs_retrieve) as Tremi processes the work. When review is
-    available, [read its analysis](#tag/runs/operation/runs_analysis_retrieve), make any required
-    [corrections](#tag/runs/operation/runs_analysis_partial_update), and use the
-    [review acknowledgment](#tag/runs/operation/runs_acknowledge_create) or
-    [resume control](#tag/runs/operation/runs_resume_review_create) appropriate to its state.
-    [List its outreach dispatches](#tag/runs/operation/runs_dispatches_list) to see scheduled
-    steps and past attempts. Follow the `communication_record_url` to read a transcript or
-    the actual content of a sent message. The [action list](#tag/runs/operation/runs_actions_list)
-    shows separately tracked follow-up work.
-
-    Use the run's `id` in Automation API requests. When present, `communication_run` identifies
-    the linked run in hosted Tremi. Viewing it there requires signing in to an account with
-    access to that organization.
-
-    ### Track external processing
-
-    1. [Start a run](#tag/automations/operation/automations_runs_create) with caller-chosen metadata,
-       for example `{"source":{"record_id":"0012"}}`.
-    2. After saving the results to the destination, [update the run metadata](#tag/runs/operation/runs_metadata_partial_update)
-       with a body such as `{"metadata":{"reviewed":true,"tags":["follow-up"]}}`.
-    3. [Find runs](#tag/runs/operation/runs_list) using `metadata` with the JSON object
-       `{"source":{"record_id":"0012"},"reviewed":true}`. URL-encode this value in HTTP requests.
-       A string such as `"0012"` matches that exact string, including its leading zeros.
-
-    These are example keys. Callers decide what each key means. A run's metadata can change
-    after submission. An exact submission retry returns the original metadata in the receipt.
-    List and detail return the current metadata.
+  description: A run is one execution of an automation. [Find a run](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_list)
+    or use the ID from a submission receipt to [read progress](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_retrieve),
+    [read analysis](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_analysis_retrieve)
+    and [inspect actions](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_actions_list).
+    [Update caller-owned metadata](https://app.tremi.ai/api/public/v1/#tag/runs/operation/runs_metadata_partial_update)
+    to [track external work](https://app.tremi.ai/api/public/v1/guides/metadata/).

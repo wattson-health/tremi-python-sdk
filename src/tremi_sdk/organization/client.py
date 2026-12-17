@@ -52,7 +52,7 @@ class OrganizationClient(BaseService):
         self, *, request_options: Optional[RequestOptions] = None
     ) -> PublicOrganization:
         """
-        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
+        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use `environment.app_url` as the base for Tremi dashboard links. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
 
         Minimum key scope is **Read**.
 
@@ -148,7 +148,7 @@ class AsyncOrganizationClient(OrganizationClient):
         self, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicOrganization]:  # type: ignore[override]
         """
-        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
+        Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use `environment.app_url` as the base for Tremi dashboard links. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
 
         Minimum key scope is **Read**.
 

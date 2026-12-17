@@ -6,13 +6,13 @@ from .utils.base_model import BaseModel
 
 
 class PublicActionSkipControls(BaseModel):
-    """Describe skip eligibility and the required optimistic token.
+    """Show whether the action can be skipped and which version to review.
 
     :param can_skip: Whether this particular action is eligible to be skipped with the displayed evidence.
     :type can_skip: bool
-    :param unavailable_reason: Reason options or captured values could not be loaded.
+    :param unavailable_reason: Why the action cannot be skipped, or blank if no reason is available.
     :type unavailable_reason: str
-    :param action_version: Version of the execution evidence reviewed by the caller. Use it to guard action changes.
+    :param action_version: Current action version. Copy it into observed_action_version when requesting a skip.
     :type action_version: str
     """
 
@@ -20,8 +20,8 @@ class PublicActionSkipControls(BaseModel):
         description="Whether this particular action is eligible to be skipped with the displayed evidence."
     )
     unavailable_reason: str = Field(
-        description="Reason options or captured values could not be loaded."
+        description="Why the action cannot be skipped, or blank if no reason is available."
     )
     action_version: str = Field(
-        description="Version of the execution evidence reviewed by the caller. Use it to guard action changes."
+        description="Current action version. Copy it into observed_action_version when requesting a skip."
     )
