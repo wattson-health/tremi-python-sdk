@@ -11,7 +11,7 @@ Use the sync or async Python client to build automations, start runs, and track 
 
 **[Download Python wheel (v0.1.0)](https://github.com/wattson-health/tremi-python-sdk/releases/download/v0.1.0/tremi_sdk-0.1.0-py3-none-any.whl)** · [All releases](https://github.com/wattson-health/tremi-python-sdk/releases)
 
-Requires Python 3.11 or later. While this repository is private, sign in to GitHub with repository access to download the wheel.
+Requires Python 3.11 or later.
 
 [Automation API](https://app.tremi.ai/api/public/v1/) · [SDK method reference](reference.md)
 
@@ -55,4 +55,4 @@ To read the run's status, pass the returned ID as `run_id` to `client.runs.retri
 
 The SDK source includes [resource event streams](reference.md#resource-events). These streams are unreleased. With v0.1.0, read run status and other resource changes through the REST methods.
 
-[Apache 2.0 license](LICENSE) · [Maintainer build notes](MAINTAINERS.md)
+[Apache 2.0 license](LICENSE)
