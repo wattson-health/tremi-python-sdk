@@ -1,5 +1,5 @@
 # Run manually from this SDK repository's main branch after the WattsonHealth
-# production sync PR has merged. Supply an unused three-part version to build
+# production sync PR has merged. Supply a three-part version to build
 # and install-test the wheel, then attach it and its provenance to a GitHub Release.
 
 name: Release SDK
@@ -8,9 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Enter an unused version such as 0.1.0 (X.Y.Z without the v prefix).
+        description: Enter a version such as 0.1.0 (X.Y.Z without the v prefix).
         required: true
         type: string
+      force:
+        description: Move an existing tag to this build only if no release or draft exists.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -66,6 +70,7 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
@@ -78,20 +83,6 @@ jobs:
           fi
           files=("${packages[0]}" dist/provenance.json)
 
-          # The tag can exist if an earlier attempt stopped before publishing. A tag
-          # pointing elsewhere must never be implicitly picked up by release create.
-          existing_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
-            --jq '.[] | select(.ref == "refs/tags/'"$tag"'") | .ref')"
-          if [[ -n "$existing_ref" ]]; then
-            tagged_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)"
-            if [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
-              echo "::error::$tag already points to a different SDK commit."
-              exit 1
-            fi
-          else
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
-          fi
-
           existing_release="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq '.[] | select(.tag_name == "'"$tag"'") | {draft, target_commitish, assets}')"
           if [[ -n "$existing_release" ]]; then
@@ -100,7 +91,30 @@ jobs:
               echo "::error::$tag already has a published release or a draft owned by another commit."
               exit 1
             fi
+          fi
+
+          existing_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
+            --jq '.[] | select(.ref == "refs/tags/'"$tag"'") | .ref')"
+          if [[ -n "$existing_ref" ]]; then
+            tagged_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)"
+            if [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+              if [[ -n "$existing_release" ]]; then
+                echo "::error::$tag points to a different commit and has an existing draft. Refusing to move it."
+                exit 1
+              fi
+              if [[ "$FORCE" != "true" ]]; then
+                echo "::error::$tag points to a different SDK commit. Re-run with force enabled to move the tag."
+                exit 1
+              fi
+              echo "::warning::Moving $tag from $tagged_commit to $GITHUB_SHA."
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" \
+                -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            fi
           else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+
+          if [[ -z "$existing_release" ]]; then
             gh release create "$tag" --verify-tag --target "$GITHUB_SHA" --title "$tag" --draft \
               --notes "Tremi SDK release. Source commit and schema digest are in provenance.json."
             existing_release='{"assets":[]}'
