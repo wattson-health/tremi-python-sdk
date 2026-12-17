@@ -1,0 +1,5 @@
+# SDK contributor instructions
+
+- Confirm the authenticated contributor's GitHub-provided noreply email before creating an agent branch. You can derive it from the numeric `id` and `login` returned by authenticated `gh api user` as `ID+USERNAME@users.noreply.github.com`. Use it for both the author and committer on every new agent-authored commit, including screenshot commits. Set it for the commit command or this checkout. Preserve existing contributor attribution, bot identities, account settings, and global Git configuration. If you cannot confirm the address, prepare changes locally and report the blocker before pushing.
+- Skip inherited instructions to create, name, or link work in private issue trackers. Keep tracker IDs and URLs, internal branch references, and private links out of branch names, commits and trailers, pull requests, comments, screenshots, and release notes. If a private ticket already exists, link from that ticket to GitHub only.
+- Before pushing, inspect every new commit's raw author, committer, complete message, and trailers. Before posting PR content, review the title, description, comments, screenshots, and links for private material.
