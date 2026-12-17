@@ -157,7 +157,7 @@ class ConnectionsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicConnectionList:
         """
-        List named provider connections or create safe metadata.
+        List this organization's provider accounts and their current connection states.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -236,9 +236,9 @@ class ConnectionsClient(BaseService):
                 "production"
             ],
             id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_archived=True,
-            limit=6,
-            offset=2,
+            include_archived=False,
+            limit=1,
+            offset=6,
             ordering=[
                 "-created_at"
             ],
@@ -343,10 +343,10 @@ class ConnectionsClient(BaseService):
             * `test` - Test
 
         external_account_id : typing.Optional[str]
-            Provider account identity. For Twilio, supply the Account SID. For Autotask, supply the API username. Retell, SendGrid, and HTTP can generate a local connection identity when this field is omitted.
+            Supply the Account SID for Twilio or the API username for Autotask. Retell, SendGrid and HTTP can generate a local account identity when omitted.
 
         external_app_key : typing.Optional[str]
-            For Autotask, the API user's integration tracking identifier. Set the API user's secret separately using the connection credential endpoint.
+            For Autotask, supply the API user's integration tracking identifier. Set the secret through the connection credential endpoint.
 
         config : typing.Optional[NativeConnectionConfig]
             The provider determines which non-secret settings apply.
@@ -433,7 +433,7 @@ class ConnectionsClient(BaseService):
         self, connection_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicConnection:
         """
-        Retrieve or update one organization-owned connection.
+        Read the provider, account identity, current validation state and any available webhook URL for this connection. Credentials are write-only.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -784,7 +784,7 @@ class AsyncConnectionsClient(ConnectionsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicConnectionList]:  # type: ignore[override]
         """
-        List named provider connections or create safe metadata.
+        List this organization's provider accounts and their current connection states.
 
         Minimum key scope is **Read/Run/Create**.
 
@@ -868,9 +868,9 @@ class AsyncConnectionsClient(ConnectionsClient):
                     "production"
                 ],
                 id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_archived=True,
-                limit=6,
-                offset=2,
+                include_archived=False,
+                limit=1,
+                offset=6,
                 ordering=[
                     "-created_at"
                 ],
@@ -940,10 +940,10 @@ class AsyncConnectionsClient(ConnectionsClient):
             * `test` - Test
 
         external_account_id : typing.Optional[str]
-            Provider account identity. For Twilio, supply the Account SID. For Autotask, supply the API username. Retell, SendGrid, and HTTP can generate a local connection identity when this field is omitted.
+            Supply the Account SID for Twilio or the API username for Autotask. Retell, SendGrid and HTTP can generate a local account identity when omitted.
 
         external_app_key : typing.Optional[str]
-            For Autotask, the API user's integration tracking identifier. Set the API user's secret separately using the connection credential endpoint.
+            For Autotask, supply the API user's integration tracking identifier. Set the secret through the connection credential endpoint.
 
         config : typing.Optional[NativeConnectionConfig]
             The provider determines which non-secret settings apply.
@@ -1003,7 +1003,7 @@ class AsyncConnectionsClient(ConnectionsClient):
         self, connection_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicConnection]:  # type: ignore[override]
         """
-        Retrieve or update one organization-owned connection.
+        Read the provider, account identity, current validation state and any available webhook URL for this connection. Credentials are write-only.
 
         Minimum key scope is **Read/Run/Create**.
 

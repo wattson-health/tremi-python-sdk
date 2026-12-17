@@ -1,3 +1,5 @@
+from .automations_list_request_ordering import AutomationsListRequestOrdering
+from .automations_list_bad_request_response import AutomationsListBadRequestResponse
 from .automations_list_forbidden_response import AutomationsListForbiddenResponse
 from .automations_create_bad_request_response import AutomationsCreateBadRequestResponse
 from .automations_create_forbidden_response import AutomationsCreateForbiddenResponse
@@ -61,6 +63,12 @@ from .automations_enable_create_bad_request_response import (
 from .automations_enable_create_forbidden_response import (
     AutomationsEnableCreateForbiddenResponse,
 )
+from .automations_metadata_partial_update_bad_request_response import (
+    AutomationsMetadataPartialUpdateBadRequestResponse,
+)
+from .automations_metadata_partial_update_forbidden_response import (
+    AutomationsMetadataPartialUpdateForbiddenResponse,
+)
 from .automations_runs_create_bad_request_response import (
     AutomationsRunsCreateBadRequestResponse,
 )
@@ -81,6 +89,8 @@ from .automations_validate_create_forbidden_response import (
 )
 
 __all__ = [
+    "AutomationsListRequestOrdering",
+    "AutomationsListBadRequestResponse",
     "AutomationsListForbiddenResponse",
     "AutomationsCreateBadRequestResponse",
     "AutomationsCreateForbiddenResponse",
@@ -104,6 +114,8 @@ __all__ = [
     "AutomationsDisableCreateForbiddenResponse",
     "AutomationsEnableCreateBadRequestResponse",
     "AutomationsEnableCreateForbiddenResponse",
+    "AutomationsMetadataPartialUpdateBadRequestResponse",
+    "AutomationsMetadataPartialUpdateForbiddenResponse",
     "AutomationsRunsCreateBadRequestResponse",
     "AutomationsRunsCreateForbiddenResponse",
     "AutomationsSetupOptionsCreateBadRequestResponse",

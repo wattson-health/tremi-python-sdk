@@ -15,7 +15,7 @@ class StrategyRunMetadataSourceSchema(BaseModel):
 
     :param type: Select caller-supplied run metadata for a contact fallback or automation badge.
     :type type: StrategyRunMetadataSourceSchemaType
-    :param metadata_key: Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without NUL. A missing or blank value is skipped.
+    :param metadata_key: Exact, case-sensitive top-level key in this run's metadata. Choose a nonblank key without NUL. Missing, blank and non-string values are skipped.
     :type metadata_key: str
     """
 
@@ -24,5 +24,5 @@ class StrategyRunMetadataSourceSchema(BaseModel):
         description="Select caller-supplied run metadata for a contact fallback or automation badge.",
     )
     metadata_key: str = Field(
-        description="Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without NUL. A missing or blank value is skipped."
+        description="Exact, case-sensitive top-level key in this run's metadata. Choose a nonblank key without NUL. Missing, blank and non-string values are skipped."
     )

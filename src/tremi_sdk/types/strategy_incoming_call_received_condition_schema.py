@@ -12,18 +12,19 @@ StrategyIncomingCallReceivedConditionSchemaType = typing.Union[
 
 
 class StrategyIncomingCallReceivedConditionSchema(BaseModel):
-    """Stop all remaining outreach when a correlated incoming call starts. Only pursuit stop rules may use this condition. Optional ``step_keys`` select earlier Call or Chat attempts that establish the customer, receiving number and Retell account. They do not restrict which remaining channels are stopped.
+    """Stop pursuit on a correlated incoming Call after eligible Call, Chat or SMS outreach. Only pursuit stop rules may use this condition. Optional ``step_keys`` select earlier Call, Chat or message steps that establish the matching number pair. All remaining outreach channels then stop independently of the selected filter.
 
-    :param type: Condition discriminator. Always `call_answered`., defaults to None
+    :param type: Condition discriminator. Always `incoming_call_received`., defaults to None
     :type type: StrategyIncomingCallReceivedConditionSchemaType, optional
-    :param step_keys: Configured outreach steps to which this condition applies., defaults to None
+    :param step_keys: Optional earlier Call, Chat or message step keys that establish prior outreach on the matching number pair., defaults to None
     :type step_keys: List[str], optional
     """
 
     type: Optional[StrategyIncomingCallReceivedConditionSchemaType] = Field(
-        default=None, description="Condition discriminator. Always `call_answered`."
+        default=None,
+        description="Condition discriminator. Always `incoming_call_received`.",
     )
     step_keys: Optional[List[str]] = Field(
         default=None,
-        description="Configured outreach steps to which this condition applies.",
+        description="Optional earlier Call, Chat or message step keys that establish prior outreach on the matching number pair.",
     )

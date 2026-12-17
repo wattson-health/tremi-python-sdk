@@ -9,21 +9,12 @@ from pydantic import TypeAdapter
 from .utils.base_model import BaseModel
 from .strategy_completion_timeout_schema import StrategyCompletionTimeoutSchema
 from .strategy_call_answered_condition_schema import StrategyCallAnsweredConditionSchema
-from .strategy_sms_reply_received_condition_schema import (
-    StrategySmsReplyReceivedConditionSchema,
-)
 from .strategy_reached_voicemail_condition_schema import (
     StrategyReachedVoicemailConditionSchema,
 )
 from .strategy_chat_ended_condition_schema import StrategyChatEndedConditionSchema
 from .strategy_user_responded_condition_schema import (
     StrategyUserRespondedConditionSchema,
-)
-from .strategy_incoming_chat_received_condition_schema import (
-    StrategyIncomingChatReceivedConditionSchema,
-)
-from .strategy_incoming_call_received_condition_schema import (
-    StrategyIncomingCallReceivedConditionSchema,
 )
 from .strategy_analysis_parameter_condition_schema import (
     StrategyAnalysisParameterConditionSchema,
@@ -33,13 +24,6 @@ from .draft_external_event_condition import DraftExternalEventCondition
 
 # fernMode variant type for a shared-component member of DraftCompletionConditionsItem
 class DraftCompletionConditionsItem_CallAnswered(StrategyCallAnsweredConditionSchema):
-    pass
-
-
-# fernMode variant type for a shared-component member of DraftCompletionConditionsItem
-class DraftCompletionConditionsItem_SmsReplyReceived(
-    StrategySmsReplyReceivedConditionSchema
-):
     pass
 
 
@@ -61,20 +45,6 @@ class DraftCompletionConditionsItem_UserResponded(StrategyUserRespondedCondition
 
 
 # fernMode variant type for a shared-component member of DraftCompletionConditionsItem
-class DraftCompletionConditionsItem_IncomingChatReceived(
-    StrategyIncomingChatReceivedConditionSchema
-):
-    pass
-
-
-# fernMode variant type for a shared-component member of DraftCompletionConditionsItem
-class DraftCompletionConditionsItem_IncomingCallReceived(
-    StrategyIncomingCallReceivedConditionSchema
-):
-    pass
-
-
-# fernMode variant type for a shared-component member of DraftCompletionConditionsItem
 class DraftCompletionConditionsItem_AnalysisParameter(
     StrategyAnalysisParameterConditionSchema
 ):
@@ -90,12 +60,9 @@ class DraftCompletionConditionsItem_ExternalEvent(DraftExternalEventCondition):
 # Pydantic will attempt to validate against each type in order
 DraftCompletionConditionsItem = Union[
     StrategyCallAnsweredConditionSchema,
-    StrategySmsReplyReceivedConditionSchema,
     StrategyReachedVoicemailConditionSchema,
     StrategyChatEndedConditionSchema,
     StrategyUserRespondedConditionSchema,
-    StrategyIncomingChatReceivedConditionSchema,
-    StrategyIncomingCallReceivedConditionSchema,
     StrategyAnalysisParameterConditionSchema,
     DraftExternalEventCondition,
 ]
@@ -109,17 +76,17 @@ DraftCompletionConditionsItem_adapter = TypeAdapter(DraftCompletionConditionsIte
 class DraftCompletion(BaseModel):
     """Preserve completion conditions and their existing timeout rules.
 
-    :param conditions: Native or external conditions combined with OR semantics., defaults to None
+    :param conditions: Any one supported condition completes the objective. With no completion conditions, completion follows the pursuit outcome. Tremi checks completion before pursuit stop. SMS replies and incoming receipts belong in pursuit stop., defaults to None
     :type conditions: List[DraftCompletionConditionsItem], optional
-    :param timeout: Maximum time the workflow will wait for its completion condition., defaults to None
+    :param timeout: Optional time limit for reaching the objective. Without an explicit completion rule, the pursuit outcome determines completion. Native conditions can remain unsatisfied at exhaustion. Configured external events can arrive after outreach ends., defaults to None
     :type timeout: StrategyCompletionTimeoutSchema, optional
     """
 
     conditions: Optional[List[DraftCompletionConditionsItem]] = Field(
         default=None,
-        description="Native or external conditions combined with OR semantics.",
+        description="Any one supported condition completes the objective. With no completion conditions, completion follows the pursuit outcome. Tremi checks completion before pursuit stop. SMS replies and incoming receipts belong in pursuit stop.",
     )
     timeout: Optional[StrategyCompletionTimeoutSchema] = Field(
         default=None,
-        description="Maximum time the workflow will wait for its completion condition.",
+        description="Optional time limit for reaching the objective. Without an explicit completion rule, the pursuit outcome determines completion. Native conditions can remain unsatisfied at exhaustion. Configured external events can arrive after outreach ends.",
     )

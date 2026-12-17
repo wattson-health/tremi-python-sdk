@@ -5,9 +5,7 @@ from typing import Any
 from typing import Dict
 from .utils.base_model import BaseModel
 from .public_configured_capability_kind_enum import PublicConfiguredCapabilityKindEnum
-from .public_configured_capability_status_enum import (
-    PublicConfiguredCapabilityStatusEnum,
-)
+from .status815enum import Status815Enum
 
 
 class PublicConfiguredCapability(BaseModel):
@@ -26,7 +24,7 @@ class PublicConfiguredCapability(BaseModel):
     :param kind: * `event` - Event * `action` - Action
     :type kind: PublicConfiguredCapabilityKindEnum
     :param status: * `draft` - Draft * `active` - Active * `disabled` - Disabled * `archived` - Archived
-    :type status: PublicConfiguredCapabilityStatusEnum
+    :type status: Status815Enum
     :param version: Monotonic provider-configuration version managed by the model manager., defaults to None
     :type version: int, optional
     :param app_key: Provider-stable application identifier.
@@ -69,7 +67,7 @@ class PublicConfiguredCapability(BaseModel):
     kind: PublicConfiguredCapabilityKindEnum = Field(
         description="* `event` - Event * `action` - Action"
     )
-    status: PublicConfiguredCapabilityStatusEnum = Field(
+    status: Status815Enum = Field(
         description="* `draft` - Draft * `active` - Active * `disabled` - Disabled * `archived` - Archived"
     )
     version: Optional[int] = Field(

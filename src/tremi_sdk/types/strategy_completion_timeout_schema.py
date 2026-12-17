@@ -16,7 +16,7 @@ class StrategyCompletionTimeoutSchema(BaseModel):
 
     :param name: Display name used to identify the selected resource to a person., defaults to None
     :type name: StrategyCompletionTimeoutSchemaName, optional
-    :param value: Maximum duration before the run times out, expressed in the supplied unit.
+    :param value: Maximum duration before the run times out, in the supplied unit. Counts from acceptance or from the effective first dispatch time if the run is scheduled.
     :type value: int
     :param unit: unit, defaults to None
     :type unit: TimeUnitEnum, optional
@@ -27,6 +27,6 @@ class StrategyCompletionTimeoutSchema(BaseModel):
         description="Display name used to identify the selected resource to a person.",
     )
     value: int = Field(
-        description="Maximum duration before the run times out, expressed in the supplied unit."
+        description="Maximum duration before the run times out, in the supplied unit. Counts from acceptance or from the effective first dispatch time if the run is scheduled."
     )
     unit: Optional[TimeUnitEnum] = Field(default=None)

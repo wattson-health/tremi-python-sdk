@@ -6,6 +6,7 @@ from typing import Any
 from typing import Dict
 from .utils.base_model import BaseModel
 from .strategy_activation_dependency import StrategyActivationDependency
+from .strategy_validation_warning import StrategyValidationWarning
 
 
 class StrategyActivationPreflight(BaseModel):
@@ -19,6 +20,8 @@ class StrategyActivationPreflight(BaseModel):
     :type issues: List[Dict[str, str]]
     :param dependencies: Saved resources this operation must check before it can succeed.
     :type dependencies: List[StrategyActivationDependency]
+    :param warnings: Local findings for this exact configuration. Blocking warnings also appear in issues.
+    :type warnings: List[StrategyValidationWarning]
     """
 
     version: int = Field(
@@ -33,4 +36,7 @@ class StrategyActivationPreflight(BaseModel):
     )
     dependencies: List[StrategyActivationDependency] = Field(
         description="Saved resources this operation must check before it can succeed."
+    )
+    warnings: List[StrategyValidationWarning] = Field(
+        description="Local findings for this exact configuration. Blocking warnings also appear in issues."
     )

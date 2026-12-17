@@ -10,9 +10,9 @@ from .utils.base_model import BaseModel
 class BulkRunRow(BaseModel):
     """Mapped cells and stable source position, independent of table sorting.
 
-    :param row_id: Caller-provided row identifier used to map the input row back to its run.
+    :param row_id: Caller-provided identifier unique within the batch. Map this value to the run ID in the receipt.
     :type row_id: str
-    :param position: Zero-based position of this row in the original source order.
+    :param position: Unique source position within this batch. Tremi sorts rows by this value before planning the schedule. Positions need not be consecutive.
     :type position: int
     :param selected: Whether to include this row in validation and batch acceptance., defaults to None
     :type selected: bool, optional
@@ -20,15 +20,15 @@ class BulkRunRow(BaseModel):
     :type inputs: Dict[str, Any]
     :param metadata: Caller-chosen keys and JSON values to store on the run created for this selected row. Use these to associate the run with an external record., defaults to None
     :type metadata: Dict[str, Any], optional
-    :param scheduled_at: Caller-requested start time, before adjustments for configured hours., defaults to None
+    :param scheduled_at: Optional requested start time. Null, blank and omission leave the row without an explicit time. Use an explicit UTC offset on a local time skipped or repeated during a daylight saving transition., defaults to None
     :type scheduled_at: str, optional
     """
 
     row_id: str = Field(
-        description="Caller-provided row identifier used to map the input row back to its run."
+        description="Caller-provided identifier unique within the batch. Map this value to the run ID in the receipt."
     )
     position: int = Field(
-        description="Zero-based position of this row in the original source order."
+        description="Unique source position within this batch. Tremi sorts rows by this value before planning the schedule. Positions need not be consecutive."
     )
     selected: Optional[bool] = Field(
         default=None,
@@ -43,5 +43,5 @@ class BulkRunRow(BaseModel):
     )
     scheduled_at: Optional[str] = Field(
         default=None,
-        description="Caller-requested start time, before adjustments for configured hours.",
+        description="Optional requested start time. Null, blank and omission leave the row without an explicit time. Use an explicit UTC offset on a local time skipped or repeated during a daylight saving transition.",
     )

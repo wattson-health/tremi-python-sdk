@@ -12,22 +12,22 @@ StrategyUserRespondedConditionSchemaType = typing.Union[
 
 
 class StrategyUserRespondedConditionSchema(BaseModel):
-    """Compare a terminal chat's explicit human-response flag, scoped by steps. Missing flags are unknown and never match either boolean choice.
+    """Compare a terminal Chat's explicit human-response flag. Unknown matches neither choice. Missing flags are unknown and never match either boolean choice.
 
-    :param type: Condition discriminator. Always `call_answered`., defaults to None
+    :param type: Condition discriminator. Always `user_responded`., defaults to None
     :type type: StrategyUserRespondedConditionSchemaType, optional
-    :param step_keys: Configured outreach steps to which this condition applies., defaults to None
+    :param step_keys: Optional Chat step keys. Include inbound_conversation to use this run's incoming Chat., defaults to None
     :type step_keys: List[str], optional
     :param value: Value supplied for this field, interpreted according to its declared type.
     :type value: bool
     """
 
     type: Optional[StrategyUserRespondedConditionSchemaType] = Field(
-        default=None, description="Condition discriminator. Always `call_answered`."
+        default=None, description="Condition discriminator. Always `user_responded`."
     )
     step_keys: Optional[List[str]] = Field(
         default=None,
-        description="Configured outreach steps to which this condition applies.",
+        description="Optional Chat step keys. Include inbound_conversation to use this run's incoming Chat.",
     )
     value: bool = Field(
         description="Value supplied for this field, interpreted according to its declared type."

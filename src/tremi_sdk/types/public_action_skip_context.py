@@ -15,7 +15,7 @@ class PublicActionSkipContext(BaseModel):
     :type analysis_revision: int
     :param acknowledgment_revision: Revision of the run's review acknowledgment. Send the value from the current analysis to protect against stale edits and actions.
     :type acknowledgment_revision: int
-    :param controls: Describe skip eligibility and the required optimistic token.
+    :param controls: Show whether the action can be skipped and which version to review.
     :type controls: PublicActionSkipControls
     :param fields: Field definitions available on this component or chosen analysis.
     :type fields: List[ActionReplacementField]
@@ -30,7 +30,7 @@ class PublicActionSkipContext(BaseModel):
         description="Revision of the run's review acknowledgment. Send the value from the current analysis to protect against stale edits and actions."
     )
     controls: PublicActionSkipControls = Field(
-        description="Describe skip eligibility and the required optimistic token."
+        description="Show whether the action can be skipped and which version to review."
     )
     fields: List[ActionReplacementField] = Field(
         description="Field definitions available on this component or chosen analysis."

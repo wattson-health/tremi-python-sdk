@@ -12,18 +12,18 @@ StrategyReachedVoicemailConditionSchemaType = typing.Union[
 
 
 class StrategyReachedVoicemailConditionSchema(BaseModel):
-    """Match a terminal phone attempt with an explicit voicemail report.
+    """Match a voicemail disconnection or an explicit voicemail observation on a terminal call. A false result leaves human participation uncertain. This condition can be true on the same attempt as call_answered.
 
-    :param type: Condition discriminator. Always `call_answered`., defaults to None
+    :param type: Condition discriminator. Always `reached_voicemail`., defaults to None
     :type type: StrategyReachedVoicemailConditionSchemaType, optional
-    :param step_keys: Configured outreach steps to which this condition applies., defaults to None
+    :param step_keys: Optional Call step keys. Include inbound_conversation to use this run's incoming Call., defaults to None
     :type step_keys: List[str], optional
     """
 
     type: Optional[StrategyReachedVoicemailConditionSchemaType] = Field(
-        default=None, description="Condition discriminator. Always `call_answered`."
+        default=None, description="Condition discriminator. Always `reached_voicemail`."
     )
     step_keys: Optional[List[str]] = Field(
         default=None,
-        description="Configured outreach steps to which this condition applies.",
+        description="Optional Call step keys. Include inbound_conversation to use this run's incoming Call.",
     )

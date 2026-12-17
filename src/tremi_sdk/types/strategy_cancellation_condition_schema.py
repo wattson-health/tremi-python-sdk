@@ -12,7 +12,7 @@ from .strategy_cancellation_condition_schema_mode_enum import (
 
 
 class StrategyCancellationConditionSchema(BaseModel):
-    """Interrupt an earlier workflow when a correlated incoming conversation arrives. The receipt's default Strategy may differ from this workflow's Strategy. Pause mode waits for admission; receipt mode cancels even if admission fails.
+    """Interrupt an earlier workflow when a correlated incoming conversation arrives. Match the organization and customer phone number pair on an eligible Call, Chat or SMS sender or this run's incoming number. Receipt mode needs no prior outreach or default incoming automation. Pause mode waits for admission of an assigned incoming workflow before canceling.
 
     :param type: type, defaults to None
     :type type: StrategyCancellationConditionSchemaTypeEnum, optional

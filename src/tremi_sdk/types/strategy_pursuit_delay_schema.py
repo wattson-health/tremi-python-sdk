@@ -12,7 +12,7 @@ StrategyPursuitDelaySchemaName = typing.Union[
 
 
 class StrategyPursuitDelaySchema(BaseModel):
-    """Reuse Communication's delay contract under a Strategy schema identity. A distinct class name prevents OpenAPI component-name collisions between Communication's DRF-generated serializer and Strategy's full Pydantic schema while preserving the exact validated field shape.
+    """Delay an outreach step relative to the previous attempt by the specified duration.
 
     :param name: Display name used to identify the selected resource to a person., defaults to None
     :type name: StrategyPursuitDelaySchemaName, optional

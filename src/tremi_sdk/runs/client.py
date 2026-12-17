@@ -213,11 +213,12 @@ class RunsClient(BaseService):
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicAutomationRunList:
         """
-        List redacted Strategy runs for the current organization.
+        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -245,6 +246,9 @@ class RunsClient(BaseService):
             * `-created_at` - Created at (descending)
             * `updated_at` - Updated at
             * `-updated_at` - Updated at (descending)
+
+        search : typing.Optional[str]
+            Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
 
         status : typing.Optional[typing.Sequence[RunsListRequestStatus]]
             Overall objective lifecycle independent from pursuit delivery.
@@ -275,12 +279,13 @@ class RunsClient(BaseService):
         client.runs.list(
             automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=1,
+            limit=3,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-            offset=1,
+            offset=5,
             ordering=[
                 "-created_at"
             ],
+            search="search",
             status=[
                 "active"
             ],
@@ -295,6 +300,7 @@ class RunsClient(BaseService):
         Validator(RunsListRequestOrdering).is_array().is_optional().validate(
             ordering, "ordering"
         )
+        Validator(str).is_optional().validate(search, "search")
         Validator(RunsListRequestStatus).is_array().is_optional().validate(
             status, "status"
         )
@@ -313,6 +319,7 @@ class RunsClient(BaseService):
             .add_query("metadata", metadata)
             .add_query("offset", offset)
             .add_query("ordering", ordering, explode=False)
+            .add_query("search", search)
             .add_query("status", status)
             .add_error(401, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
@@ -341,7 +348,7 @@ class RunsClient(BaseService):
         self, run_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicAutomationRun:
         """
-        Retrieve a workflow's evidence with optional business-value reveal.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -449,7 +456,7 @@ class RunsClient(BaseService):
         )
         client.runs.acknowledge_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=3,
+            acknowledgment_revision=6,
         )
         """
 
@@ -546,8 +553,8 @@ class RunsClient(BaseService):
         )
         client.runs.actions_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=7,
-            offset=0,
+            limit=8,
+            offset=6,
         )
         """
 
@@ -858,7 +865,7 @@ class RunsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicRunDispatchList:
         """
-        Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Cancelled plans that never materialized and runs without outreach return an empty list. Once steps materialize, the list includes every recorded attempt, ordered by attempt number.
+        Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Plans cancelled before dispatch and runs without outreach return an empty list. When dispatches are created, each step includes its recorded attempts in attempt order.
 
         Minimum key scope is **Read**.
 
@@ -889,8 +896,8 @@ class RunsClient(BaseService):
         )
         client.runs.dispatches_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=4,
-            offset=2,
+            limit=9,
+            offset=8,
         )
         """
 
@@ -1069,8 +1076,8 @@ class RunsClient(BaseService):
         )
         client.runs.resume_review_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=3,
-            analysis_revision=10,
+            acknowledgment_revision=7,
+            analysis_revision=7,
             review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
         )
         """
@@ -1142,6 +1149,7 @@ class RawRunsClient:
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PaginatedPublicAutomationRunList]:
@@ -1157,6 +1165,7 @@ class RawRunsClient:
                         "metadata": metadata,
                         "offset": offset,
                         "ordering": ordering,
+                        "search": search,
                         "status": status,
                     }.items()
                     if v is not SENTINEL
@@ -1356,11 +1365,12 @@ class AsyncRunsClient(RunsClient):
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicAutomationRunList]:  # type: ignore[override]
         """
-        List redacted Strategy runs for the current organization.
+        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -1388,6 +1398,9 @@ class AsyncRunsClient(RunsClient):
             * `-created_at` - Created at (descending)
             * `updated_at` - Updated at
             * `-updated_at` - Updated at (descending)
+
+        search : typing.Optional[str]
+            Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
 
         status : typing.Optional[typing.Sequence[RunsListRequestStatus]]
             Overall objective lifecycle independent from pursuit delivery.
@@ -1423,12 +1436,13 @@ class AsyncRunsClient(RunsClient):
             await client.runs.list(
                 automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=1,
+                limit=3,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-                offset=1,
+                offset=5,
                 ordering=[
                     "-created_at"
                 ],
+                search="search",
                 status=[
                     "active"
                 ],
@@ -1448,6 +1462,7 @@ class AsyncRunsClient(RunsClient):
                         "metadata": metadata,
                         "offset": offset,
                         "ordering": ordering,
+                        "search": search,
                         "status": status,
                     }.items()
                     if v is not SENTINEL
@@ -1460,7 +1475,7 @@ class AsyncRunsClient(RunsClient):
         self, run_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicAutomationRun]:  # type: ignore[override]
         """
-        Retrieve a workflow's evidence with optional business-value reveal.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
 
         Minimum key scope is **Read**.
 
@@ -1546,7 +1561,7 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.acknowledge_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=3,
+                acknowledgment_revision=6,
             )
 
 
@@ -1613,8 +1628,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.actions_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=7,
-                offset=0,
+                limit=8,
+                offset=6,
             )
 
 
@@ -1815,7 +1830,7 @@ class AsyncRunsClient(RunsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicRunDispatchList]:  # type: ignore[override]
         """
-        Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Cancelled plans that never materialized and runs without outreach return an empty list. Once steps materialize, the list includes every recorded attempt, ordered by attempt number.
+        Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Plans cancelled before dispatch and runs without outreach return an empty list. When dispatches are created, each step includes its recorded attempts in attempt order.
 
         Minimum key scope is **Read**.
 
@@ -1851,8 +1866,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.dispatches_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=4,
-                offset=2,
+                limit=9,
+                offset=8,
             )
 
 
@@ -1979,8 +1994,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.resume_review_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=3,
-                analysis_revision=10,
+                acknowledgment_revision=7,
+                analysis_revision=7,
                 review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
             )
 
@@ -2014,6 +2029,7 @@ class AsyncRawRunsClient:
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[RunsListRequestOrdering]] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         status: Optional[List[RunsListRequestStatus]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PaginatedPublicAutomationRunList]:
@@ -2029,6 +2045,7 @@ class AsyncRawRunsClient:
                         "metadata": metadata,
                         "offset": offset,
                         "ordering": ordering,
+                        "search": search,
                         "status": status,
                     }.items()
                     if v is not SENTINEL

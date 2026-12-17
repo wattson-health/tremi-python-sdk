@@ -313,7 +313,7 @@ class DraftCompletionAction(BaseModel):
     :type type: Type3f9Enum, optional
     :param http_request: Connection and request settings for an HTTP action., defaults to None
     :type http_request: DraftHttpOptions, optional
-    :param action_id: UUID of the specific follow-up action execution., defaults to None
+    :param action_id: UUID of the saved configured capability to use. Required when type is capability., defaults to None
     :type action_id: DraftCompletionActionActionId, optional
     :param sender_id: Identifier of the authorized sender used for the selected channel., defaults to None
     :type sender_id: DraftCompletionActionSenderId, optional
@@ -344,7 +344,8 @@ class DraftCompletionAction(BaseModel):
         default=None, description="Connection and request settings for an HTTP action."
     )
     action_id: Optional[DraftCompletionActionActionId] = Field(
-        default=None, description="UUID of the specific follow-up action execution."
+        default=None,
+        description="UUID of the saved configured capability to use. Required when type is capability.",
     )
     sender_id: Optional[DraftCompletionActionSenderId] = Field(
         default=None,

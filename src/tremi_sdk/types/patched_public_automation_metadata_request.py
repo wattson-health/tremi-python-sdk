@@ -6,7 +6,7 @@ from .utils.base_model import BaseModel
 
 
 class PatchedPublicAutomationMetadataRequest(BaseModel):
-    """Describe the writable metadata of an existing automation.
+    """Describe the name and description an integration can edit on an automation.
 
     :param name: Organization-visible name for this Strategy blueprint., defaults to None
     :type name: str, optional

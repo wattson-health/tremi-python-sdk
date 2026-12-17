@@ -1,9 +1,18 @@
 from typing import Any, Optional, cast as _typing_cast, Union
 from ..services.utils.validator import Validator
 from ..services.utils.base_service import BaseService
+from ..types.utils.sentinel import SENTINEL
 from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
-from ..types import ApiErrorDetail, PublicApiSuspensionError, PublicCommunicationRecord
+from ..types.communication_records_retrieve_bad_request_response import (
+    CommunicationRecordsRetrieveBadRequestResponse_adapter,
+)
+from ..types import (
+    ApiErrorDetail,
+    CommunicationRecordsRetrieveBadRequestResponse,
+    PublicApiSuspensionError,
+    PublicCommunicationRecord,
+)
 from ..net.transport.serializer import Serializer
 from ..net.transport.http_response import HttpResponse
 from ..net.sdk_config import should_validate_response
@@ -52,10 +61,11 @@ class CommunicationRecordsClient(BaseService):
         self,
         communication_record_id: str,
         *,
+        include_recording: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicCommunicationRecord:
         """
-        Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available.
+        Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. These reads do not follow hosted display preferences. Run analysis applies its own field masking and can reflect corrections made after rules ran.
 
         Minimum key scope is **Read**.
 
@@ -63,6 +73,9 @@ class CommunicationRecordsClient(BaseService):
         ----------
         communication_record_id : str
             UUID of this individual communication attempt. Use it to read the transcript or message content for that attempt.
+
+        include_recording : typing.Optional[bool]
+            Return the call's stored, permitted mixed recording link when true. Does not affect transcript availability. This option also applies through MCP, where the requesting client receives the link in the tool result.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -80,10 +93,12 @@ class CommunicationRecordsClient(BaseService):
         )
         client.communication_records.retrieve(
             communication_record_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            include_recording=False,
         )
         """
 
         Validator(str).validate(communication_record_id, "communication_record_id")
+        Validator(bool).is_optional().validate(include_recording, "include_recording")
 
         resolved_config = self._get_resolved_config(
             self._retrieve_config, request_options
@@ -96,6 +111,7 @@ class CommunicationRecordsClient(BaseService):
                 resolved_config,
             )
             .add_path("communication_record_id", communication_record_id)
+            .add_query("include_recording", include_recording)
             .add_error(401, ApiErrorDetail)
             .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
@@ -136,10 +152,20 @@ class RawCommunicationRecordsClient:
         self,
         communication_record_id: str,
         *,
+        include_recording: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicCommunicationRecord]:
         data = CommunicationRecordsClient.retrieve(
-            self._client, communication_record_id, request_options=request_options
+            self._client,
+            communication_record_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"include_recording": include_recording}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
@@ -162,10 +188,11 @@ class AsyncCommunicationRecordsClient(CommunicationRecordsClient):
         self,
         communication_record_id: str,
         *,
+        include_recording: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicCommunicationRecord]:  # type: ignore[override]
         """
-        Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available.
+        Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. These reads do not follow hosted display preferences. Run analysis applies its own field masking and can reflect corrections made after rules ran.
 
         Minimum key scope is **Read**.
 
@@ -173,6 +200,9 @@ class AsyncCommunicationRecordsClient(CommunicationRecordsClient):
         ----------
         communication_record_id : str
             UUID of this individual communication attempt. Use it to read the transcript or message content for that attempt.
+
+        include_recording : typing.Optional[bool]
+            Return the call's stored, permitted mixed recording link when true. Does not affect transcript availability. This option also applies through MCP, where the requesting client receives the link in the tool result.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -195,13 +225,22 @@ class AsyncCommunicationRecordsClient(CommunicationRecordsClient):
         async def main() -> None:
             await client.communication_records.retrieve(
                 communication_record_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                include_recording=False,
             )
 
 
         asyncio.run(main())
         """
         return to_async(super().retrieve)(
-            communication_record_id, request_options=request_options
+            communication_record_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"include_recording": include_recording}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
 
 
@@ -218,9 +257,19 @@ class AsyncRawCommunicationRecordsClient:
         self,
         communication_record_id: str,
         *,
+        include_recording: Optional[bool] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicCommunicationRecord]:
         data = await AsyncCommunicationRecordsClient.retrieve(
-            self._client, communication_record_id, request_options=request_options
+            self._client,
+            communication_record_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"include_recording": include_recording}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)

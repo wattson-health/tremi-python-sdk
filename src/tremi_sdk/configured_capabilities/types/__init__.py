@@ -19,6 +19,9 @@ from .configured_capabilities_create_bad_request_response import (
 from .configured_capabilities_create_forbidden_response import (
     ConfiguredCapabilitiesCreateForbiddenResponse,
 )
+from .configured_capabilities_retrieve_bad_request_response import (
+    ConfiguredCapabilitiesRetrieveBadRequestResponse,
+)
 from .configured_capabilities_retrieve_forbidden_response import (
     ConfiguredCapabilitiesRetrieveForbiddenResponse,
 )
@@ -43,6 +46,7 @@ __all__ = [
     "ConfiguredCapabilitiesListForbiddenResponse",
     "ConfiguredCapabilitiesCreateBadRequestResponse",
     "ConfiguredCapabilitiesCreateForbiddenResponse",
+    "ConfiguredCapabilitiesRetrieveBadRequestResponse",
     "ConfiguredCapabilitiesRetrieveForbiddenResponse",
     "ConfiguredCapabilitiesPartialUpdateBadRequestResponse",
     "ConfiguredCapabilitiesPartialUpdateForbiddenResponse",

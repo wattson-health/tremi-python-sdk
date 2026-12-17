@@ -35,7 +35,7 @@ class PublicActionExecution(BaseModel):
     :type result_payload: Any, optional
     :param error_code: Stable non-secret code for the latest execution error., defaults to None
     :type error_code: str, optional
-    :param skip_controls: Describe skip eligibility and the required optimistic token.
+    :param skip_controls: Show whether the action can be skipped and which version to review.
     :type skip_controls: PublicActionSkipControls
     :param rerun_uses_analysis: Expose actual replay dependencies for accurate operator guidance., defaults to None
     :type rerun_uses_analysis: bool, optional
@@ -86,7 +86,7 @@ class PublicActionExecution(BaseModel):
         description="Stable non-secret code for the latest execution error.",
     )
     skip_controls: PublicActionSkipControls = Field(
-        description="Describe skip eligibility and the required optimistic token."
+        description="Show whether the action can be skipped and which version to review."
     )
     rerun_uses_analysis: Optional[bool] = Field(
         default=None,

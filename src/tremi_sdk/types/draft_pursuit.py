@@ -161,9 +161,9 @@ class DraftPursuit(BaseModel):
     :type destinations: StrategyPursuitDestinationsSchema
     :param senders: Allow unfinished sender selections without falling back to another account., defaults to None
     :type senders: DraftSenders, optional
-    :param steps: Ordered outbound attempts across Communication channels.
+    :param steps: Ordered outreach attempts by channel. Use an empty list for an incoming-only automation and omit the outbound objective.
     :type steps: List[DraftPursuitStepsItem]
-    :param stop_conditions: Rules that can stop the remaining outreach steps., defaults to None
+    :param stop_conditions: Any matching rule can stop remaining pursuit after completion is checked. Already-started attempts can finish. Independent actions and completion retain their own rules., defaults to None
     :type stop_conditions: List[DraftPursuitStopConditionsItem], optional
     """
 
@@ -183,8 +183,9 @@ class DraftPursuit(BaseModel):
         description="Allow unfinished sender selections without falling back to another account.",
     )
     steps: List[DraftPursuitStepsItem] = Field(
-        description="Ordered outbound attempts across Communication channels."
+        description="Ordered outreach attempts by channel. Use an empty list for an incoming-only automation and omit the outbound objective."
     )
     stop_conditions: Optional[List[DraftPursuitStopConditionsItem]] = Field(
-        default=None, description="Rules that can stop the remaining outreach steps."
+        default=None,
+        description="Any matching rule can stop remaining pursuit after completion is checked. Already-started attempts can finish. Independent actions and completion retain their own rules.",
     )

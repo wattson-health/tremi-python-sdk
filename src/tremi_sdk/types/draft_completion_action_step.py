@@ -321,11 +321,11 @@ class DraftCompletionActionStep(BaseModel):
     :type type: Type3f9Enum, optional
     :param http_request: Connection and request settings for an HTTP action., defaults to None
     :type http_request: DraftHttpOptions, optional
-    :param action_id: UUID of the specific follow-up action execution., defaults to None
+    :param action_id: UUID of the saved configured capability to use. Required when type is capability., defaults to None
     :type action_id: DraftCompletionActionStepActionId, optional
     :param sender_id: Identifier of the authorized sender used for the selected channel., defaults to None
     :type sender_id: DraftCompletionActionStepSenderId, optional
-    :param target_strategy_id: UUID of the automation launched by this follow-up action., defaults to None
+    :param target_strategy_id: Target automation UUID for a run_workflow action. You can save a draft target, but it must be enabled when the action runs. Map destination names to its published input contract., defaults to None
     :type target_strategy_id: DraftCompletionActionStepTargetStrategyId, optional
     :param input_mapping: Map from automation inputs to the values read from the source event or run., defaults to None
     :type input_mapping: Dict[str, DraftCompletionActionStepInputMappingValue], optional
@@ -337,7 +337,7 @@ class DraftCompletionActionStep(BaseModel):
     :type run_on_workflow_failure: bool, optional
     :param run_only_on_workflow_failure: Whether the action runs exclusively after an unsuccessful workflow., defaults to None
     :type run_only_on_workflow_failure: bool, optional
-    :param run_when: Workflow outcome or timing condition that makes the action eligible., defaults to None
+    :param run_when: Optional value condition evaluated for this action, such as a consent input. The action must also satisfy outcome, approval and prior-action checks., defaults to None
     :type run_when: DraftCompletionActionStepRunWhen, optional
     :param follow_up: Instructions for starting a follow-up run or continuing work after this action., defaults to None
     :type follow_up: StrategyActionFollowUpSchema, optional
@@ -354,7 +354,8 @@ class DraftCompletionActionStep(BaseModel):
         default=None, description="Connection and request settings for an HTTP action."
     )
     action_id: Optional[DraftCompletionActionStepActionId] = Field(
-        default=None, description="UUID of the specific follow-up action execution."
+        default=None,
+        description="UUID of the saved configured capability to use. Required when type is capability.",
     )
     sender_id: Optional[DraftCompletionActionStepSenderId] = Field(
         default=None,
@@ -362,7 +363,7 @@ class DraftCompletionActionStep(BaseModel):
     )
     target_strategy_id: Optional[DraftCompletionActionStepTargetStrategyId] = Field(
         default=None,
-        description="UUID of the automation launched by this follow-up action.",
+        description="Target automation UUID for a run_workflow action. You can save a draft target, but it must be enabled when the action runs. Map destination names to its published input contract.",
     )
     input_mapping: Optional[Dict[str, DraftCompletionActionStepInputMappingValue]] = (
         Field(
@@ -388,7 +389,7 @@ class DraftCompletionActionStep(BaseModel):
     )
     run_when: Optional[DraftCompletionActionStepRunWhen] = Field(
         default=None,
-        description="Workflow outcome or timing condition that makes the action eligible.",
+        description="Optional value condition evaluated for this action, such as a consent input. The action must also satisfy outcome, approval and prior-action checks.",
     )
     follow_up: Optional[StrategyActionFollowUpSchema] = Field(
         default=None,

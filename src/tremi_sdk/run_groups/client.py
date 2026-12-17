@@ -164,7 +164,7 @@ class RunGroupsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicRunGroupList:
         """
-        List paginated Strategy import groups.
+        Return batches in the organization, newest first by default. A recipient can match any member of a batch. Each matching batch still reports counts for all its members.
 
         Minimum key scope is **Read**.
 
@@ -196,7 +196,7 @@ class RunGroupsClient(BaseService):
             * `-status` - Status (descending)
 
         search : typing.Optional[str]
-            Search text used to match the relevant automation, group, or app names.
+            Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
 
         status : typing.Optional[RunGroupsListRequestStatus]
             Rolled-up lifecycle status of the group's communication runs.
@@ -226,9 +226,9 @@ class RunGroupsClient(BaseService):
         client.run_groups.list(
             created_at_after="2023-07-20T21:03:51.582Z",
             created_at_before="2023-07-20T21:03:51.582Z",
-            limit=4,
+            limit=0,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-            offset=5,
+            offset=10,
             ordering=[
                 "-created_at"
             ],
@@ -291,7 +291,7 @@ class RunGroupsClient(BaseService):
         self, group_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicRunGroup:
         """
-        Retrieve one group's summary; members use the existing workflows API.
+        Read current group status, member counts, metadata and available controls.
 
         Minimum key scope is **Read**.
 
@@ -359,7 +359,7 @@ class RunGroupsClient(BaseService):
         self, group_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicRunGroupAction:
         """
-        Cancel remaining workflows through their owning producer.
+        Request cancellation of eligible runs. Finished and otherwise ineligible runs remain unchanged.
 
         Minimum key scope is **Read/Run**.
 
@@ -660,7 +660,7 @@ class RunGroupsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicRunGroupRowList:
         """
-        Use each returned run ID to retrieve its current status, analysis, or actions.
+        List accepted rows in batch order. Each entry maps the caller's row_id to a run_id. Use the run ID to retrieve current status, analysis or actions.
 
         Minimum key scope is **Read**.
 
@@ -691,8 +691,8 @@ class RunGroupsClient(BaseService):
         )
         client.run_groups.rows_list(
             group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=2,
-            offset=4,
+            limit=8,
+            offset=9,
         )
         """
 
@@ -884,7 +884,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicRunGroupList]:  # type: ignore[override]
         """
-        List paginated Strategy import groups.
+        Return batches in the organization, newest first by default. A recipient can match any member of a batch. Each matching batch still reports counts for all its members.
 
         Minimum key scope is **Read**.
 
@@ -916,7 +916,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
             * `-status` - Status (descending)
 
         search : typing.Optional[str]
-            Search text used to match the relevant automation, group, or app names.
+            Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
 
         status : typing.Optional[RunGroupsListRequestStatus]
             Rolled-up lifecycle status of the group's communication runs.
@@ -951,9 +951,9 @@ class AsyncRunGroupsClient(RunGroupsClient):
             await client.run_groups.list(
                 created_at_after="2023-07-20T21:03:51.582Z",
                 created_at_before="2023-07-20T21:03:51.582Z",
-                limit=4,
+                limit=0,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-                offset=5,
+                offset=10,
                 ordering=[
                     "-created_at"
                 ],
@@ -988,7 +988,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
         self, group_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicRunGroup]:  # type: ignore[override]
         """
-        Retrieve one group's summary; members use the existing workflows API.
+        Read current group status, member counts, metadata and available controls.
 
         Minimum key scope is **Read**.
 
@@ -1029,7 +1029,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
         self, group_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicRunGroupAction]:  # type: ignore[override]
         """
-        Cancel remaining workflows through their owning producer.
+        Request cancellation of eligible runs. Finished and otherwise ineligible runs remain unchanged.
 
         Minimum key scope is **Read/Run**.
 
@@ -1221,7 +1221,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicRunGroupRowList]:  # type: ignore[override]
         """
-        Use each returned run ID to retrieve its current status, analysis, or actions.
+        List accepted rows in batch order. Each entry maps the caller's row_id to a run_id. Use the run ID to retrieve current status, analysis or actions.
 
         Minimum key scope is **Read**.
 
@@ -1257,8 +1257,8 @@ class AsyncRunGroupsClient(RunGroupsClient):
         async def main() -> None:
             await client.run_groups.rows_list(
                 group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=2,
-                offset=4,
+                limit=8,
+                offset=9,
             )
 
 

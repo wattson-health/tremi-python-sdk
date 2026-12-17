@@ -12,18 +12,18 @@ StrategyChatEndedConditionSchemaType = typing.Union[
 
 
 class StrategyChatEndedConditionSchema(BaseModel):
-    """Match when an applicable two-way Retell chat reaches its terminal event. ``step_keys`` follows the same filtering semantics as call-answer conditions, but every referenced step must use the ``chat`` channel.
+    """Match when a two-way chat becomes terminal, regardless of human participation. Filter by Chat step keys or explicitly include ``inbound_conversation`` to use this run's own incoming Chat. An empty list retains unfiltered matching.
 
-    :param type: Condition discriminator. Always `call_answered`., defaults to None
+    :param type: Condition discriminator. Always `chat_ended`., defaults to None
     :type type: StrategyChatEndedConditionSchemaType, optional
-    :param step_keys: Configured outreach steps to which this condition applies., defaults to None
+    :param step_keys: Optional Chat step keys. Include inbound_conversation to use this run's incoming Chat., defaults to None
     :type step_keys: List[str], optional
     """
 
     type: Optional[StrategyChatEndedConditionSchemaType] = Field(
-        default=None, description="Condition discriminator. Always `call_answered`."
+        default=None, description="Condition discriminator. Always `chat_ended`."
     )
     step_keys: Optional[List[str]] = Field(
         default=None,
-        description="Configured outreach steps to which this condition applies.",
+        description="Optional Chat step keys. Include inbound_conversation to use this run's incoming Chat.",
     )
