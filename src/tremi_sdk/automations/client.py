@@ -10,6 +10,18 @@ from ..types.automations_validate_create_forbidden_response import (
 from ..types.automations_validate_create_bad_request_response import (
     AutomationsValidateCreateBadRequestResponse_adapter,
 )
+from ..types.automations_test_preview_create_forbidden_response import (
+    AutomationsTestPreviewCreateForbiddenResponse_adapter,
+)
+from ..types.automations_test_preview_create_bad_request_response import (
+    AutomationsTestPreviewCreateBadRequestResponse_adapter,
+)
+from ..types.automations_test_dispatch_create_forbidden_response import (
+    AutomationsTestDispatchCreateForbiddenResponse_adapter,
+)
+from ..types.automations_test_dispatch_create_bad_request_response import (
+    AutomationsTestDispatchCreateBadRequestResponse_adapter,
+)
 from ..types.automations_setup_options_create_forbidden_response import (
     AutomationsSetupOptionsCreateForbiddenResponse_adapter,
 )
@@ -133,6 +145,10 @@ from ..types import (
     AutomationsRunsCreateForbiddenResponse,
     AutomationsSetupOptionsCreateBadRequestResponse,
     AutomationsSetupOptionsCreateForbiddenResponse,
+    AutomationsTestDispatchCreateBadRequestResponse,
+    AutomationsTestDispatchCreateForbiddenResponse,
+    AutomationsTestPreviewCreateBadRequestResponse,
+    AutomationsTestPreviewCreateForbiddenResponse,
     AutomationsValidateCreateBadRequestResponse,
     AutomationsValidateCreateForbiddenResponse,
     BulkRunRow,
@@ -155,6 +171,8 @@ from ..types import (
     PublicBulkRunRequest,
     PublicBulkRunResult,
     PublicDraftSetupOption,
+    PublicTestDispatchReceipt,
+    PublicTestPreviewResult,
     RecipeSlot,
     RecipeSource,
     RunMetadataPatch,
@@ -166,6 +184,8 @@ from ..types import (
     StrategyConfigurationVersion,
     StrategyDraftConfigSchema,
     StrategyDraftSetupSchema,
+    StrategyTestDispatch,
+    StrategyTestPreview,
     StrategyValidationRequest,
     StrategyValidationResponse,
 )
@@ -208,6 +228,8 @@ class AutomationsClient(BaseService):
         self._enable_create_config: SdkConfig = {}
         self._metadata_partial_update_config: SdkConfig = {}
         self._runs_create_config: SdkConfig = {}
+        self._test_dispatch_create_config: SdkConfig = {}
+        self._test_preview_create_config: SdkConfig = {}
         self._setup_options_create_config: SdkConfig = {}
         self._validate_create_config: SdkConfig = {}
 
@@ -371,6 +393,26 @@ class AutomationsClient(BaseService):
         self._runs_create_config = config
         return self
 
+    def set_test_dispatch_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for test_dispatch_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._test_dispatch_create_config = config
+        return self
+
+    def set_test_preview_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for test_preview_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._test_preview_create_config = config
+        return self
+
     def set_setup_options_create_config(self, config: SdkConfig):
         """
         Sets method-level configuration for setup_options_create.
@@ -408,11 +450,10 @@ class AutomationsClient(BaseService):
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[AutomationsListRequestOrdering]] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicAutomationSummaryList:
         """
-        List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation.
+        List automations and their current metadata across all lifecycle statuses in the key's organization. Each summary includes published input declarations. A null `published_version` means no publication. A numbered publication can have an empty `inputs` array. Use `metadata` to filter the results before pagination. Results are sorted by name by default. Set `ordering` to `created_at` or `updated_at` to sort by those timestamps. Prefix either field with `-` for descending order.
 
         Minimum key scope is **Read**.
 
@@ -435,9 +476,6 @@ class AutomationsClient(BaseService):
             * `updated_at` - Updated at
             * `-updated_at` - Updated at (descending)
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -454,13 +492,12 @@ class AutomationsClient(BaseService):
             token="YOUR_TOKEN",
         )
         client.automations.list(
-            limit=9,
+            limit=5,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
             offset=6,
             ordering=[
                 "-created_at"
             ],
-            tremi_application="X-Tremi-Application",
         )
         """
 
@@ -470,7 +507,6 @@ class AutomationsClient(BaseService):
         Validator(AutomationsListRequestOrdering).is_array().is_optional().validate(
             ordering, "ordering"
         )
-        Validator(str).is_optional().validate(tremi_application, "tremi_application")
 
         resolved_config = self._get_resolved_config(self._list_config, request_options)
 
@@ -480,15 +516,12 @@ class AutomationsClient(BaseService):
                 [self.get_access_token(resolved_config)],
                 resolved_config,
             )
-            .add_header("X-Tremi-Application", tremi_application)
             .add_query("limit", limit)
             .add_query("metadata", metadata)
             .add_query("offset", offset)
             .add_query("ordering", ordering, explode=False)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -516,10 +549,9 @@ class AutomationsClient(BaseService):
         name: str,
         config: StrategyDraftConfigSchema,
         description: Optional[str] = SENTINEL,
-        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicAutomationSummary:
         """
@@ -547,9 +579,6 @@ class AutomationsClient(BaseService):
         creation_key : typing.Optional[str]
             Caller-generated UUID used to retry creation of the same draft without creating duplicates.
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -565,7 +594,6 @@ class AutomationsClient(BaseService):
             token="YOUR_TOKEN",
         )
         client.automations.create(
-            tremi_application="X-Tremi-Application",
             name="Send a follow-up email",
             config={
                 "schema_version": 1,
@@ -597,8 +625,6 @@ class AutomationsClient(BaseService):
         )
         """
 
-        Validator(str).is_optional().validate(tremi_application, "tremi_application")
-
         resolved_config = self._get_resolved_config(
             self._create_config, request_options
         )
@@ -626,13 +652,9 @@ class AutomationsClient(BaseService):
                 [self.get_access_token(resolved_config)],
                 resolved_config,
             )
-            .add_header("X-Tremi-Application", tremi_application)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -657,7 +679,7 @@ class AutomationsClient(BaseService):
         self, automation_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicAutomationDetail:
         """
-        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
+        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. When scheduled_at_input names an input, supply the future first outreach time through that input. Otherwise the run request can carry scheduled_at directly. Use published_steps with Read / Run or higher to identify one communication to test. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
 
         Minimum key scope is **Read**.
 
@@ -699,9 +721,7 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -790,10 +810,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PATCH")
             .set_body(request_body)
@@ -850,7 +868,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.activation_preflight_retrieve(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=1,
+            expected_draft_revision=2,
         )
         """
 
@@ -872,9 +890,7 @@ class AutomationsClient(BaseService):
             .add_path("automation_id", automation_id)
             .add_query("expected_draft_revision", expected_draft_revision)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -905,7 +921,6 @@ class AutomationsClient(BaseService):
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Union[PublicBulkRunResult, PublicBulkRunResult]:
         """
@@ -941,9 +956,6 @@ class AutomationsClient(BaseService):
         metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
             Caller-owned JSON values stored on the batch as a whole. Each row can supply its own metadata.
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -962,23 +974,21 @@ class AutomationsClient(BaseService):
         client.automations.bulk_runs_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             idempotency_key="Idempotency-Key",
-            tremi_application="X-Tremi-Application",
             timezone="timezone",
             spacing={},
             rows=[
                 {
                     "row_id": "row_id",
-                    "position": 8,
+                    "position": 0,
                     "inputs": {}
                 }
             ],
-            automation_version=4,
+            automation_version=1,
         )
         """
 
         Validator(str).validate(automation_id, "automation_id")
         Validator(str).validate(idempotency_key, "idempotency_key")
-        Validator(str).is_optional().validate(tremi_application, "tremi_application")
 
         resolved_config = self._get_resolved_config(
             self._bulk_runs_create_config, request_options
@@ -1005,14 +1015,10 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_header("Idempotency-Key", idempotency_key)
-            .add_header("X-Tremi-Application", tremi_application)
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1111,11 +1117,11 @@ class AutomationsClient(BaseService):
             rows=[
                 {
                     "row_id": "row_id",
-                    "position": 8,
+                    "position": 0,
                     "inputs": {}
                 }
             ],
-            automation_version=4,
+            automation_version=1,
         )
         """
 
@@ -1147,10 +1153,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1217,9 +1221,7 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -1279,7 +1281,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_update(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=7,
+            expected_draft_revision=1,
             configuration={
                 "config": {
                     "inputs": [
@@ -1350,11 +1352,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PUT")
             .set_body(request_body)
@@ -1411,7 +1410,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_preflight_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            expected_draft_revision=6,
+            expected_draft_revision=3,
         )
         """
 
@@ -1433,10 +1432,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1541,10 +1538,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1601,7 +1596,7 @@ class AutomationsClient(BaseService):
         )
         client.automations.configuration_versions_retrieve(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            version=9,
+            version=3,
         )
         """
 
@@ -1621,9 +1616,7 @@ class AutomationsClient(BaseService):
             .add_path("automation_id", automation_id)
             .add_path("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -1689,9 +1682,7 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
         )
@@ -1783,10 +1774,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1874,10 +1863,8 @@ class AutomationsClient(BaseService):
             )
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PATCH")
             .set_body(request_body)
@@ -1906,7 +1893,6 @@ class AutomationsClient(BaseService):
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]:
         """
@@ -1933,9 +1919,6 @@ class AutomationsClient(BaseService):
         scheduled_at : typing.Optional[str]
             Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -1954,14 +1937,12 @@ class AutomationsClient(BaseService):
         client.automations.runs_create(
             automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             idempotency_key="Idempotency-Key",
-            tremi_application="X-Tremi-Application",
             inputs={},
         )
         """
 
         Validator(str).validate(automation_id, "automation_id")
         Validator(str).validate(idempotency_key, "idempotency_key")
-        Validator(str).is_optional().validate(tremi_application, "tremi_application")
 
         resolved_config = self._get_resolved_config(
             self._runs_create_config, request_options
@@ -1988,14 +1969,10 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_header("Idempotency-Key", idempotency_key)
-            .add_header("X-Tremi-Application", tremi_application)
             .add_path("automation_id", automation_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -2033,6 +2010,255 @@ class AutomationsClient(BaseService):
                 ),
             )
         raise ApiError("Error on deserializing the response.", status, response)
+
+    @cast_models
+    def test_dispatch_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        pursuit_step_key: str,
+        expected_preview_digest: str,
+        idempotency_key: str,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt]:
+        """
+        Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Send the exact reviewed source, inputs and digest. This creates a real, immediately due provider dispatch and may incur costs. Acceptance confirms work was created. Check the run and its attempts for delivery. For an uncertain outcome, retry the identical request with the same Idempotency-Key. HTTP 201 accepts new work and HTTP 200 replays an accepted request even after an edit. Reusing the same key for a different request returns HTTP 409.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        inputs : typing.Dict[str, typing.Optional[typing.Any]]
+            Values by input key from the reviewed preview. Use an empty object if all fields have defaults.
+
+        pursuit_step_key : str
+            Stable key of the selected communication.
+
+        expected_preview_digest : str
+            Digest returned by the rendered preview. Refresh the preview when values, sender or content change.
+
+        idempotency_key : str
+            Caller-scoped retry key of 1 to 255 characters. Reuse only for an identical test.
+
+        expected_draft_revision : typing.Optional[int]
+            Reviewed draft revision, including zero. Requires Read / Run / Create. Omit for a published test.
+
+        expected_published_version : typing.Optional[int]
+            Reviewed current publication. Omit for a draft test. A newer publication invalidates this selection.
+
+        expected_initial_version : typing.Optional[int]
+            Required only for an initial saved configuration with no shared draft or publication. Use the automation version alongside the draft revision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt]
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.test_dispatch_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            idempotency_key="Idempotency-Key",
+            inputs={},
+            pursuit_step_key="pursuit_step_key",
+            expected_preview_digest="1966924365d7cbc668afcc4a02c0b8fafc178e0b6317d5b6f7c65b4705a597e9",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+        Validator(str).validate(idempotency_key, "idempotency_key")
+
+        resolved_config = self._get_resolved_config(
+            self._test_dispatch_create_config, request_options
+        )
+
+        request_body = StrategyTestDispatch(
+            inputs=inputs,
+            pursuit_step_key=pursuit_step_key,
+            expected_preview_digest=expected_preview_digest,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(StrategyTestDispatch).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/test-dispatch/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_header("Idempotency-Key", idempotency_key)
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        if status in {200, 201} and response in (b"", ""):
+            return _typing_cast(
+                Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt], None
+            )
+        if status == 200:
+            return _typing_cast(
+                Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt],
+                (
+                    None
+                    if response in (b"", "")
+                    else (
+                        PublicTestDispatchReceipt.model_validate(response)
+                        if should_validate_response(resolved_config)
+                        else construct_lenient(PublicTestDispatchReceipt, response)
+                    )
+                ),
+            )
+        if status == 201:
+            return _typing_cast(
+                Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt],
+                (
+                    None
+                    if response in (b"", "")
+                    else (
+                        PublicTestDispatchReceipt.model_validate(response)
+                        if should_validate_response(resolved_config)
+                        else construct_lenient(PublicTestDispatchReceipt, response)
+                    )
+                ),
+            )
+        raise ApiError("Error on deserializing the response.", status, response)
+
+    @cast_models
+    def test_preview_create(
+        self,
+        automation_id: str,
+        *,
+        pursuit_step_key: str,
+        inputs: Optional[dict] = SENTINEL,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicTestPreviewResult:
+        """
+        Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Omit inputs to discover the selected fields. Supply inputs to resolve sender, recipient, email copies and content using delivery rules. A preview creates no work and contacts no provider. Review the result before submitting its digest to the test dispatch operation.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        pursuit_step_key : str
+            Stable key of the selected communication.
+
+        inputs : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Omit for the selected input fields. Supply values by input key to review the actual send. Omitted optional inputs use the saved defaults.
+
+        expected_draft_revision : typing.Optional[int]
+            Reviewed draft revision, including zero. Requires Read / Run / Create. Omit for a published test.
+
+        expected_published_version : typing.Optional[int]
+            Reviewed current publication. Omit for a draft test. A newer publication invalidates this selection.
+
+        expected_initial_version : typing.Optional[int]
+            Required only for an initial saved configuration with no shared draft or publication. Use the automation version alongside the draft revision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicTestPreviewResult
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.automations.test_preview_create(
+            automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            pursuit_step_key="pursuit_step_key",
+        )
+        """
+
+        Validator(str).validate(automation_id, "automation_id")
+
+        resolved_config = self._get_resolved_config(
+            self._test_preview_create_config, request_options
+        )
+
+        request_body = StrategyTestPreview(
+            pursuit_step_key=pursuit_step_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "inputs": inputs,
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+        )
+        Validator(StrategyTestPreview).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/automations/{{automation_id}}/test-preview/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("automation_id", automation_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .add_error(415, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+            .set_body(request_body)
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicTestPreviewResult,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicTestPreviewResult.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicTestPreviewResult, response)
+                )
+            ),
+        )
 
     @cast_models
     def setup_options_create(
@@ -2099,10 +2325,8 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -2347,10 +2571,8 @@ class AutomationsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -2391,7 +2613,6 @@ class RawAutomationsClient:
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[AutomationsListRequestOrdering]] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PaginatedPublicAutomationSummaryList]:
         data = AutomationsClient.list(
@@ -2404,7 +2625,6 @@ class RawAutomationsClient:
                         "metadata": metadata,
                         "offset": offset,
                         "ordering": ordering,
-                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2419,10 +2639,9 @@ class RawAutomationsClient:
         name: str,
         config: StrategyDraftConfigSchema,
         description: Optional[str] = SENTINEL,
-        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicAutomationSummary]:
         data = AutomationsClient.create(
@@ -2437,7 +2656,6 @@ class RawAutomationsClient:
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
-                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2510,7 +2728,6 @@ class RawAutomationsClient:
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
         data = AutomationsClient.bulk_runs_create(
@@ -2524,11 +2741,7 @@ class RawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "group_name": group_name,
-                        "metadata": metadata,
-                        "tremi_application": tremi_application,
-                    }.items()
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
                     if v is not SENTINEL
                 }
             ),
@@ -2705,7 +2918,6 @@ class RawAutomationsClient:
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
         data = AutomationsClient.runs_create(
@@ -2719,7 +2931,72 @@ class RawAutomationsClient:
                     for k, v in {
                         "metadata": metadata,
                         "scheduled_at": scheduled_at,
-                        "tremi_application": tremi_application,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def test_dispatch_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        pursuit_step_key: str,
+        expected_preview_digest: str,
+        idempotency_key: str,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt]]:
+        data = AutomationsClient.test_dispatch_create(
+            self._client,
+            automation_id,
+            inputs=inputs,
+            pursuit_step_key=pursuit_step_key,
+            expected_preview_digest=expected_preview_digest,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def test_preview_create(
+        self,
+        automation_id: str,
+        *,
+        pursuit_step_key: str,
+        inputs: Optional[dict] = SENTINEL,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicTestPreviewResult]:
+        data = AutomationsClient.test_preview_create(
+            self._client,
+            automation_id,
+            pursuit_step_key=pursuit_step_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "inputs": inputs,
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2788,11 +3065,10 @@ class AsyncAutomationsClient(AutomationsClient):
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[AutomationsListRequestOrdering]] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicAutomationSummaryList]:  # type: ignore[override]
         """
-        List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation.
+        List automations and their current metadata across all lifecycle statuses in the key's organization. Each summary includes published input declarations. A null `published_version` means no publication. A numbered publication can have an empty `inputs` array. Use `metadata` to filter the results before pagination. Results are sorted by name by default. Set `ordering` to `created_at` or `updated_at` to sort by those timestamps. Prefix either field with `-` for descending order.
 
         Minimum key scope is **Read**.
 
@@ -2815,9 +3091,6 @@ class AsyncAutomationsClient(AutomationsClient):
             * `updated_at` - Updated at
             * `-updated_at` - Updated at (descending)
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -2839,13 +3112,12 @@ class AsyncAutomationsClient(AutomationsClient):
 
         async def main() -> None:
             await client.automations.list(
-                limit=9,
+                limit=5,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
                 offset=6,
                 ordering=[
                     "-created_at"
                 ],
-                tremi_application="X-Tremi-Application",
             )
 
 
@@ -2860,7 +3132,6 @@ class AsyncAutomationsClient(AutomationsClient):
                         "metadata": metadata,
                         "offset": offset,
                         "ordering": ordering,
-                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2874,10 +3145,9 @@ class AsyncAutomationsClient(AutomationsClient):
         name: str,
         config: StrategyDraftConfigSchema,
         description: Optional[str] = SENTINEL,
-        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PublicAutomationSummary]:  # type: ignore[override]
         """
@@ -2905,9 +3175,6 @@ class AsyncAutomationsClient(AutomationsClient):
         creation_key : typing.Optional[str]
             Caller-generated UUID used to retry creation of the same draft without creating duplicates.
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -2928,7 +3195,6 @@ class AsyncAutomationsClient(AutomationsClient):
 
         async def main() -> None:
             await client.automations.create(
-                tremi_application="X-Tremi-Application",
                 name="Send a follow-up email",
                 config={
                     "schema_version": 1,
@@ -2973,7 +3239,6 @@ class AsyncAutomationsClient(AutomationsClient):
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
-                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2985,7 +3250,7 @@ class AsyncAutomationsClient(AutomationsClient):
         self, automation_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicAutomationDetail]:  # type: ignore[override]
         """
-        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
+        Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. When scheduled_at_input names an input, supply the future first outreach time through that input. Otherwise the run request can carry scheduled_at directly. Use published_steps with Read / Run or higher to identify one communication to test. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
 
         Minimum key scope is **Read**.
 
@@ -3127,7 +3392,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.activation_preflight_retrieve(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=1,
+                expected_draft_revision=2,
             )
 
 
@@ -3158,7 +3423,6 @@ class AsyncAutomationsClient(AutomationsClient):
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Union[PublicBulkRunResult, PublicBulkRunResult]]:  # type: ignore[override]
         """
@@ -3194,9 +3458,6 @@ class AsyncAutomationsClient(AutomationsClient):
         metadata : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
             Caller-owned JSON values stored on the batch as a whole. Each row can supply its own metadata.
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -3220,17 +3481,16 @@ class AsyncAutomationsClient(AutomationsClient):
             await client.automations.bulk_runs_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 idempotency_key="Idempotency-Key",
-                tremi_application="X-Tremi-Application",
                 timezone="timezone",
                 spacing={},
                 rows=[
                     {
                         "row_id": "row_id",
-                        "position": 8,
+                        "position": 0,
                         "inputs": {}
                     }
                 ],
-                automation_version=4,
+                automation_version=1,
             )
 
 
@@ -3246,11 +3506,7 @@ class AsyncAutomationsClient(AutomationsClient):
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "group_name": group_name,
-                        "metadata": metadata,
-                        "tremi_application": tremi_application,
-                    }.items()
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
                     if v is not SENTINEL
                 }
             ),
@@ -3323,11 +3579,11 @@ class AsyncAutomationsClient(AutomationsClient):
                 rows=[
                     {
                         "row_id": "row_id",
-                        "position": 8,
+                        "position": 0,
                         "inputs": {}
                     }
                 ],
-                automation_version=4,
+                automation_version=1,
             )
 
 
@@ -3437,7 +3693,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_update(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=7,
+                expected_draft_revision=1,
                 configuration={
                     "config": {
                         "inputs": [
@@ -3538,7 +3794,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_preflight_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                expected_draft_revision=6,
+                expected_draft_revision=3,
             )
 
 
@@ -3668,7 +3924,7 @@ class AsyncAutomationsClient(AutomationsClient):
         async def main() -> None:
             await client.automations.configuration_versions_retrieve(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                version=9,
+                version=3,
             )
 
 
@@ -3854,7 +4110,6 @@ class AsyncAutomationsClient(AutomationsClient):
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:  # type: ignore[override]
         """
@@ -3881,9 +4136,6 @@ class AsyncAutomationsClient(AutomationsClient):
         scheduled_at : typing.Optional[str]
             Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one.
 
-        tremi_application : typing.Optional[str]
-            Optional lowercase public registrable domain for the application in use, such as salesforce.com. Omit when the application is unknown. Unsupported values are ignored. The header supplies context without changing access or retry behavior.
-
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -3907,7 +4159,6 @@ class AsyncAutomationsClient(AutomationsClient):
             await client.automations.runs_create(
                 automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 idempotency_key="Idempotency-Key",
-                tremi_application="X-Tremi-Application",
                 inputs={},
             )
 
@@ -3924,7 +4175,181 @@ class AsyncAutomationsClient(AutomationsClient):
                     for k, v in {
                         "metadata": metadata,
                         "scheduled_at": scheduled_at,
-                        "tremi_application": tremi_application,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def test_dispatch_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        pursuit_step_key: str,
+        expected_preview_digest: str,
+        idempotency_key: str,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt]]:  # type: ignore[override]
+        """
+        Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Send the exact reviewed source, inputs and digest. This creates a real, immediately due provider dispatch and may incur costs. Acceptance confirms work was created. Check the run and its attempts for delivery. For an uncertain outcome, retry the identical request with the same Idempotency-Key. HTTP 201 accepts new work and HTTP 200 replays an accepted request even after an edit. Reusing the same key for a different request returns HTTP 409.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        inputs : typing.Dict[str, typing.Optional[typing.Any]]
+            Values by input key from the reviewed preview. Use an empty object if all fields have defaults.
+
+        pursuit_step_key : str
+            Stable key of the selected communication.
+
+        expected_preview_digest : str
+            Digest returned by the rendered preview. Refresh the preview when values, sender or content change.
+
+        idempotency_key : str
+            Caller-scoped retry key of 1 to 255 characters. Reuse only for an identical test.
+
+        expected_draft_revision : typing.Optional[int]
+            Reviewed draft revision, including zero. Requires Read / Run / Create. Omit for a published test.
+
+        expected_published_version : typing.Optional[int]
+            Reviewed current publication. Omit for a draft test. A newer publication invalidates this selection.
+
+        expected_initial_version : typing.Optional[int]
+            Required only for an initial saved configuration with no shared draft or publication. Use the automation version alongside the draft revision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt]
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.test_dispatch_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                idempotency_key="Idempotency-Key",
+                inputs={},
+                pursuit_step_key="pursuit_step_key",
+                expected_preview_digest="1966924365d7cbc668afcc4a02c0b8fafc178e0b6317d5b6f7c65b4705a597e9",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().test_dispatch_create)(
+            automation_id,
+            inputs=inputs,
+            pursuit_step_key=pursuit_step_key,
+            expected_preview_digest=expected_preview_digest,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def test_preview_create(
+        self,
+        automation_id: str,
+        *,
+        pursuit_step_key: str,
+        inputs: Optional[dict] = SENTINEL,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicTestPreviewResult]:  # type: ignore[override]
+        """
+        Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Omit inputs to discover the selected fields. Supply inputs to resolve sender, recipient, email copies and content using delivery rules. A preview creates no work and contacts no provider. Review the result before submitting its digest to the test dispatch operation.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        automation_id : str
+            UUID of the automation. Use the id returned when you list or create automations.
+
+        pursuit_step_key : str
+            Stable key of the selected communication.
+
+        inputs : typing.Optional[typing.Dict[str, typing.Optional[typing.Any]]]
+            Omit for the selected input fields. Supply values by input key to review the actual send. Omitted optional inputs use the saved defaults.
+
+        expected_draft_revision : typing.Optional[int]
+            Reviewed draft revision, including zero. Requires Read / Run / Create. Omit for a published test.
+
+        expected_published_version : typing.Optional[int]
+            Reviewed current publication. Omit for a draft test. A newer publication invalidates this selection.
+
+        expected_initial_version : typing.Optional[int]
+            Required only for an initial saved configuration with no shared draft or publication. Use the automation version alongside the draft revision.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicTestPreviewResult
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.automations.test_preview_create(
+                automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                pursuit_step_key="pursuit_step_key",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().test_preview_create)(
+            automation_id,
+            pursuit_step_key=pursuit_step_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "inputs": inputs,
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -4229,7 +4654,6 @@ class AsyncRawAutomationsClient:
         metadata: Optional[str] = SENTINEL,
         offset: Optional[int] = SENTINEL,
         ordering: Optional[List[AutomationsListRequestOrdering]] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PaginatedPublicAutomationSummaryList]:
         data = await AsyncAutomationsClient.list(
@@ -4242,7 +4666,6 @@ class AsyncRawAutomationsClient:
                         "metadata": metadata,
                         "offset": offset,
                         "ordering": ordering,
-                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -4257,10 +4680,9 @@ class AsyncRawAutomationsClient:
         name: str,
         config: StrategyDraftConfigSchema,
         description: Optional[str] = SENTINEL,
-        draft_setup: Union[StrategyDraftSetupSchema, None] = SENTINEL,
+        draft_setup: Optional[StrategyDraftSetupSchema] = SENTINEL,
         recipe_source: Optional[RecipeSource] = SENTINEL,
         creation_key: Optional[str] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[PublicAutomationSummary]:
         data = await AsyncAutomationsClient.create(
@@ -4275,7 +4697,6 @@ class AsyncRawAutomationsClient:
                         "draft_setup": draft_setup,
                         "recipe_source": recipe_source,
                         "creation_key": creation_key,
-                        "tremi_application": tremi_application,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -4348,7 +4769,6 @@ class AsyncRawAutomationsClient:
         idempotency_key: str,
         group_name: Optional[str] = SENTINEL,
         metadata: Optional[dict] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicBulkRunResult, PublicBulkRunResult]]:
         data = await AsyncAutomationsClient.bulk_runs_create(
@@ -4362,11 +4782,7 @@ class AsyncRawAutomationsClient:
             **dict[str, Any](
                 {
                     k: v
-                    for k, v in {
-                        "group_name": group_name,
-                        "metadata": metadata,
-                        "tremi_application": tremi_application,
-                    }.items()
+                    for k, v in {"group_name": group_name, "metadata": metadata}.items()
                     if v is not SENTINEL
                 }
             ),
@@ -4543,7 +4959,6 @@ class AsyncRawAutomationsClient:
         idempotency_key: str,
         metadata: Optional[dict] = SENTINEL,
         scheduled_at: Union[str, None] = SENTINEL,
-        tremi_application: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Union[PublicAutomationRunReceipt, PublicAutomationRunReceipt]]:
         data = await AsyncAutomationsClient.runs_create(
@@ -4557,7 +4972,72 @@ class AsyncRawAutomationsClient:
                     for k, v in {
                         "metadata": metadata,
                         "scheduled_at": scheduled_at,
-                        "tremi_application": tremi_application,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def test_dispatch_create(
+        self,
+        automation_id: str,
+        *,
+        inputs: dict,
+        pursuit_step_key: str,
+        expected_preview_digest: str,
+        idempotency_key: str,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[Union[PublicTestDispatchReceipt, PublicTestDispatchReceipt]]:
+        data = await AsyncAutomationsClient.test_dispatch_create(
+            self._client,
+            automation_id,
+            inputs=inputs,
+            pursuit_step_key=pursuit_step_key,
+            expected_preview_digest=expected_preview_digest,
+            idempotency_key=idempotency_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def test_preview_create(
+        self,
+        automation_id: str,
+        *,
+        pursuit_step_key: str,
+        inputs: Optional[dict] = SENTINEL,
+        expected_draft_revision: Optional[int] = SENTINEL,
+        expected_published_version: Optional[int] = SENTINEL,
+        expected_initial_version: Optional[int] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicTestPreviewResult]:
+        data = await AsyncAutomationsClient.test_preview_create(
+            self._client,
+            automation_id,
+            pursuit_step_key=pursuit_step_key,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "inputs": inputs,
+                        "expected_draft_revision": expected_draft_revision,
+                        "expected_published_version": expected_published_version,
+                        "expected_initial_version": expected_initial_version,
                     }.items()
                     if v is not SENTINEL
                 }

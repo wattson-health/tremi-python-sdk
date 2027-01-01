@@ -14,6 +14,9 @@ from .runs_analysis_partial_update_forbidden_response import (
     RunsAnalysisPartialUpdateForbiddenResponse,
 )
 from .runs_cancel_create_forbidden_response import RunsCancelCreateForbiddenResponse
+from .runs_dispatches_cancel_create_forbidden_response import (
+    RunsDispatchesCancelCreateForbiddenResponse,
+)
 from .runs_metadata_partial_update_bad_request_response import (
     RunsMetadataPartialUpdateBadRequestResponse,
 )
@@ -36,6 +39,7 @@ __all__ = [
     "RunsAnalysisPartialUpdateBadRequestResponse",
     "RunsAnalysisPartialUpdateForbiddenResponse",
     "RunsCancelCreateForbiddenResponse",
+    "RunsDispatchesCancelCreateForbiddenResponse",
     "RunsMetadataPartialUpdateBadRequestResponse",
     "RunsMetadataPartialUpdateForbiddenResponse",
     "RunsResumeReviewCreateBadRequestResponse",

@@ -6,7 +6,7 @@ from typing import Any
 from typing import Union
 from .utils.base_model import BaseModel
 from .communication_channel_enum import CommunicationChannelEnum
-from .public_run_dispatch_status_enum import PublicRunDispatchStatusEnum
+from .status670enum import Status670Enum
 from .communication_attempt import CommunicationAttempt
 
 
@@ -22,7 +22,7 @@ class PublicRunDispatch(BaseModel):
     :param due_at: When this outreach step is scheduled to run, if a due time has been set.
     :type due_at: str
     :param status: * `scheduled` - Scheduled * `queued` - Queued * `in_progress` - In Progress * `paused` - Paused * `completed` - Completed * `failed` - Failed * `cancelled` - Cancelled * `skipped` - Skipped
-    :type status: PublicRunDispatchStatusEnum
+    :type status: Status670Enum
     :param attempts: Recorded communication attempts for this step in attempt-number order. An empty list means the step has no recorded attempts.
     :type attempts: List[CommunicationAttempt]
     """
@@ -39,7 +39,7 @@ class PublicRunDispatch(BaseModel):
     due_at: Optional[str] = Field(
         description="When this outreach step is scheduled to run, if a due time has been set."
     )
-    status: PublicRunDispatchStatusEnum = Field(
+    status: Status670Enum = Field(
         description="* `scheduled` - Scheduled * `queued` - Queued * `in_progress` - In Progress * `paused` - Paused * `completed` - Completed * `failed` - Failed * `cancelled` - Cancelled * `skipped` - Skipped"
     )
     attempts: List[CommunicationAttempt] = Field(

@@ -10,7 +10,7 @@ from .analysis_correction_history import AnalysisCorrectionHistory
 
 
 class StrategyComputedParameter(BaseModel):
-    """Built values with dependency-aware masking, failures and refresh provenance.
+    """Built values with failures and refresh provenance.
 
     :param id: UUID of the computed field to use if submitting a correction.
     :type id: str
@@ -32,8 +32,6 @@ class StrategyComputedParameter(BaseModel):
     :type effective_value: Any
     :param history: Ordered corrections and audit evidence retained for this captured value., defaults to None
     :type history: List[AnalysisCorrectionHistory], optional
-    :param redacted: Whether the current view hides a sensitive value., defaults to None
-    :type redacted: bool, optional
     :param error_code: Machine-readable classification of the operation's latest error, when available.
     :type error_code: str
     :param error_position: Location of the failing token or expression in the submitted calculation.
@@ -74,9 +72,6 @@ class StrategyComputedParameter(BaseModel):
     history: Optional[List[AnalysisCorrectionHistory]] = Field(
         default=None,
         description="Ordered corrections and audit evidence retained for this captured value.",
-    )
-    redacted: Optional[bool] = Field(
-        default=None, description="Whether the current view hides a sensitive value."
     )
     error_code: str = Field(
         description="Machine-readable classification of the operation's latest error, when available."

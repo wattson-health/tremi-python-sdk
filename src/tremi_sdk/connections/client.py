@@ -236,9 +236,9 @@ class ConnectionsClient(BaseService):
                 "production"
             ],
             id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_archived=False,
-            limit=1,
-            offset=6,
+            include_archived=True,
+            limit=10,
+            offset=2,
             ordering=[
                 "-created_at"
             ],
@@ -288,9 +288,7 @@ class ConnectionsClient(BaseService):
             .add_query("search", search)
             .add_query("status", status)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -405,10 +403,8 @@ class ConnectionsClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -475,9 +471,7 @@ class ConnectionsClient(BaseService):
             )
             .add_path("connection_id", connection_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -553,10 +547,8 @@ class ConnectionsClient(BaseService):
             )
             .add_path("connection_id", connection_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PUT")
             .set_body(request_body)
@@ -623,9 +615,7 @@ class ConnectionsClient(BaseService):
             )
             .add_path("connection_id", connection_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
         )
@@ -868,9 +858,9 @@ class AsyncConnectionsClient(ConnectionsClient):
                     "production"
                 ],
                 id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_archived=False,
-                limit=1,
-                offset=6,
+                include_archived=True,
+                limit=10,
+                offset=2,
                 ordering=[
                     "-created_at"
                 ],

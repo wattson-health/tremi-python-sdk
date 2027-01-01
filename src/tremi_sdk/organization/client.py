@@ -86,9 +86,7 @@ class OrganizationClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )

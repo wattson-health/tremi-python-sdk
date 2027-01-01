@@ -2,7 +2,7 @@ from __future__ import annotations
 import typing
 from typing import Any
 
-PublicRunDispatchStatusEnum = typing.Union[
+Status670Enum = typing.Union[
     typing.Literal[
         "scheduled",
         "queued",

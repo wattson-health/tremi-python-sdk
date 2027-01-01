@@ -5,6 +5,7 @@ from typing import Any
 from typing import Union
 from typing import Dict
 from .utils.base_model import BaseModel
+from .public_run_recipient import PublicRunRecipient
 from .status572enum import Status572Enum
 from .pursuit_status_enum import PursuitStatusEnum
 from .strategy_run_acknowledgment_state import StrategyRunAcknowledgmentState
@@ -12,16 +13,20 @@ from .public_run_review_controls import PublicRunReviewControls
 
 
 class PublicAutomationRun(BaseModel):
-    """Expose a stable run outcome and review controls with masked values.
+    """Expose a stable run outcome and review controls.
 
     :param id: Stable UUID for this Strategy resource., defaults to None
     :type id: str, optional
+    :param recipient: Bounded run identification from permitted communication destinations and selected values.
+    :type recipient: PublicRunRecipient
     :param automation_id: UUID of the automation that owns this resource or configuration., defaults to None
     :type automation_id: str, optional
     :param automation_name: Current name of the automation in the run's organization. Null if the automation is unavailable., defaults to None
     :type automation_name: str, optional
     :param automation_version: Numbered, published automation configuration to execute or inspect., defaults to None
     :type automation_version: int, optional
+    :param is_test: True for a real delivery test of a single saved communication., defaults to None
+    :type is_test: bool, optional
     :param communication_run: Identifier of the linked run in hosted Tremi. Null when no communication run is linked., defaults to None
     :type communication_run: str, optional
     :param group_id: UUID of the containing batch, or null for a run outside a batch., defaults to None
@@ -36,7 +41,7 @@ class PublicAutomationRun(BaseModel):
     :type scheduled_at: str, optional
     :param effective_scheduled_at: First-outreach time after applying the frozen hours policy., defaults to None
     :type effective_scheduled_at: str, optional
-    :param outcome: Recorded conclusion of the run, including the reason it stopped., defaults to None
+    :param outcome: Safe final run outcome available to APIs and downstream actions., defaults to None
     :type outcome: Any, optional
     :param failure_code: Stable non-secret code for an unrecoverable run failure., defaults to None
     :type failure_code: str, optional
@@ -65,6 +70,9 @@ class PublicAutomationRun(BaseModel):
     id: Optional[str] = Field(
         default=None, description="Stable UUID for this Strategy resource."
     )
+    recipient: PublicRunRecipient = Field(
+        description="Bounded run identification from permitted communication destinations and selected values."
+    )
     automation_id: Optional[str] = Field(
         default=None,
         description="UUID of the automation that owns this resource or configuration.",
@@ -76,6 +84,10 @@ class PublicAutomationRun(BaseModel):
     automation_version: Optional[int] = Field(
         default=None,
         description="Numbered, published automation configuration to execute or inspect.",
+    )
+    is_test: Optional[bool] = Field(
+        default=None,
+        description="True for a real delivery test of a single saved communication.",
     )
     communication_run: Optional[str] = Field(
         default=None,
@@ -105,7 +117,7 @@ class PublicAutomationRun(BaseModel):
     )
     outcome: Optional[Any] = Field(
         default=None,
-        description="Recorded conclusion of the run, including the reason it stopped.",
+        description="Safe final run outcome available to APIs and downstream actions.",
     )
     failure_code: Optional[str] = Field(
         default=None,

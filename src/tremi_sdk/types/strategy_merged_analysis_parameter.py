@@ -33,8 +33,6 @@ class StrategyMergedAnalysisParameter(BaseModel):
     :type effective_value: Any
     :param history: Ordered corrections and audit evidence retained for this captured value., defaults to None
     :type history: List[AnalysisCorrectionHistory], optional
-    :param redacted: Whether the current view hides a sensitive value., defaults to None
-    :type redacted: bool, optional
     :param manual: Whether the value was explicitly entered by a reviewer.
     :type manual: bool
     :param source: Where the configured or captured value comes from., defaults to None
@@ -71,9 +69,6 @@ class StrategyMergedAnalysisParameter(BaseModel):
     history: Optional[List[AnalysisCorrectionHistory]] = Field(
         default=None,
         description="Ordered corrections and audit evidence retained for this captured value.",
-    )
-    redacted: Optional[bool] = Field(
-        default=None, description="Whether the current view hides a sensitive value."
     )
     manual: bool = Field(
         description="Whether the value was explicitly entered by a reviewer."

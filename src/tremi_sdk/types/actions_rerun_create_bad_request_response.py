@@ -18,7 +18,7 @@ class ActionsRerunCreateBadRequestResponseDetail(BaseModel):
 
     :param detail: Explanation of the request failure in a form suitable for display or logging.
     :type detail: str
-    :param execution: Expose the canonical masked result and controls for an action execution.
+    :param execution: Expose the canonical result and controls for an action execution.
     :type execution: PublicActionExecution
     """
 
@@ -26,7 +26,7 @@ class ActionsRerunCreateBadRequestResponseDetail(BaseModel):
         description="Explanation of the request failure in a form suitable for display or logging."
     )
     execution: PublicActionExecution = Field(
-        description="Expose the canonical masked result and controls for an action execution."
+        description="Expose the canonical result and controls for an action execution."
     )
 
 

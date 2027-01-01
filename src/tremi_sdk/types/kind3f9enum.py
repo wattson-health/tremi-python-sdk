@@ -2,13 +2,13 @@ from __future__ import annotations
 import typing
 from typing import Any
 
-Type3f9Enum = typing.Union[
+Kind3f9Enum = typing.Union[
     typing.Literal[
-        "capability",
-        "send_email",
         "send_sms",
-        "run_workflow",
+        "send_email",
         "flag_for_review",
+        "run_workflow",
+        "capability",
         "http_request",
     ],
     typing.Any,

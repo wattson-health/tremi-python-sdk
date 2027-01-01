@@ -14,7 +14,7 @@ StrategyInputSchemaContactField = typing.Union[
 
 
 class StrategyInputSchema(BaseModel):
-    """Declare one typed value that must or may be supplied to a run. Fields: key: Stable identifier used in ``{{key}}`` interpolation tokens. label: Human-readable name for authoring and run-creation interfaces. description: Optional guidance explaining what the caller should provide. type: Validation and normalization type for submitted values. required: Whether every run must provide this input. default: Canonical fallback used only for an optional input. choices: Allowed values for an ``enum`` input; empty for all other types. sensitive: Whether presentation and logging layers should redact the value. contact_field: Optional contact attribute used to prefill interactive run forms. This is a UI hint; execution still receives explicit typed inputs.
+    """Declare one typed value that must or may be supplied to a run. Fields: key: Stable identifier used in ``{{key}}`` interpolation tokens. label: Human-readable name for authoring and run-creation interfaces. description: Optional guidance explaining what the caller should provide. type: Validation and normalization type for submitted values. required: Whether every run must provide this input. default: Canonical fallback used only for an optional input. choices: Allowed values for an ``enum`` input; empty for all other types. contact_field: Optional contact attribute used to prefill interactive run forms. This is a UI hint; execution still receives explicit typed inputs.
 
     :param key: Stable identifier used in `{{key}}` interpolation tokens.
     :type key: str
@@ -30,8 +30,6 @@ class StrategyInputSchema(BaseModel):
     :type default: Any, optional
     :param choices: Allowed values when the field or input uses a fixed set of options., defaults to None
     :type choices: List[str], optional
-    :param sensitive: Whether the value is marked for masking in applicable views., defaults to None
-    :type sensitive: bool, optional
     :param contact_field: Contact attribute used when matching or displaying the recipient., defaults to None
     :type contact_field: StrategyInputSchemaContactField, optional
     """
@@ -59,10 +57,6 @@ class StrategyInputSchema(BaseModel):
     choices: Optional[List[str]] = Field(
         default=None,
         description="Allowed values when the field or input uses a fixed set of options.",
-    )
-    sensitive: Optional[bool] = Field(
-        default=None,
-        description="Whether the value is marked for masking in applicable views.",
     )
     contact_field: Optional[StrategyInputSchemaContactField] = Field(
         default=None,

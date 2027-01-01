@@ -85,14 +85,20 @@ def response_for(request):
 
 async def check_nullable_responses(client_type):
   """Exercise required nullable objects through the installed sync or async client."""
+  from tremi_sdk import types
   from tremi_sdk.types import StrategyConfiguration
 
-  async def check_response(route, call, payload, field, *, control=None):
+  async def check_response(route, call, payload, field, *, control=None, result_envelope=False):
     """Accept explicit null or a typed object and reject missing or malformed values."""
 
     def respond(request):
       assert (request.method, request.url.path) == route
-      return httpx.Response(200, json=wire_response)
+      response = (
+        {"request_id": ID, "status": "success", "result": wire_response}
+        if result_envelope
+        else wire_response
+      )
+      return httpx.Response(200, json=response)
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as http:
       client = client_type(token=KEYS["live"], httpx_client=http)
@@ -103,6 +109,8 @@ async def check_nullable_responses(client_type):
 
       wire_response = payload
       result = await invoke()
+      if result_envelope:
+        result = result.result
       assert field in result.model_fields_set
       invalid_responses = [
         ({key: value for key, value in payload.items() if key != field}, field),
@@ -116,7 +124,8 @@ async def check_nullable_responses(client_type):
           await invoke()
         except ValidationError as error:
           (failure,) = error.errors()
-          assert failure["loc"] == (invalid_field,), (route, failure)
+          location = ("result", invalid_field) if result_envelope else (invalid_field,)
+          assert failure["loc"] == location, (route, failure)
           assert (failure["type"] == "missing") == (invalid_field not in invalid), (route, failure)
         else:
           raise AssertionError(f"{route} accepted an invalid {invalid_field}")
@@ -208,6 +217,45 @@ async def check_nullable_responses(client_type):
     "connection",
   )
   assert connected.status == "connected" and connected.connection.id == ACTION
+
+  # Preview builds can target revisions predating the managed operations API.
+  if not hasattr(types, "MatchOperationResult"):
+    return
+
+  case = {
+    "trigger": "explicit",
+    "automation_context": {"fields": [{"key": "status", "label": "Status", "type": "string"}]},
+    "interaction_context": {"facts": [{"key": "status", "value": "Pending"}]},
+  }
+  for destination in (None, {"page_ref": "estimate", "ref": "notes"}):
+    checked = await check_response(
+      ("POST", "/api/public/v1/ai/operations/match/"),
+      lambda client: client.ai.operation_match(request_id=ID, case=case),
+      {"matches": [], "summary": "No match", "destination": destination},
+      "destination",
+      result_envelope=True,
+    )
+    assert checked.model_dump()["destination"] == destination
+
+  for model, field, payload in (
+    (types.PopulationRow, "record", {"row_ref": "form", "slots": []}),
+    (
+      types.PreparedOperationResult,
+      "destination",
+      {"text": "Pending", "mode": "append", "reason": "Use the supplied result."},
+    ),
+  ):
+    assert model.model_validate({**payload, field: None}).model_dump()[field] is None
+    assert model.model_validate(
+      {**payload, field: {"page_ref": "estimate", "ref": "notes"}}
+    ).model_dump()[field] == {"page_ref": "estimate", "ref": "notes"}
+    for invalid in (payload, {**payload, field: "not an object"}):
+      try:
+        model.model_validate(invalid)
+      except ValidationError as error:
+        assert error.errors()[0]["loc"] == (field,)
+      else:
+        raise AssertionError(f"{model.__name__} accepted an invalid {field}")
 
 
 with httpx.Client(transport=httpx.MockTransport(response_for)) as http:

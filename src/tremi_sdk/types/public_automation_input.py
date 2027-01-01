@@ -22,8 +22,6 @@ class PublicAutomationInput(BaseModel):
     :type required: bool, optional
     :param choices: Allowed values when the field or input uses a fixed set of options., defaults to None
     :type choices: List[str], optional
-    :param sensitive: Whether the value is marked for masking in applicable views., defaults to None
-    :type sensitive: bool, optional
     """
 
     key: str = Field(
@@ -46,8 +44,4 @@ class PublicAutomationInput(BaseModel):
     choices: Optional[List[str]] = Field(
         default=None,
         description="Allowed values when the field or input uses a fixed set of options.",
-    )
-    sensitive: Optional[bool] = Field(
-        default=None,
-        description="Whether the value is marked for masking in applicable views.",
     )

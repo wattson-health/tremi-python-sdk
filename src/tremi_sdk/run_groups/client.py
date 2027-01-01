@@ -196,7 +196,7 @@ class RunGroupsClient(BaseService):
             * `-status` - Status (descending)
 
         search : typing.Optional[str]
-            Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
+            Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication.
 
         status : typing.Optional[RunGroupsListRequestStatus]
             Rolled-up lifecycle status of the group's communication runs.
@@ -226,9 +226,9 @@ class RunGroupsClient(BaseService):
         client.run_groups.list(
             created_at_after="2023-07-20T21:03:51.582Z",
             created_at_before="2023-07-20T21:03:51.582Z",
-            limit=0,
+            limit=9,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-            offset=10,
+            offset=4,
             ordering=[
                 "-created_at"
             ],
@@ -265,9 +265,7 @@ class RunGroupsClient(BaseService):
             .add_query("search", search)
             .add_query("status", status)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -333,9 +331,7 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -401,9 +397,7 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
         )
@@ -490,10 +484,8 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PATCH")
             .set_body(request_body)
@@ -560,9 +552,7 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
         )
@@ -628,10 +618,7 @@ class RunGroupsClient(BaseService):
             )
             .add_path("group_id", group_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
         )
@@ -691,8 +678,8 @@ class RunGroupsClient(BaseService):
         )
         client.run_groups.rows_list(
             group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=8,
-            offset=9,
+            limit=9,
+            offset=4,
         )
         """
 
@@ -714,9 +701,7 @@ class RunGroupsClient(BaseService):
             .add_query("limit", limit)
             .add_query("offset", offset)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -916,7 +901,7 @@ class AsyncRunGroupsClient(RunGroupsClient):
             * `-status` - Status (descending)
 
         search : typing.Optional[str]
-            Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
+            Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication.
 
         status : typing.Optional[RunGroupsListRequestStatus]
             Rolled-up lifecycle status of the group's communication runs.
@@ -951,9 +936,9 @@ class AsyncRunGroupsClient(RunGroupsClient):
             await client.run_groups.list(
                 created_at_after="2023-07-20T21:03:51.582Z",
                 created_at_before="2023-07-20T21:03:51.582Z",
-                limit=0,
+                limit=9,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-                offset=10,
+                offset=4,
                 ordering=[
                     "-created_at"
                 ],
@@ -1257,8 +1242,8 @@ class AsyncRunGroupsClient(RunGroupsClient):
         async def main() -> None:
             await client.run_groups.rows_list(
                 group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=8,
-                offset=9,
+                limit=9,
+                offset=4,
             )
 
 

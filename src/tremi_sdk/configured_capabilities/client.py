@@ -256,8 +256,8 @@ class ConfiguredCapabilitiesClient(BaseService):
             kind=[
                 "action"
             ],
-            limit=9,
-            offset=6,
+            limit=1,
+            offset=5,
             ordering=[
                 "-created_at"
             ],
@@ -315,9 +315,7 @@ class ConfiguredCapabilitiesClient(BaseService):
             .add_query("strategy", strategy)
             .add_query("strategy_run", strategy_run)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -462,10 +460,8 @@ class ConfiguredCapabilitiesClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -522,7 +518,7 @@ class ConfiguredCapabilitiesClient(BaseService):
         )
         client.configured_capabilities.retrieve(
             configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_input_contract=False,
+            include_input_contract=True,
         )
         """
 
@@ -544,9 +540,7 @@ class ConfiguredCapabilitiesClient(BaseService):
             .add_path("configured_capability_id", configured_capability_id)
             .add_query("include_input_contract", include_input_contract)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -689,10 +683,8 @@ class ConfiguredCapabilitiesClient(BaseService):
             )
             .add_path("configured_capability_id", configured_capability_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PATCH")
             .set_body(request_body)
@@ -778,10 +770,8 @@ class ConfiguredCapabilitiesClient(BaseService):
             )
             .add_path("configured_capability_id", configured_capability_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1124,8 +1114,8 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
                 kind=[
                     "action"
                 ],
-                limit=9,
-                offset=6,
+                limit=1,
+                offset=5,
                 ordering=[
                     "-created_at"
                 ],
@@ -1326,7 +1316,7 @@ class AsyncConfiguredCapabilitiesClient(ConfiguredCapabilitiesClient):
         async def main() -> None:
             await client.configured_capabilities.retrieve(
                 configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_input_contract=False,
+                include_input_contract=True,
             )
 
 
