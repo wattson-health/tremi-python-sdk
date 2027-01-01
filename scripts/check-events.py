@@ -149,6 +149,12 @@ async def check_published_example(*, variant, held_read):
       "id": run_id,
       "status": "pending",
       "pursuit_status": "pending",
+      "recipient": {
+        "contact_names": [],
+        "contact_name_fallback": None,
+        "phone_number": None,
+        "email": None,
+      },
       "metadata": {"label": label},
       "acknowledgment": {
         "can_acknowledge": False,

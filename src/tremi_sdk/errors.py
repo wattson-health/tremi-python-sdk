@@ -82,6 +82,18 @@ class ConflictError(ApiError):
         )
 
 
+class ContentTooLargeError(ApiError):
+    """Raised on HTTP 413 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=413,
+            status_code=413,
+            headers=headers,
+            body=body,
+        )
+
+
 class UnsupportedMediaTypeError(ApiError):
     """Raised on HTTP 415 responses."""
 
@@ -89,6 +101,18 @@ class UnsupportedMediaTypeError(ApiError):
         super().__init__(
             status=415,
             status_code=415,
+            headers=headers,
+            body=body,
+        )
+
+
+class UnprocessableEntityError(ApiError):
+    """Raised on HTTP 422 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=422,
+            status_code=422,
             headers=headers,
             body=body,
         )
@@ -118,6 +142,18 @@ class ServiceUnavailableError(ApiError):
         )
 
 
+class GatewayTimeoutError(ApiError):
+    """Raised on HTTP 504 responses."""
+
+    def __init__(self, body: Any = None, headers: Optional[Dict[str, str]] = None):
+        super().__init__(
+            status=504,
+            status_code=504,
+            headers=headers,
+            body=body,
+        )
+
+
 _STATUS_TO_ERROR: Dict[int, Type[ApiError]] = {
     400: BadRequestError,
     401: UnauthorizedError,
@@ -125,9 +161,12 @@ _STATUS_TO_ERROR: Dict[int, Type[ApiError]] = {
     404: NotFoundError,
     406: NotAcceptableError,
     409: ConflictError,
+    413: ContentTooLargeError,
     415: UnsupportedMediaTypeError,
+    422: UnprocessableEntityError,
     429: TooManyRequestsError,
     503: ServiceUnavailableError,
+    504: GatewayTimeoutError,
 }
 
 

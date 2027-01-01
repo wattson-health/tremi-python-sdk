@@ -8,6 +8,7 @@ from typing import Dict
 from .utils.base_model import BaseModel
 from .status082enum import Status082Enum
 from .public_automation_input import PublicAutomationInput
+from .published_step import PublishedStep
 
 
 class PublicAutomationDetail(BaseModel):
@@ -25,10 +26,14 @@ class PublicAutomationDetail(BaseModel):
     :type version: int, optional
     :param status: * `draft` - Draft * `activating` - Activating * `enabled` - Enabled * `activation_failed` - Activation failed * `archived` - Archived
     :type status: Status082Enum
-    :param published_version: Number of the currently published configuration version., defaults to None
+    :param published_version: Selected publication number, including when disabled. Null means no publication., defaults to None
     :type published_version: int, optional
-    :param inputs: Values or declarations keyed by the automation's configured input names., defaults to None
+    :param inputs: Published run inputs in declaration order. Empty for zero inputs or no publication., defaults to None
     :type inputs: List[PublicAutomationInput], optional
+    :param published_steps: Ordered communication IDs for the current publication. Empty without Read / Run access or a publication., defaults to None
+    :type published_steps: List[PublishedStep], optional
+    :param scheduled_at_input: Published datetime input that sets the requested first outreach time, or null when there is no designated input. If non-null, use that input instead of the run request's scheduled_at field, even when the input is optional., defaults to None
+    :type scheduled_at_input: str, optional
     """
 
     id: Optional[str] = Field(
@@ -55,9 +60,17 @@ class PublicAutomationDetail(BaseModel):
     )
     published_version: Optional[int] = Field(
         default=None,
-        description="Number of the currently published configuration version.",
+        description="Selected publication number, including when disabled. Null means no publication.",
     )
     inputs: Optional[List[PublicAutomationInput]] = Field(
         default=None,
-        description="Values or declarations keyed by the automation's configured input names.",
+        description="Published run inputs in declaration order. Empty for zero inputs or no publication.",
+    )
+    published_steps: Optional[List[PublishedStep]] = Field(
+        default=None,
+        description="Ordered communication IDs for the current publication. Empty without Read / Run access or a publication.",
+    )
+    scheduled_at_input: Optional[str] = Field(
+        default=None,
+        description="Published datetime input that sets the requested first outreach time, or null when there is no designated input. If non-null, use that input instead of the run request's scheduled_at field, even when the input is optional.",
     )

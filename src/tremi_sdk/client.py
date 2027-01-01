@@ -12,6 +12,7 @@ from ._environment import authorization_header, bearer_token
 if TYPE_CHECKING:
     from .core.httpx_session import HttpxSessionLike
     from .actions.client import ActionsClient, AsyncActionsClient
+    from .ai.client import AiClient, AsyncAiClient
     from .automations.client import AutomationsClient, AsyncAutomationsClient
     from .capabilities.client import CapabilitiesClient, AsyncCapabilitiesClient
     from .communication_records.client import (
@@ -68,6 +69,7 @@ class TremiApi(BaseService):
         )
         self._events = None
         self._actions: Any = None
+        self._ai: Any = None
         self._automations: Any = None
         self._capabilities: Any = None
         self._communication_records: Any = None
@@ -136,6 +138,8 @@ class TremiApi(BaseService):
         super().set_base_url(base_url)
         if self._actions is not None:
             self._actions.set_base_url(base_url)
+        if self._ai is not None:
+            self._ai.set_base_url(base_url)
         if self._automations is not None:
             self._automations.set_base_url(base_url)
         if self._capabilities is not None:
@@ -179,6 +183,8 @@ class TremiApi(BaseService):
         super().set_config(config)
         if self._actions is not None:
             self._actions.set_config(config)
+        if self._ai is not None:
+            self._ai.set_config(config)
         if self._automations is not None:
             self._automations.set_config(config)
         if self._capabilities is not None:
@@ -216,6 +222,8 @@ class TremiApi(BaseService):
         super().set_timeout(timeout)
         if self._actions is not None:
             self._actions.set_timeout(timeout)
+        if self._ai is not None:
+            self._ai.set_timeout(timeout)
         if self._automations is not None:
             self._automations.set_timeout(timeout)
         if self._capabilities is not None:
@@ -255,6 +263,8 @@ class TremiApi(BaseService):
         super().set_http_client(http_client)
         if self._actions is not None:
             self._actions.set_http_client(http_client)
+        if self._ai is not None:
+            self._ai.set_http_client(http_client)
         if self._automations is not None:
             self._automations.set_http_client(http_client)
         if self._capabilities is not None:
@@ -289,6 +299,8 @@ class TremiApi(BaseService):
         super().set_follow_redirects(follow_redirects)
         if self._actions is not None:
             self._actions.set_follow_redirects(follow_redirects)
+        if self._ai is not None:
+            self._ai.set_follow_redirects(follow_redirects)
         if self._automations is not None:
             self._automations.set_follow_redirects(follow_redirects)
         if self._capabilities is not None:
@@ -324,6 +336,8 @@ class TremiApi(BaseService):
         super().set_logging(logger)
         if self._actions is not None:
             self._actions.set_logging(logger)
+        if self._ai is not None:
+            self._ai.set_logging(logger)
         if self._automations is not None:
             self._automations.set_logging(logger)
         if self._capabilities is not None:
@@ -362,6 +376,8 @@ class TremiApi(BaseService):
         super().set_access_token(access_token)
         if self._actions is not None:
             self._actions.set_access_token(access_token)
+        if self._ai is not None:
+            self._ai.set_access_token(access_token)
         if self._automations is not None:
             self._automations.set_access_token(access_token)
         if self._capabilities is not None:
@@ -420,6 +436,23 @@ class TremiApi(BaseService):
             _child._update_request_handler()
             self._actions = _child
         return self._actions
+
+    @property
+    def ai(self) -> "AiClient":
+        """Lazily construct and return the ai resource client."""
+        if self._ai is None:
+            from .ai.client import AiClient
+
+            _child = AiClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._ai = _child
+        return self._ai
 
     @property
     def automations(self) -> "AutomationsClient":
@@ -679,6 +712,23 @@ class AsyncTremiApi(TremiApi):
             _child._update_request_handler()
             self._actions = _child
         return self._actions
+
+    @property
+    def ai(self) -> "AsyncAiClient":
+        """Lazily construct and return the async ai resource client."""
+        if self._ai is None:
+            from .ai.client import AsyncAiClient
+
+            _child = AsyncAiClient(base_url=self.base_url)
+            _child._default_headers = self._default_headers.copy()
+            _child._timeout = self._timeout
+            _child._http_client = self._http_client
+            _child._follow_redirects = self._follow_redirects
+            _child._logger = self._logger
+            _child._service_config = self._service_config
+            _child._update_request_handler()
+            self._ai = _child
+        return self._ai
 
     @property
     def automations(self) -> "AsyncAutomationsClient":

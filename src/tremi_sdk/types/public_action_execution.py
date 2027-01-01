@@ -9,7 +9,7 @@ from .public_action_skip_controls import PublicActionSkipControls
 
 
 class PublicActionExecution(BaseModel):
-    """Expose the canonical masked result and controls for an action execution.
+    """Expose the canonical result and controls for an action execution.
 
     :param id: Stable UUID for this Strategy resource., defaults to None
     :type id: str, optional

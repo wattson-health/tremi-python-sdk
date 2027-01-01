@@ -1,14 +1,17 @@
 from __future__ import annotations
+from typing import List
 from pydantic import Field
 from typing import Optional
 from typing import Any
+from typing import Union
 from typing import Dict
 from .utils.base_model import BaseModel
 from .status082enum import Status082Enum
+from .public_automation_input import PublicAutomationInput
 
 
 class PublicAutomationSummary(BaseModel):
-    """Expose a compact automation summary across all lifecycle statuses.
+    """Expose current metadata and published inputs across all lifecycle statuses.
 
     :param id: Stable UUID for this Strategy resource., defaults to None
     :type id: str, optional
@@ -22,6 +25,10 @@ class PublicAutomationSummary(BaseModel):
     :type version: int, optional
     :param status: * `draft` - Draft * `activating` - Activating * `enabled` - Enabled * `activation_failed` - Activation failed * `archived` - Archived
     :type status: Status082Enum
+    :param published_version: Selected publication number, including when disabled. Null means no publication., defaults to None
+    :type published_version: int, optional
+    :param inputs: Published run inputs in declaration order. Empty for zero inputs or no publication., defaults to None
+    :type inputs: List[PublicAutomationInput], optional
     """
 
     id: Optional[str] = Field(
@@ -45,4 +52,12 @@ class PublicAutomationSummary(BaseModel):
     )
     status: Status082Enum = Field(
         description="* `draft` - Draft * `activating` - Activating * `enabled` - Enabled * `activation_failed` - Activation failed * `archived` - Archived"
+    )
+    published_version: Optional[int] = Field(
+        default=None,
+        description="Selected publication number, including when disabled. Null means no publication.",
+    )
+    inputs: Optional[List[PublicAutomationInput]] = Field(
+        default=None,
+        description="Published run inputs in declaration order. Empty for zero inputs or no publication.",
     )

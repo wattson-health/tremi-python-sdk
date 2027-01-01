@@ -7,7 +7,7 @@ from typing import Annotated
 from pydantic import TypeAdapter
 from typing import Dict
 from .utils.base_model import BaseModel
-from .type3f9enum import Type3f9Enum
+from .kind3f9enum import Kind3f9Enum
 from .draft_http_options import DraftHttpOptions
 from .strategy_action_follow_up_schema import StrategyActionFollowUpSchema
 from .strategy_action_delay_schema import StrategyActionDelaySchema
@@ -318,7 +318,7 @@ class DraftCompletionActionStep(BaseModel):
     """Retain stable action step keys and inherited backward-reference checks.
 
     :param type: type, defaults to None
-    :type type: Type3f9Enum, optional
+    :type type: Kind3f9Enum, optional
     :param http_request: Connection and request settings for an HTTP action., defaults to None
     :type http_request: DraftHttpOptions, optional
     :param action_id: UUID of the saved configured capability to use. Required when type is capability., defaults to None
@@ -349,7 +349,7 @@ class DraftCompletionActionStep(BaseModel):
     :type key: str
     """
 
-    type: Optional[Type3f9Enum] = Field(default=None)
+    type: Optional[Kind3f9Enum] = Field(default=None)
     http_request: Optional[DraftHttpOptions] = Field(
         default=None, description="Connection and request settings for an HTTP action."
     )

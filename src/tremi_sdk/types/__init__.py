@@ -25,6 +25,88 @@ if typing.TYPE_CHECKING:
         PublicActionSkipContext as PublicActionSkipContext,
     )
     from .action_skip_request import ActionSkipRequest as ActionSkipRequest
+    from .ai_cancellation import AiCancellation as AiCancellation
+    from .action_design_operation_request import (
+        ActionDesignOperationRequest as ActionDesignOperationRequest,
+    )
+    from .action_design_operation_response import (
+        ActionDesignOperationResponse as ActionDesignOperationResponse,
+        ActionDesignOperationResponse_Success as ActionDesignOperationResponse_Success,
+        ActionDesignOperationResponse_Clarification as ActionDesignOperationResponse_Clarification,
+    )
+    from .analysis_operation_request import (
+        AnalysisOperationRequest as AnalysisOperationRequest,
+    )
+    from .analysis_operation_response import (
+        AnalysisOperationResponse as AnalysisOperationResponse,
+        AnalysisOperationResponse_Success as AnalysisOperationResponse_Success,
+        AnalysisOperationResponse_Clarification as AnalysisOperationResponse_Clarification,
+    )
+    from .author_operation_request import (
+        AuthorOperationRequest as AuthorOperationRequest,
+    )
+    from .author_operation_response import (
+        AuthorOperationResponse as AuthorOperationResponse,
+        AuthorOperationResponse_Success as AuthorOperationResponse_Success,
+        AuthorOperationResponse_Clarification as AuthorOperationResponse_Clarification,
+    )
+    from .communication_design_operation_request import (
+        CommunicationDesignOperationRequest as CommunicationDesignOperationRequest,
+    )
+    from .communication_design_operation_response import (
+        CommunicationDesignOperationResponse as CommunicationDesignOperationResponse,
+        CommunicationDesignOperationResponse_Success as CommunicationDesignOperationResponse_Success,
+        CommunicationDesignOperationResponse_Clarification as CommunicationDesignOperationResponse_Clarification,
+    )
+    from .operation_configuration import (
+        OperationConfiguration as OperationConfiguration,
+    )
+    from .discover_operation_request import (
+        DiscoverOperationRequest as DiscoverOperationRequest,
+    )
+    from .discover_operation_success import (
+        DiscoverOperationSuccess as DiscoverOperationSuccess,
+    )
+    from .discover_records_operation_request import (
+        DiscoverRecordsOperationRequest as DiscoverRecordsOperationRequest,
+    )
+    from .discover_records_operation_success import (
+        DiscoverRecordsOperationSuccess as DiscoverRecordsOperationSuccess,
+    )
+    from .findings_operation_request import (
+        FindingsOperationRequest as FindingsOperationRequest,
+    )
+    from .findings_operation_success import (
+        FindingsOperationSuccess as FindingsOperationSuccess,
+    )
+    from .match_operation_request import MatchOperationRequest as MatchOperationRequest
+    from .match_operation_success import MatchOperationSuccess as MatchOperationSuccess
+    from .output_mappings_operation_request import (
+        OutputMappingsOperationRequest as OutputMappingsOperationRequest,
+    )
+    from .output_mappings_operation_success import (
+        OutputMappingsOperationSuccess as OutputMappingsOperationSuccess,
+    )
+    from .populate_operation_request import (
+        PopulateOperationRequest as PopulateOperationRequest,
+    )
+    from .populate_operation_success import (
+        PopulateOperationSuccess as PopulateOperationSuccess,
+    )
+    from .prepare_operation_request import (
+        PrepareOperationRequest as PrepareOperationRequest,
+    )
+    from .prepare_operation_response import (
+        PrepareOperationResponse as PrepareOperationResponse,
+        PrepareOperationResponse_Success as PrepareOperationResponse_Success,
+        PrepareOperationResponse_Insufficient as PrepareOperationResponse_Insufficient,
+    )
+    from .recommend_operation_request import (
+        RecommendOperationRequest as RecommendOperationRequest,
+    )
+    from .recommend_operation_success import (
+        RecommendOperationSuccess as RecommendOperationSuccess,
+    )
     from .paginated_public_automation_summary_list import (
         PaginatedPublicAutomationSummaryList as PaginatedPublicAutomationSummaryList,
     )
@@ -82,6 +164,14 @@ if typing.TYPE_CHECKING:
     )
     from .public_automation_run_receipt import (
         PublicAutomationRunReceipt as PublicAutomationRunReceipt,
+    )
+    from .strategy_test_dispatch import StrategyTestDispatch as StrategyTestDispatch
+    from .public_test_dispatch_receipt import (
+        PublicTestDispatchReceipt as PublicTestDispatchReceipt,
+    )
+    from .strategy_test_preview import StrategyTestPreview as StrategyTestPreview
+    from .public_test_preview_result import (
+        PublicTestPreviewResult as PublicTestPreviewResult,
     )
     from .draft_setup_options import DraftSetupOptions as DraftSetupOptions
     from .public_draft_setup_option import (
@@ -226,6 +316,9 @@ if typing.TYPE_CHECKING:
     from .paginated_public_run_dispatch_list import (
         PaginatedPublicRunDispatchList as PaginatedPublicRunDispatchList,
     )
+    from .public_dispatch_cancellation import (
+        PublicDispatchCancellation as PublicDispatchCancellation,
+    )
     from .strategy_run_resume_review import (
         StrategyRunResumeReview as StrategyRunResumeReview,
     )
@@ -234,6 +327,7 @@ if typing.TYPE_CHECKING:
     from .service_unavailable_error_body import (
         ServiceUnavailableErrorBody as ServiceUnavailableErrorBody,
     )
+    from .not_found_error_body import NotFoundErrorBody as NotFoundErrorBody
     from .public_action_execution_status_enum import (
         PublicActionExecutionStatusEnum as PublicActionExecutionStatusEnum,
     )
@@ -244,7 +338,15 @@ if typing.TYPE_CHECKING:
         ActionReplacementField as ActionReplacementField,
     )
     from .value_type_enum import ValueTypeEnum as ValueTypeEnum
-    from .status082enum import Status082Enum as Status082Enum
+    from .action_design_operation_case import (
+        ActionDesignOperationCase as ActionDesignOperationCase,
+    )
+    from .trigger_enum import TriggerEnum as TriggerEnum
+    from .editor_automation import EditorAutomation as EditorAutomation
+    from .action_intent import ActionIntent as ActionIntent
+    from .action_interactions import ActionInteractions as ActionInteractions
+    from .working_draft import WorkingDraft as WorkingDraft
+    from .draft_target import DraftTarget as DraftTarget
     from .strategy_draft_config_schema import (
         StrategyDraftConfigSchema as StrategyDraftConfigSchema,
         StrategyDraftConfigSchemaSchemaVersion as StrategyDraftConfigSchemaSchemaVersion,
@@ -260,7 +362,6 @@ if typing.TYPE_CHECKING:
     from .strategy_draft_setup_schema import (
         StrategyDraftSetupSchema as StrategyDraftSetupSchema,
     )
-    from .recipe_source import RecipeSource as RecipeSource
     from .strategy_run_display_schema import (
         StrategyRunDisplaySchema as StrategyRunDisplaySchema,
         StrategyRunDisplaySchemaContactNameFallback as StrategyRunDisplaySchemaContactNameFallback,
@@ -626,7 +727,7 @@ if typing.TYPE_CHECKING:
         StrategyCompletionTimeoutSchema as StrategyCompletionTimeoutSchema,
         StrategyCompletionTimeoutSchemaName as StrategyCompletionTimeoutSchemaName,
     )
-    from .type3f9enum import Type3f9Enum as Type3f9Enum
+    from .kind3f9enum import Kind3f9Enum as Kind3f9Enum
     from .draft_http_options import (
         DraftHttpOptions as DraftHttpOptions,
         DraftHttpOptionsConnectionId as DraftHttpOptionsConnectionId,
@@ -795,15 +896,307 @@ if typing.TYPE_CHECKING:
         LaterResourceChoiceMode as LaterResourceChoiceMode,
     )
     from .error_code_enum import ErrorCodeEnum as ErrorCodeEnum
-    from .public_automation_input import PublicAutomationInput as PublicAutomationInput
-    from .public_automation_input_type_enum import (
-        PublicAutomationInputTypeEnum as PublicAutomationInputTypeEnum,
+    from .edit_c69enum import EditC69Enum as EditC69Enum
+    from .clarification import Clarification as Clarification
+    from .business_fact import BusinessFact as BusinessFact
+    from .action_design_operation_success import (
+        ActionDesignOperationSuccess as ActionDesignOperationSuccess,
     )
-    from .strategy_activation_dependency import (
-        StrategyActivationDependency as StrategyActivationDependency,
+    from .action_design_operation_clarification import (
+        ActionDesignOperationClarification as ActionDesignOperationClarification,
+    )
+    from .action_delta import ActionDelta as ActionDelta
+    from .status_e7c_enum import StatusE7cEnum as StatusE7cEnum
+    from .edit_target_shape import (
+        EditTargetShape as EditTargetShape,
+        EditTargetShape_Add as EditTargetShape_Add,
+        EditTargetShape_Replace as EditTargetShape_Replace,
+    )
+    from .action_content import (
+        ActionContent as ActionContent,
+        ActionContentOutcome as ActionContentOutcome,
+        ActionContentBodyFormat as ActionContentBodyFormat,
     )
     from .strategy_validation_warning import (
         StrategyValidationWarning as StrategyValidationWarning,
+    )
+    from .add_edit import AddEdit as AddEdit, AddEditEdit as AddEditEdit
+    from .existing_edit import ExistingEdit as ExistingEdit
+    from .existing_edit_edit_enum import ExistingEditEditEnum as ExistingEditEditEnum
+    from .action_mapping import (
+        ActionMapping as ActionMapping,
+        ActionMappingValue as ActionMappingValue,
+        ActionMappingValue_RunInput as ActionMappingValue_RunInput,
+        ActionMappingValue_AnalysisParameter as ActionMappingValue_AnalysisParameter,
+        ActionMappingValue_Literal as ActionMappingValue_Literal,
+        ActionMappingValue_Template as ActionMappingValue_Template,
+    )
+    from .input_value_source import (
+        InputValueSource as InputValueSource,
+        InputValueSourceType as InputValueSourceType,
+    )
+    from .analysis_value_source import (
+        AnalysisValueSource as AnalysisValueSource,
+        AnalysisValueSourceType as AnalysisValueSourceType,
+    )
+    from .literal_value_source import (
+        LiteralValueSource as LiteralValueSource,
+        LiteralValueSourceType as LiteralValueSourceType,
+        LiteralValueSourceValue as LiteralValueSourceValue,
+    )
+    from .template_value_source import (
+        TemplateValueSource as TemplateValueSource,
+        TemplateValueSourceType as TemplateValueSourceType,
+    )
+    from .ai_clarification_kind_enum import (
+        AiClarificationKindEnum as AiClarificationKindEnum,
+    )
+    from .analysis_operation_case import AnalysisOperationCase as AnalysisOperationCase
+    from .analysis_automation import AnalysisAutomation as AnalysisAutomation
+    from .author_intent import AuthorIntent as AuthorIntent
+    from .analysis_interactions import AnalysisInteractions as AnalysisInteractions
+    from .attempt_restriction import AttemptRestriction as AttemptRestriction
+    from .analysis_operation_success import (
+        AnalysisOperationSuccess as AnalysisOperationSuccess,
+    )
+    from .analysis_operation_clarification import (
+        AnalysisOperationClarification as AnalysisOperationClarification,
+    )
+    from .analysis_operation_result import (
+        AnalysisOperationResult as AnalysisOperationResult,
+    )
+    from .citation import Citation as Citation
+    from .author_operation_case import AuthorOperationCase as AuthorOperationCase
+    from .page_context import PageContext as PageContext
+    from .author_automation import AuthorAutomation as AuthorAutomation
+    from .author_interactions import AuthorInteractions as AuthorInteractions
+    from .page import Page as Page
+    from .page_node import (
+        PageNode as PageNode,
+        PageNodeValue as PageNodeValue,
+        PageNodeMinimum as PageNodeMinimum,
+        PageNodeMaximum as PageNodeMaximum,
+        PageNodeStep as PageNodeStep,
+    )
+    from .page_selection import PageSelection as PageSelection
+    from .page_node_kind_enum import PageNodeKindEnum as PageNodeKindEnum
+    from .control_type_enum import ControlTypeEnum as ControlTypeEnum
+    from .page_choice import (
+        PageChoice as PageChoice,
+        PageChoiceValue as PageChoiceValue,
+    )
+    from .selected_field import SelectedField as SelectedField
+    from .field_hint import FieldHint as FieldHint
+    from .ai_field_role_enum import AiFieldRoleEnum as AiFieldRoleEnum
+    from .selected_field_kind_enum import SelectedFieldKindEnum as SelectedFieldKindEnum
+    from .channel690enum import Channel690Enum as Channel690Enum
+    from .author_operation_success import (
+        AuthorOperationSuccess as AuthorOperationSuccess,
+    )
+    from .author_operation_clarification import (
+        AuthorOperationClarification as AuthorOperationClarification,
+    )
+    from .author_operation_result import AuthorOperationResult as AuthorOperationResult
+    from .review_association import ReviewAssociation as ReviewAssociation
+    from .communication_design_operation_case import (
+        CommunicationDesignOperationCase as CommunicationDesignOperationCase,
+    )
+    from .communication_intent import CommunicationIntent as CommunicationIntent
+    from .communication_interactions import (
+        CommunicationInteractions as CommunicationInteractions,
+    )
+    from .communication_case_channel_enum import (
+        CommunicationCaseChannelEnum as CommunicationCaseChannelEnum,
+    )
+    from .communication_design_operation_success import (
+        CommunicationDesignOperationSuccess as CommunicationDesignOperationSuccess,
+    )
+    from .communication_design_operation_clarification import (
+        CommunicationDesignOperationClarification as CommunicationDesignOperationClarification,
+    )
+    from .communication_design_operation_result import (
+        CommunicationDesignOperationResult as CommunicationDesignOperationResult,
+    )
+    from .step_shape import (
+        StepShape as StepShape,
+        StepShape_Sms as StepShape_Sms,
+        StepShape_Email as StepShape_Email,
+        StepShape_Call as StepShape_Call,
+    )
+    from .sms_step import SmsStep as SmsStep, SmsStepChannel as SmsStepChannel
+    from .email_step import EmailStep as EmailStep, EmailStepChannel as EmailStepChannel
+    from .conversation_step import ConversationStep as ConversationStep
+    from .new_input import NewInput as NewInput
+    from .finding import Finding as Finding
+    from .type2c7enum import Type2c7Enum as Type2c7Enum
+    from .node_reference import NodeReference as NodeReference
+    from .contract_version_enum import ContractVersionEnum as ContractVersionEnum
+    from .page_capture_config import PageCaptureConfig as PageCaptureConfig
+    from .ai_availability import AiAvailability as AiAvailability
+    from .discover_operation_case import DiscoverOperationCase as DiscoverOperationCase
+    from .catalog_restriction import CatalogRestriction as CatalogRestriction
+    from .discovery_intent import DiscoveryIntent as DiscoveryIntent
+    from .discovery_interactions import DiscoveryInteractions as DiscoveryInteractions
+    from .observed_relationship import ObservedRelationship as ObservedRelationship
+    from .discovery_result import DiscoveryResult as DiscoveryResult
+    from .recommendation import Recommendation as Recommendation
+    from .idea import Idea as Idea
+    from .discover_records_operation_case import (
+        DiscoverRecordsOperationCase as DiscoverRecordsOperationCase,
+    )
+    from .discover_records_operation_case_trigger_enum import (
+        DiscoverRecordsOperationCaseTriggerEnum as DiscoverRecordsOperationCaseTriggerEnum,
+    )
+    from .record_discovery_page_context import (
+        RecordDiscoveryPageContext as RecordDiscoveryPageContext,
+    )
+    from .record_discovery_page import RecordDiscoveryPage as RecordDiscoveryPage
+    from .record_discovery_node import RecordDiscoveryNode as RecordDiscoveryNode
+    from .discover_records_result import DiscoverRecordsResult as DiscoverRecordsResult
+    from .discovered_collection import DiscoveredCollection as DiscoveredCollection
+    from .discovered_collection_kind_enum import (
+        DiscoveredCollectionKindEnum as DiscoveredCollectionKindEnum,
+    )
+    from .discovered_source import DiscoveredSource as DiscoveredSource
+    from .discovered_record import DiscoveredRecord as DiscoveredRecord
+    from .discovered_binding import DiscoveredBinding as DiscoveredBinding
+    from .findings_operation_case import FindingsOperationCase as FindingsOperationCase
+    from .findings_intent import FindingsIntent as FindingsIntent
+    from .findings_interactions import FindingsInteractions as FindingsInteractions
+    from .field_definition import FieldDefinition as FieldDefinition
+    from .public_automation_input_type_enum import (
+        PublicAutomationInputTypeEnum as PublicAutomationInputTypeEnum,
+    )
+    from .findings_result import FindingsResult as FindingsResult
+    from .match_operation_case import MatchOperationCase as MatchOperationCase
+    from .match_automation import MatchAutomation as MatchAutomation
+    from .match_intent import MatchIntent as MatchIntent
+    from .match_interactions import MatchInteractions as MatchInteractions
+    from .offered_match_source import OfferedMatchSource as OfferedMatchSource
+    from .match_source import MatchSource as MatchSource
+    from .match_source_type_enum import MatchSourceTypeEnum as MatchSourceTypeEnum
+    from .match_operation_result import (
+        MatchOperationResult as MatchOperationResult,
+        MatchOperationResultDestination as MatchOperationResultDestination,
+    )
+    from .operation_match import (
+        OperationMatch as OperationMatch,
+        OperationMatchSource as OperationMatchSource,
+        OperationMatchSource_Field as OperationMatchSource_Field,
+        OperationMatchSource_Fact as OperationMatchSource_Fact,
+        OperationMatchSource_Column as OperationMatchSource_Column,
+    )
+    from .field_source import (
+        FieldSource as FieldSource,
+        FieldSourceType as FieldSourceType,
+    )
+    from .fact_source import FactSource as FactSource, FactSourceType as FactSourceType
+    from .column_source import (
+        ColumnSource as ColumnSource,
+        ColumnSourceType as ColumnSourceType,
+    )
+    from .output_mappings_operation_case import (
+        OutputMappingsOperationCase as OutputMappingsOperationCase,
+    )
+    from .mapping_automation import MappingAutomation as MappingAutomation
+    from .mapping_intent import MappingIntent as MappingIntent
+    from .mapping_interactions import MappingInteractions as MappingInteractions
+    from .finding_descriptor import FindingDescriptor as FindingDescriptor
+    from .finding_origin import FindingOrigin as FindingOrigin
+    from .finding_origin_kind_enum import FindingOriginKindEnum as FindingOriginKindEnum
+    from .output_mappings_operation_result import (
+        OutputMappingsOperationResult as OutputMappingsOperationResult,
+    )
+    from .output_mapping import OutputMapping as OutputMapping
+    from .populate_operation_case import PopulateOperationCase as PopulateOperationCase
+    from .population_page_context import PopulationPageContext as PopulationPageContext
+    from .population_automation import PopulationAutomation as PopulationAutomation
+    from .population_intent import PopulationIntent as PopulationIntent
+    from .population_interactions import (
+        PopulationInteractions as PopulationInteractions,
+    )
+    from .population_page import PopulationPage as PopulationPage
+    from .population_node import PopulationNode as PopulationNode
+    from .population_action_enum import PopulationActionEnum as PopulationActionEnum
+    from .populate_row import PopulateRow as PopulateRow
+    from .page_node_ref import PageNodeRef as PageNodeRef
+    from .column_choice import ColumnChoice as ColumnChoice
+    from .column_compatibility import ColumnCompatibility as ColumnCompatibility
+    from .population_fact import PopulationFact as PopulationFact
+    from .population_input_state import PopulationInputState as PopulationInputState
+    from .source_reference import SourceReference as SourceReference
+    from .confirmed_source import ConfirmedSource as ConfirmedSource
+    from .source_compatibility import SourceCompatibility as SourceCompatibility
+    from .population_input_state_state_enum import (
+        PopulationInputStateStateEnum as PopulationInputStateStateEnum,
+    )
+    from .source_reference_type_enum import (
+        SourceReferenceTypeEnum as SourceReferenceTypeEnum,
+    )
+    from .state75a_enum import State75aEnum as State75aEnum
+    from .conversions_enum import ConversionsEnum as ConversionsEnum
+    from .column_reference import ColumnReference as ColumnReference
+    from .column_reference_type_enum import (
+        ColumnReferenceTypeEnum as ColumnReferenceTypeEnum,
+    )
+    from .populate_result import PopulateResult as PopulateResult
+    from .population_column import PopulationColumn as PopulationColumn
+    from .population_row import (
+        PopulationRow as PopulationRow,
+        PopulationRowRecord as PopulationRowRecord,
+        PopulationRowSlotsItem as PopulationRowSlotsItem,
+    )
+    from .proposed_slot import (
+        ProposedSlot as ProposedSlot,
+        ProposedSlotState as ProposedSlotState,
+    )
+    from .unresolved_slot import UnresolvedSlot as UnresolvedSlot
+    from .population_offer import (
+        PopulationOffer as PopulationOffer,
+        PopulationOfferSource as PopulationOfferSource,
+        PopulationOfferConversion as PopulationOfferConversion,
+        PopulationOfferSource_Field as PopulationOfferSource_Field,
+        PopulationOfferSource_Fact as PopulationOfferSource_Fact,
+    )
+    from .use_enum import UseEnum as UseEnum
+    from .unresolved_slot_state_enum import (
+        UnresolvedSlotStateEnum as UnresolvedSlotStateEnum,
+    )
+    from .prepare_operation_case import PrepareOperationCase as PrepareOperationCase
+    from .prepare_interactions import PrepareInteractions as PrepareInteractions
+    from .prepare_operation_success import (
+        PrepareOperationSuccess as PrepareOperationSuccess,
+    )
+    from .prepare_operation_insufficient import (
+        PrepareOperationInsufficient as PrepareOperationInsufficient,
+    )
+    from .prepared_operation_result import (
+        PreparedOperationResult as PreparedOperationResult,
+        PreparedOperationResultDestination as PreparedOperationResultDestination,
+    )
+    from .ai_prepared_edit_mode_enum import (
+        AiPreparedEditModeEnum as AiPreparedEditModeEnum,
+    )
+    from .prepare_operation_insufficient_status_enum import (
+        PrepareOperationInsufficientStatusEnum as PrepareOperationInsufficientStatusEnum,
+    )
+    from .recommend_operation_case import (
+        RecommendOperationCase as RecommendOperationCase,
+    )
+    from .recommendation_interactions import (
+        RecommendationInteractions as RecommendationInteractions,
+    )
+    from .recommend_result import RecommendResult as RecommendResult
+    from .ranked_automation import RankedAutomation as RankedAutomation
+    from .status082enum import Status082Enum as Status082Enum
+    from .public_automation_input import PublicAutomationInput as PublicAutomationInput
+    from .recipe_source import RecipeSource as RecipeSource
+    from .published_step import PublishedStep as PublishedStep
+    from .communication_channel_enum import (
+        CommunicationChannelEnum as CommunicationChannelEnum,
+    )
+    from .strategy_activation_dependency import (
+        StrategyActivationDependency as StrategyActivationDependency,
     )
     from .kind0fb_enum import Kind0fbEnum as Kind0fbEnum
     from .bulk_run_spacing import BulkRunSpacing as BulkRunSpacing
@@ -832,6 +1225,7 @@ if typing.TYPE_CHECKING:
         ConfigurationDependency as ConfigurationDependency,
     )
     from .status572enum import Status572Enum as Status572Enum
+    from .test_message_review import TestMessageReview as TestMessageReview
     from .recipe_slot import (
         RecipeSlot as RecipeSlot,
         RecipeSlotProvider as RecipeSlotProvider,
@@ -863,9 +1257,6 @@ if typing.TYPE_CHECKING:
     )
     from .communication_record_status_enum import (
         CommunicationRecordStatusEnum as CommunicationRecordStatusEnum,
-    )
-    from .communication_channel_enum import (
-        CommunicationChannelEnum as CommunicationChannelEnum,
     )
     from .direction_enum import DirectionEnum as DirectionEnum
     from .communication_record_content import (
@@ -973,6 +1364,7 @@ if typing.TYPE_CHECKING:
         CommunicationRunStatusEnum as CommunicationRunStatusEnum,
     )
     from .public_run_group_row import PublicRunGroupRow as PublicRunGroupRow
+    from .public_run_recipient import PublicRunRecipient as PublicRunRecipient
     from .pursuit_status_enum import PursuitStatusEnum as PursuitStatusEnum
     from .strategy_run_acknowledgment_state import (
         StrategyRunAcknowledgmentState as StrategyRunAcknowledgmentState,
@@ -1024,9 +1416,7 @@ if typing.TYPE_CHECKING:
     )
     from .type394enum import Type394Enum as Type394Enum
     from .public_run_dispatch import PublicRunDispatch as PublicRunDispatch
-    from .public_run_dispatch_status_enum import (
-        PublicRunDispatchStatusEnum as PublicRunDispatchStatusEnum,
-    )
+    from .status670enum import Status670Enum as Status670Enum
     from .communication_attempt import CommunicationAttempt as CommunicationAttempt
     from .api_error_detail import (
         ApiErrorDetail as ApiErrorDetail,
@@ -1037,6 +1427,7 @@ if typing.TYPE_CHECKING:
         PublicApiSuspensionErrorCode as PublicApiSuspensionErrorCode,
         PublicApiSuspensionErrorData as PublicApiSuspensionErrorData,
     )
+    from .ai_failure import AiFailure as AiFailure, AiFailureData as AiFailureData
     from .actions_rerun_create_bad_request_response import (
         ActionsRerunCreateBadRequestResponse as ActionsRerunCreateBadRequestResponse,
         ActionsRerunCreateBadRequestResponseDetail as ActionsRerunCreateBadRequestResponseDetail,
@@ -1065,6 +1456,110 @@ if typing.TYPE_CHECKING:
     from .actions_skip_create_forbidden_response import (
         ActionsSkipCreateForbiddenResponse as ActionsSkipCreateForbiddenResponse,
         ActionsSkipCreateForbiddenResponseData as ActionsSkipCreateForbiddenResponseData,
+    )
+    from .ai_cancel_forbidden_response import (
+        AiCancelForbiddenResponse as AiCancelForbiddenResponse,
+        AiCancelForbiddenResponseData as AiCancelForbiddenResponseData,
+    )
+    from .ai_cancel_not_found_response import (
+        AiCancelNotFoundResponse as AiCancelNotFoundResponse,
+        AiCancelNotFoundResponseData as AiCancelNotFoundResponseData,
+    )
+    from .ai_operation_action_design_forbidden_response import (
+        AiOperationActionDesignForbiddenResponse as AiOperationActionDesignForbiddenResponse,
+        AiOperationActionDesignForbiddenResponseData as AiOperationActionDesignForbiddenResponseData,
+    )
+    from .ai_operation_action_design_not_found_response import (
+        AiOperationActionDesignNotFoundResponse as AiOperationActionDesignNotFoundResponse,
+        AiOperationActionDesignNotFoundResponseData as AiOperationActionDesignNotFoundResponseData,
+    )
+    from .ai_operation_analysis_forbidden_response import (
+        AiOperationAnalysisForbiddenResponse as AiOperationAnalysisForbiddenResponse,
+        AiOperationAnalysisForbiddenResponseData as AiOperationAnalysisForbiddenResponseData,
+    )
+    from .ai_operation_analysis_not_found_response import (
+        AiOperationAnalysisNotFoundResponse as AiOperationAnalysisNotFoundResponse,
+        AiOperationAnalysisNotFoundResponseData as AiOperationAnalysisNotFoundResponseData,
+    )
+    from .ai_operation_author_forbidden_response import (
+        AiOperationAuthorForbiddenResponse as AiOperationAuthorForbiddenResponse,
+        AiOperationAuthorForbiddenResponseData as AiOperationAuthorForbiddenResponseData,
+    )
+    from .ai_operation_author_not_found_response import (
+        AiOperationAuthorNotFoundResponse as AiOperationAuthorNotFoundResponse,
+        AiOperationAuthorNotFoundResponseData as AiOperationAuthorNotFoundResponseData,
+    )
+    from .ai_operation_communication_design_forbidden_response import (
+        AiOperationCommunicationDesignForbiddenResponse as AiOperationCommunicationDesignForbiddenResponse,
+        AiOperationCommunicationDesignForbiddenResponseData as AiOperationCommunicationDesignForbiddenResponseData,
+    )
+    from .ai_operation_communication_design_not_found_response import (
+        AiOperationCommunicationDesignNotFoundResponse as AiOperationCommunicationDesignNotFoundResponse,
+        AiOperationCommunicationDesignNotFoundResponseData as AiOperationCommunicationDesignNotFoundResponseData,
+    )
+    from .ai_operation_discover_forbidden_response import (
+        AiOperationDiscoverForbiddenResponse as AiOperationDiscoverForbiddenResponse,
+        AiOperationDiscoverForbiddenResponseData as AiOperationDiscoverForbiddenResponseData,
+    )
+    from .ai_operation_discover_not_found_response import (
+        AiOperationDiscoverNotFoundResponse as AiOperationDiscoverNotFoundResponse,
+        AiOperationDiscoverNotFoundResponseData as AiOperationDiscoverNotFoundResponseData,
+    )
+    from .ai_operation_discover_records_forbidden_response import (
+        AiOperationDiscoverRecordsForbiddenResponse as AiOperationDiscoverRecordsForbiddenResponse,
+        AiOperationDiscoverRecordsForbiddenResponseData as AiOperationDiscoverRecordsForbiddenResponseData,
+    )
+    from .ai_operation_discover_records_not_found_response import (
+        AiOperationDiscoverRecordsNotFoundResponse as AiOperationDiscoverRecordsNotFoundResponse,
+        AiOperationDiscoverRecordsNotFoundResponseData as AiOperationDiscoverRecordsNotFoundResponseData,
+    )
+    from .ai_operation_findings_forbidden_response import (
+        AiOperationFindingsForbiddenResponse as AiOperationFindingsForbiddenResponse,
+        AiOperationFindingsForbiddenResponseData as AiOperationFindingsForbiddenResponseData,
+    )
+    from .ai_operation_findings_not_found_response import (
+        AiOperationFindingsNotFoundResponse as AiOperationFindingsNotFoundResponse,
+        AiOperationFindingsNotFoundResponseData as AiOperationFindingsNotFoundResponseData,
+    )
+    from .ai_operation_match_forbidden_response import (
+        AiOperationMatchForbiddenResponse as AiOperationMatchForbiddenResponse,
+        AiOperationMatchForbiddenResponseData as AiOperationMatchForbiddenResponseData,
+    )
+    from .ai_operation_match_not_found_response import (
+        AiOperationMatchNotFoundResponse as AiOperationMatchNotFoundResponse,
+        AiOperationMatchNotFoundResponseData as AiOperationMatchNotFoundResponseData,
+    )
+    from .ai_operation_output_mappings_forbidden_response import (
+        AiOperationOutputMappingsForbiddenResponse as AiOperationOutputMappingsForbiddenResponse,
+        AiOperationOutputMappingsForbiddenResponseData as AiOperationOutputMappingsForbiddenResponseData,
+    )
+    from .ai_operation_output_mappings_not_found_response import (
+        AiOperationOutputMappingsNotFoundResponse as AiOperationOutputMappingsNotFoundResponse,
+        AiOperationOutputMappingsNotFoundResponseData as AiOperationOutputMappingsNotFoundResponseData,
+    )
+    from .ai_operation_populate_forbidden_response import (
+        AiOperationPopulateForbiddenResponse as AiOperationPopulateForbiddenResponse,
+        AiOperationPopulateForbiddenResponseData as AiOperationPopulateForbiddenResponseData,
+    )
+    from .ai_operation_populate_not_found_response import (
+        AiOperationPopulateNotFoundResponse as AiOperationPopulateNotFoundResponse,
+        AiOperationPopulateNotFoundResponseData as AiOperationPopulateNotFoundResponseData,
+    )
+    from .ai_operation_prepare_forbidden_response import (
+        AiOperationPrepareForbiddenResponse as AiOperationPrepareForbiddenResponse,
+        AiOperationPrepareForbiddenResponseData as AiOperationPrepareForbiddenResponseData,
+    )
+    from .ai_operation_prepare_not_found_response import (
+        AiOperationPrepareNotFoundResponse as AiOperationPrepareNotFoundResponse,
+        AiOperationPrepareNotFoundResponseData as AiOperationPrepareNotFoundResponseData,
+    )
+    from .ai_operation_recommend_forbidden_response import (
+        AiOperationRecommendForbiddenResponse as AiOperationRecommendForbiddenResponse,
+        AiOperationRecommendForbiddenResponseData as AiOperationRecommendForbiddenResponseData,
+    )
+    from .ai_operation_recommend_not_found_response import (
+        AiOperationRecommendNotFoundResponse as AiOperationRecommendNotFoundResponse,
+        AiOperationRecommendNotFoundResponseData as AiOperationRecommendNotFoundResponseData,
     )
     from .automations_list_bad_request_response import (
         AutomationsListBadRequestResponse as AutomationsListBadRequestResponse,
@@ -1177,6 +1672,22 @@ if typing.TYPE_CHECKING:
     from .automations_runs_create_forbidden_response import (
         AutomationsRunsCreateForbiddenResponse as AutomationsRunsCreateForbiddenResponse,
         AutomationsRunsCreateForbiddenResponseData as AutomationsRunsCreateForbiddenResponseData,
+    )
+    from .automations_test_dispatch_create_bad_request_response import (
+        AutomationsTestDispatchCreateBadRequestResponse as AutomationsTestDispatchCreateBadRequestResponse,
+        AutomationsTestDispatchCreateBadRequestResponseData as AutomationsTestDispatchCreateBadRequestResponseData,
+    )
+    from .automations_test_dispatch_create_forbidden_response import (
+        AutomationsTestDispatchCreateForbiddenResponse as AutomationsTestDispatchCreateForbiddenResponse,
+        AutomationsTestDispatchCreateForbiddenResponseData as AutomationsTestDispatchCreateForbiddenResponseData,
+    )
+    from .automations_test_preview_create_bad_request_response import (
+        AutomationsTestPreviewCreateBadRequestResponse as AutomationsTestPreviewCreateBadRequestResponse,
+        AutomationsTestPreviewCreateBadRequestResponseData as AutomationsTestPreviewCreateBadRequestResponseData,
+    )
+    from .automations_test_preview_create_forbidden_response import (
+        AutomationsTestPreviewCreateForbiddenResponse as AutomationsTestPreviewCreateForbiddenResponse,
+        AutomationsTestPreviewCreateForbiddenResponseData as AutomationsTestPreviewCreateForbiddenResponseData,
     )
     from .automations_setup_options_create_bad_request_response import (
         AutomationsSetupOptionsCreateBadRequestResponse as AutomationsSetupOptionsCreateBadRequestResponse,
@@ -1418,6 +1929,10 @@ if typing.TYPE_CHECKING:
         RunsCancelCreateForbiddenResponse as RunsCancelCreateForbiddenResponse,
         RunsCancelCreateForbiddenResponseData as RunsCancelCreateForbiddenResponseData,
     )
+    from .runs_dispatches_cancel_create_forbidden_response import (
+        RunsDispatchesCancelCreateForbiddenResponse as RunsDispatchesCancelCreateForbiddenResponse,
+        RunsDispatchesCancelCreateForbiddenResponseData as RunsDispatchesCancelCreateForbiddenResponseData,
+    )
     from .runs_metadata_partial_update_bad_request_response import (
         RunsMetadataPartialUpdateBadRequestResponse as RunsMetadataPartialUpdateBadRequestResponse,
         RunsMetadataPartialUpdateBadRequestResponseData as RunsMetadataPartialUpdateBadRequestResponseData,
@@ -1464,6 +1979,42 @@ _MODEL_TO_MODULE = {
     "StrategyActionExecutionResumeRequest": "strategy_action_execution_resume_request",
     "PublicActionSkipContext": "public_action_skip_context",
     "ActionSkipRequest": "action_skip_request",
+    "AiCancellation": "ai_cancellation",
+    "ActionDesignOperationRequest": "action_design_operation_request",
+    "ActionDesignOperationResponse": "action_design_operation_response",
+    "ActionDesignOperationResponse_Success": "action_design_operation_response",
+    "ActionDesignOperationResponse_Clarification": "action_design_operation_response",
+    "AnalysisOperationRequest": "analysis_operation_request",
+    "AnalysisOperationResponse": "analysis_operation_response",
+    "AnalysisOperationResponse_Success": "analysis_operation_response",
+    "AnalysisOperationResponse_Clarification": "analysis_operation_response",
+    "AuthorOperationRequest": "author_operation_request",
+    "AuthorOperationResponse": "author_operation_response",
+    "AuthorOperationResponse_Success": "author_operation_response",
+    "AuthorOperationResponse_Clarification": "author_operation_response",
+    "CommunicationDesignOperationRequest": "communication_design_operation_request",
+    "CommunicationDesignOperationResponse": "communication_design_operation_response",
+    "CommunicationDesignOperationResponse_Success": "communication_design_operation_response",
+    "CommunicationDesignOperationResponse_Clarification": "communication_design_operation_response",
+    "OperationConfiguration": "operation_configuration",
+    "DiscoverOperationRequest": "discover_operation_request",
+    "DiscoverOperationSuccess": "discover_operation_success",
+    "DiscoverRecordsOperationRequest": "discover_records_operation_request",
+    "DiscoverRecordsOperationSuccess": "discover_records_operation_success",
+    "FindingsOperationRequest": "findings_operation_request",
+    "FindingsOperationSuccess": "findings_operation_success",
+    "MatchOperationRequest": "match_operation_request",
+    "MatchOperationSuccess": "match_operation_success",
+    "OutputMappingsOperationRequest": "output_mappings_operation_request",
+    "OutputMappingsOperationSuccess": "output_mappings_operation_success",
+    "PopulateOperationRequest": "populate_operation_request",
+    "PopulateOperationSuccess": "populate_operation_success",
+    "PrepareOperationRequest": "prepare_operation_request",
+    "PrepareOperationResponse": "prepare_operation_response",
+    "PrepareOperationResponse_Success": "prepare_operation_response",
+    "PrepareOperationResponse_Insufficient": "prepare_operation_response",
+    "RecommendOperationRequest": "recommend_operation_request",
+    "RecommendOperationSuccess": "recommend_operation_success",
     "PaginatedPublicAutomationSummaryList": "paginated_public_automation_summary_list",
     "AutomationsListRequestOrdering": "automations_list_request_ordering",
     "PublicAutomationCreateRequest": "public_automation_create_request",
@@ -1486,6 +2037,10 @@ _MODEL_TO_MODULE = {
     "RunMetadataPatch": "run_metadata_patch",
     "PublicAutomationRunRequest": "public_automation_run_request",
     "PublicAutomationRunReceipt": "public_automation_run_receipt",
+    "StrategyTestDispatch": "strategy_test_dispatch",
+    "PublicTestDispatchReceipt": "public_test_dispatch_receipt",
+    "StrategyTestPreview": "strategy_test_preview",
+    "PublicTestPreviewResult": "public_test_preview_result",
     "DraftSetupOptions": "draft_setup_options",
     "PublicDraftSetupOption": "public_draft_setup_option",
     "StrategyValidationRequest": "strategy_validation_request",
@@ -1543,15 +2098,23 @@ _MODEL_TO_MODULE = {
     "StrategyAnalysisReview": "strategy_analysis_review",
     "PatchedStrategyAnalysisCorrection": "patched_strategy_analysis_correction",
     "PaginatedPublicRunDispatchList": "paginated_public_run_dispatch_list",
+    "PublicDispatchCancellation": "public_dispatch_cancellation",
     "StrategyRunResumeReview": "strategy_run_resume_review",
     "BadRequestErrorBody": "bad_request_error_body",
     "ForbiddenErrorBody": "forbidden_error_body",
     "ServiceUnavailableErrorBody": "service_unavailable_error_body",
+    "NotFoundErrorBody": "not_found_error_body",
     "PublicActionExecutionStatusEnum": "public_action_execution_status_enum",
     "PublicActionSkipControls": "public_action_skip_controls",
     "ActionReplacementField": "action_replacement_field",
     "ValueTypeEnum": "value_type_enum",
-    "Status082Enum": "status082enum",
+    "ActionDesignOperationCase": "action_design_operation_case",
+    "TriggerEnum": "trigger_enum",
+    "EditorAutomation": "editor_automation",
+    "ActionIntent": "action_intent",
+    "ActionInteractions": "action_interactions",
+    "WorkingDraft": "working_draft",
+    "DraftTarget": "draft_target",
     "StrategyDraftConfigSchema": "strategy_draft_config_schema",
     "StrategyDraftConfigSchemaSchemaVersion": "strategy_draft_config_schema",
     "StrategyDraftConfigSchemaTrigger": "strategy_draft_config_schema",
@@ -1563,7 +2126,6 @@ _MODEL_TO_MODULE = {
     "StrategyDraftConfigSchemaObjective_NumberAgent": "strategy_draft_config_schema",
     "StrategyDraftConfigSchemaObjective_PerChannel": "strategy_draft_config_schema",
     "StrategyDraftSetupSchema": "strategy_draft_setup_schema",
-    "RecipeSource": "recipe_source",
     "StrategyRunDisplaySchema": "strategy_run_display_schema",
     "StrategyRunDisplaySchemaContactNameFallback": "strategy_run_display_schema",
     "StrategyRunDisplaySchemaBadgesItem": "strategy_run_display_schema",
@@ -1797,7 +2359,7 @@ _MODEL_TO_MODULE = {
     "StrategyCancellationConditionSchemaModeEnum": "strategy_cancellation_condition_schema_mode_enum",
     "StrategyCompletionTimeoutSchema": "strategy_completion_timeout_schema",
     "StrategyCompletionTimeoutSchemaName": "strategy_completion_timeout_schema",
-    "Type3f9Enum": "type3f9enum",
+    "Kind3f9Enum": "kind3f9enum",
     "DraftHttpOptions": "draft_http_options",
     "DraftHttpOptionsConnectionId": "draft_http_options",
     "StrategyActionFollowUpSchema": "strategy_action_follow_up_schema",
@@ -1924,10 +2486,206 @@ _MODEL_TO_MODULE = {
     "LaterResourceChoice": "later_resource_choice",
     "LaterResourceChoiceMode": "later_resource_choice",
     "ErrorCodeEnum": "error_code_enum",
-    "PublicAutomationInput": "public_automation_input",
-    "PublicAutomationInputTypeEnum": "public_automation_input_type_enum",
-    "StrategyActivationDependency": "strategy_activation_dependency",
+    "EditC69Enum": "edit_c69enum",
+    "Clarification": "clarification",
+    "BusinessFact": "business_fact",
+    "ActionDesignOperationSuccess": "action_design_operation_success",
+    "ActionDesignOperationClarification": "action_design_operation_clarification",
+    "ActionDelta": "action_delta",
+    "StatusE7cEnum": "status_e7c_enum",
+    "EditTargetShape": "edit_target_shape",
+    "EditTargetShape_Add": "edit_target_shape",
+    "EditTargetShape_Replace": "edit_target_shape",
+    "ActionContent": "action_content",
+    "ActionContentOutcome": "action_content",
+    "ActionContentBodyFormat": "action_content",
     "StrategyValidationWarning": "strategy_validation_warning",
+    "AddEdit": "add_edit",
+    "AddEditEdit": "add_edit",
+    "ExistingEdit": "existing_edit",
+    "ExistingEditEditEnum": "existing_edit_edit_enum",
+    "ActionMapping": "action_mapping",
+    "ActionMappingValue": "action_mapping",
+    "ActionMappingValue_RunInput": "action_mapping",
+    "ActionMappingValue_AnalysisParameter": "action_mapping",
+    "ActionMappingValue_Literal": "action_mapping",
+    "ActionMappingValue_Template": "action_mapping",
+    "InputValueSource": "input_value_source",
+    "InputValueSourceType": "input_value_source",
+    "AnalysisValueSource": "analysis_value_source",
+    "AnalysisValueSourceType": "analysis_value_source",
+    "LiteralValueSource": "literal_value_source",
+    "LiteralValueSourceType": "literal_value_source",
+    "LiteralValueSourceValue": "literal_value_source",
+    "TemplateValueSource": "template_value_source",
+    "TemplateValueSourceType": "template_value_source",
+    "AiClarificationKindEnum": "ai_clarification_kind_enum",
+    "AnalysisOperationCase": "analysis_operation_case",
+    "AnalysisAutomation": "analysis_automation",
+    "AuthorIntent": "author_intent",
+    "AnalysisInteractions": "analysis_interactions",
+    "AttemptRestriction": "attempt_restriction",
+    "AnalysisOperationSuccess": "analysis_operation_success",
+    "AnalysisOperationClarification": "analysis_operation_clarification",
+    "AnalysisOperationResult": "analysis_operation_result",
+    "Citation": "citation",
+    "AuthorOperationCase": "author_operation_case",
+    "PageContext": "page_context",
+    "AuthorAutomation": "author_automation",
+    "AuthorInteractions": "author_interactions",
+    "Page": "page",
+    "PageNode": "page_node",
+    "PageNodeValue": "page_node",
+    "PageNodeMinimum": "page_node",
+    "PageNodeMaximum": "page_node",
+    "PageNodeStep": "page_node",
+    "PageSelection": "page_selection",
+    "PageNodeKindEnum": "page_node_kind_enum",
+    "ControlTypeEnum": "control_type_enum",
+    "PageChoice": "page_choice",
+    "PageChoiceValue": "page_choice",
+    "SelectedField": "selected_field",
+    "FieldHint": "field_hint",
+    "AiFieldRoleEnum": "ai_field_role_enum",
+    "SelectedFieldKindEnum": "selected_field_kind_enum",
+    "Channel690Enum": "channel690enum",
+    "AuthorOperationSuccess": "author_operation_success",
+    "AuthorOperationClarification": "author_operation_clarification",
+    "AuthorOperationResult": "author_operation_result",
+    "ReviewAssociation": "review_association",
+    "CommunicationDesignOperationCase": "communication_design_operation_case",
+    "CommunicationIntent": "communication_intent",
+    "CommunicationInteractions": "communication_interactions",
+    "CommunicationCaseChannelEnum": "communication_case_channel_enum",
+    "CommunicationDesignOperationSuccess": "communication_design_operation_success",
+    "CommunicationDesignOperationClarification": "communication_design_operation_clarification",
+    "CommunicationDesignOperationResult": "communication_design_operation_result",
+    "StepShape": "step_shape",
+    "StepShape_Sms": "step_shape",
+    "StepShape_Email": "step_shape",
+    "StepShape_Call": "step_shape",
+    "SmsStep": "sms_step",
+    "SmsStepChannel": "sms_step",
+    "EmailStep": "email_step",
+    "EmailStepChannel": "email_step",
+    "ConversationStep": "conversation_step",
+    "NewInput": "new_input",
+    "Finding": "finding",
+    "Type2c7Enum": "type2c7enum",
+    "NodeReference": "node_reference",
+    "ContractVersionEnum": "contract_version_enum",
+    "PageCaptureConfig": "page_capture_config",
+    "AiAvailability": "ai_availability",
+    "DiscoverOperationCase": "discover_operation_case",
+    "CatalogRestriction": "catalog_restriction",
+    "DiscoveryIntent": "discovery_intent",
+    "DiscoveryInteractions": "discovery_interactions",
+    "ObservedRelationship": "observed_relationship",
+    "DiscoveryResult": "discovery_result",
+    "Recommendation": "recommendation",
+    "Idea": "idea",
+    "DiscoverRecordsOperationCase": "discover_records_operation_case",
+    "DiscoverRecordsOperationCaseTriggerEnum": "discover_records_operation_case_trigger_enum",
+    "RecordDiscoveryPageContext": "record_discovery_page_context",
+    "RecordDiscoveryPage": "record_discovery_page",
+    "RecordDiscoveryNode": "record_discovery_node",
+    "DiscoverRecordsResult": "discover_records_result",
+    "DiscoveredCollection": "discovered_collection",
+    "DiscoveredCollectionKindEnum": "discovered_collection_kind_enum",
+    "DiscoveredSource": "discovered_source",
+    "DiscoveredRecord": "discovered_record",
+    "DiscoveredBinding": "discovered_binding",
+    "FindingsOperationCase": "findings_operation_case",
+    "FindingsIntent": "findings_intent",
+    "FindingsInteractions": "findings_interactions",
+    "FieldDefinition": "field_definition",
+    "PublicAutomationInputTypeEnum": "public_automation_input_type_enum",
+    "FindingsResult": "findings_result",
+    "MatchOperationCase": "match_operation_case",
+    "MatchAutomation": "match_automation",
+    "MatchIntent": "match_intent",
+    "MatchInteractions": "match_interactions",
+    "OfferedMatchSource": "offered_match_source",
+    "MatchSource": "match_source",
+    "MatchSourceTypeEnum": "match_source_type_enum",
+    "MatchOperationResult": "match_operation_result",
+    "MatchOperationResultDestination": "match_operation_result",
+    "OperationMatch": "operation_match",
+    "OperationMatchSource": "operation_match",
+    "OperationMatchSource_Field": "operation_match",
+    "OperationMatchSource_Fact": "operation_match",
+    "OperationMatchSource_Column": "operation_match",
+    "FieldSource": "field_source",
+    "FieldSourceType": "field_source",
+    "FactSource": "fact_source",
+    "FactSourceType": "fact_source",
+    "ColumnSource": "column_source",
+    "ColumnSourceType": "column_source",
+    "OutputMappingsOperationCase": "output_mappings_operation_case",
+    "MappingAutomation": "mapping_automation",
+    "MappingIntent": "mapping_intent",
+    "MappingInteractions": "mapping_interactions",
+    "FindingDescriptor": "finding_descriptor",
+    "FindingOrigin": "finding_origin",
+    "FindingOriginKindEnum": "finding_origin_kind_enum",
+    "OutputMappingsOperationResult": "output_mappings_operation_result",
+    "OutputMapping": "output_mapping",
+    "PopulateOperationCase": "populate_operation_case",
+    "PopulationPageContext": "population_page_context",
+    "PopulationAutomation": "population_automation",
+    "PopulationIntent": "population_intent",
+    "PopulationInteractions": "population_interactions",
+    "PopulationPage": "population_page",
+    "PopulationNode": "population_node",
+    "PopulationActionEnum": "population_action_enum",
+    "PopulateRow": "populate_row",
+    "PageNodeRef": "page_node_ref",
+    "ColumnChoice": "column_choice",
+    "ColumnCompatibility": "column_compatibility",
+    "PopulationFact": "population_fact",
+    "PopulationInputState": "population_input_state",
+    "SourceReference": "source_reference",
+    "ConfirmedSource": "confirmed_source",
+    "SourceCompatibility": "source_compatibility",
+    "PopulationInputStateStateEnum": "population_input_state_state_enum",
+    "SourceReferenceTypeEnum": "source_reference_type_enum",
+    "State75aEnum": "state75a_enum",
+    "ConversionsEnum": "conversions_enum",
+    "ColumnReference": "column_reference",
+    "ColumnReferenceTypeEnum": "column_reference_type_enum",
+    "PopulateResult": "populate_result",
+    "PopulationColumn": "population_column",
+    "PopulationRow": "population_row",
+    "PopulationRowRecord": "population_row",
+    "PopulationRowSlotsItem": "population_row",
+    "ProposedSlot": "proposed_slot",
+    "ProposedSlotState": "proposed_slot",
+    "UnresolvedSlot": "unresolved_slot",
+    "PopulationOffer": "population_offer",
+    "PopulationOfferSource": "population_offer",
+    "PopulationOfferConversion": "population_offer",
+    "PopulationOfferSource_Field": "population_offer",
+    "PopulationOfferSource_Fact": "population_offer",
+    "UseEnum": "use_enum",
+    "UnresolvedSlotStateEnum": "unresolved_slot_state_enum",
+    "PrepareOperationCase": "prepare_operation_case",
+    "PrepareInteractions": "prepare_interactions",
+    "PrepareOperationSuccess": "prepare_operation_success",
+    "PrepareOperationInsufficient": "prepare_operation_insufficient",
+    "PreparedOperationResult": "prepared_operation_result",
+    "PreparedOperationResultDestination": "prepared_operation_result",
+    "AiPreparedEditModeEnum": "ai_prepared_edit_mode_enum",
+    "PrepareOperationInsufficientStatusEnum": "prepare_operation_insufficient_status_enum",
+    "RecommendOperationCase": "recommend_operation_case",
+    "RecommendationInteractions": "recommendation_interactions",
+    "RecommendResult": "recommend_result",
+    "RankedAutomation": "ranked_automation",
+    "Status082Enum": "status082enum",
+    "PublicAutomationInput": "public_automation_input",
+    "RecipeSource": "recipe_source",
+    "PublishedStep": "published_step",
+    "CommunicationChannelEnum": "communication_channel_enum",
+    "StrategyActivationDependency": "strategy_activation_dependency",
     "Kind0fbEnum": "kind0fb_enum",
     "BulkRunSpacing": "bulk_run_spacing",
     "BulkRunRow": "bulk_run_row",
@@ -1941,6 +2699,7 @@ _MODEL_TO_MODULE = {
     "ConfigurationBlocker": "configuration_blocker",
     "ConfigurationDependency": "configuration_dependency",
     "Status572Enum": "status572enum",
+    "TestMessageReview": "test_message_review",
     "RecipeSlot": "recipe_slot",
     "RecipeSlotProvider": "recipe_slot",
     "RecipeSlotChannel": "recipe_slot",
@@ -1955,7 +2714,6 @@ _MODEL_TO_MODULE = {
     "StrategyCapabilityOptionProjection": "strategy_capability_option_projection",
     "StrategyCapabilityProviderProjection": "strategy_capability_provider_projection",
     "CommunicationRecordStatusEnum": "communication_record_status_enum",
-    "CommunicationChannelEnum": "communication_channel_enum",
     "DirectionEnum": "direction_enum",
     "CommunicationRecordContent": "communication_record_content",
     "ConversationProvider": "conversation_provider",
@@ -2012,6 +2770,7 @@ _MODEL_TO_MODULE = {
     "AcceptedStrategyVersionStateEnum": "accepted_strategy_version_state_enum",
     "CommunicationRunStatusEnum": "communication_run_status_enum",
     "PublicRunGroupRow": "public_run_group_row",
+    "PublicRunRecipient": "public_run_recipient",
     "PursuitStatusEnum": "pursuit_status_enum",
     "StrategyRunAcknowledgmentState": "strategy_run_acknowledgment_state",
     "PublicRunReviewControls": "public_run_review_controls",
@@ -2033,11 +2792,12 @@ _MODEL_TO_MODULE = {
     "StrategyMergedAnalysisAddition": "strategy_merged_analysis_addition",
     "Type394Enum": "type394enum",
     "PublicRunDispatch": "public_run_dispatch",
-    "PublicRunDispatchStatusEnum": "public_run_dispatch_status_enum",
+    "Status670Enum": "status670enum",
     "CommunicationAttempt": "communication_attempt",
     "ApiErrorDetail": "api_error_detail",
     "PublicApiSuspensionError": "public_api_suspension_error",
     "PublicApiSuspensionErrorCode": "public_api_suspension_error",
+    "AiFailure": "ai_failure",
     "ActionsRerunCreateBadRequestResponse": "actions_rerun_create_bad_request_response",
     "ActionsRerunCreateBadRequestResponseDetail": "actions_rerun_create_bad_request_response",
     "ActionsRerunCreateForbiddenResponse": "actions_rerun_create_forbidden_response",
@@ -2046,6 +2806,32 @@ _MODEL_TO_MODULE = {
     "ActionsResumeCreateForbiddenResponse": "actions_resume_create_forbidden_response",
     "ActionReplacementError": "action_replacement_error",
     "ActionsSkipCreateForbiddenResponse": "actions_skip_create_forbidden_response",
+    "AiCancelForbiddenResponse": "ai_cancel_forbidden_response",
+    "AiCancelNotFoundResponse": "ai_cancel_not_found_response",
+    "AiOperationActionDesignForbiddenResponse": "ai_operation_action_design_forbidden_response",
+    "AiOperationActionDesignNotFoundResponse": "ai_operation_action_design_not_found_response",
+    "AiOperationAnalysisForbiddenResponse": "ai_operation_analysis_forbidden_response",
+    "AiOperationAnalysisNotFoundResponse": "ai_operation_analysis_not_found_response",
+    "AiOperationAuthorForbiddenResponse": "ai_operation_author_forbidden_response",
+    "AiOperationAuthorNotFoundResponse": "ai_operation_author_not_found_response",
+    "AiOperationCommunicationDesignForbiddenResponse": "ai_operation_communication_design_forbidden_response",
+    "AiOperationCommunicationDesignNotFoundResponse": "ai_operation_communication_design_not_found_response",
+    "AiOperationDiscoverForbiddenResponse": "ai_operation_discover_forbidden_response",
+    "AiOperationDiscoverNotFoundResponse": "ai_operation_discover_not_found_response",
+    "AiOperationDiscoverRecordsForbiddenResponse": "ai_operation_discover_records_forbidden_response",
+    "AiOperationDiscoverRecordsNotFoundResponse": "ai_operation_discover_records_not_found_response",
+    "AiOperationFindingsForbiddenResponse": "ai_operation_findings_forbidden_response",
+    "AiOperationFindingsNotFoundResponse": "ai_operation_findings_not_found_response",
+    "AiOperationMatchForbiddenResponse": "ai_operation_match_forbidden_response",
+    "AiOperationMatchNotFoundResponse": "ai_operation_match_not_found_response",
+    "AiOperationOutputMappingsForbiddenResponse": "ai_operation_output_mappings_forbidden_response",
+    "AiOperationOutputMappingsNotFoundResponse": "ai_operation_output_mappings_not_found_response",
+    "AiOperationPopulateForbiddenResponse": "ai_operation_populate_forbidden_response",
+    "AiOperationPopulateNotFoundResponse": "ai_operation_populate_not_found_response",
+    "AiOperationPrepareForbiddenResponse": "ai_operation_prepare_forbidden_response",
+    "AiOperationPrepareNotFoundResponse": "ai_operation_prepare_not_found_response",
+    "AiOperationRecommendForbiddenResponse": "ai_operation_recommend_forbidden_response",
+    "AiOperationRecommendNotFoundResponse": "ai_operation_recommend_not_found_response",
     "AutomationsListBadRequestResponse": "automations_list_bad_request_response",
     "AutomationsListForbiddenResponse": "automations_list_forbidden_response",
     "AutomationsCreateBadRequestResponse": "automations_create_bad_request_response",
@@ -2074,6 +2860,10 @@ _MODEL_TO_MODULE = {
     "AutomationsMetadataPartialUpdateForbiddenResponse": "automations_metadata_partial_update_forbidden_response",
     "AutomationsRunsCreateBadRequestResponse": "automations_runs_create_bad_request_response",
     "AutomationsRunsCreateForbiddenResponse": "automations_runs_create_forbidden_response",
+    "AutomationsTestDispatchCreateBadRequestResponse": "automations_test_dispatch_create_bad_request_response",
+    "AutomationsTestDispatchCreateForbiddenResponse": "automations_test_dispatch_create_forbidden_response",
+    "AutomationsTestPreviewCreateBadRequestResponse": "automations_test_preview_create_bad_request_response",
+    "AutomationsTestPreviewCreateForbiddenResponse": "automations_test_preview_create_forbidden_response",
     "AutomationsSetupOptionsCreateBadRequestResponse": "automations_setup_options_create_bad_request_response",
     "AutomationsSetupOptionsCreateForbiddenResponse": "automations_setup_options_create_forbidden_response",
     "AutomationsValidateCreateBadRequestResponse": "automations_validate_create_bad_request_response",
@@ -2134,6 +2924,7 @@ _MODEL_TO_MODULE = {
     "RunsAnalysisPartialUpdateBadRequestResponse": "runs_analysis_partial_update_bad_request_response",
     "RunsAnalysisPartialUpdateForbiddenResponse": "runs_analysis_partial_update_forbidden_response",
     "RunsCancelCreateForbiddenResponse": "runs_cancel_create_forbidden_response",
+    "RunsDispatchesCancelCreateForbiddenResponse": "runs_dispatches_cancel_create_forbidden_response",
     "RunsMetadataPartialUpdateBadRequestResponse": "runs_metadata_partial_update_bad_request_response",
     "RunsMetadataPartialUpdateForbiddenResponse": "runs_metadata_partial_update_forbidden_response",
     "RunsResumeReviewCreateBadRequestResponse": "runs_resume_review_create_bad_request_response",
@@ -2149,6 +2940,33 @@ _MODEL_TO_MODULE = {
     "ActionsResumeCreateForbiddenResponseData": "actions_resume_create_forbidden_response",
     "ActionReplacementErrorData": "action_replacement_error",
     "ActionsSkipCreateForbiddenResponseData": "actions_skip_create_forbidden_response",
+    "AiCancelForbiddenResponseData": "ai_cancel_forbidden_response",
+    "AiCancelNotFoundResponseData": "ai_cancel_not_found_response",
+    "AiFailureData": "ai_failure",
+    "AiOperationActionDesignForbiddenResponseData": "ai_operation_action_design_forbidden_response",
+    "AiOperationActionDesignNotFoundResponseData": "ai_operation_action_design_not_found_response",
+    "AiOperationAnalysisForbiddenResponseData": "ai_operation_analysis_forbidden_response",
+    "AiOperationAnalysisNotFoundResponseData": "ai_operation_analysis_not_found_response",
+    "AiOperationAuthorForbiddenResponseData": "ai_operation_author_forbidden_response",
+    "AiOperationAuthorNotFoundResponseData": "ai_operation_author_not_found_response",
+    "AiOperationCommunicationDesignForbiddenResponseData": "ai_operation_communication_design_forbidden_response",
+    "AiOperationCommunicationDesignNotFoundResponseData": "ai_operation_communication_design_not_found_response",
+    "AiOperationDiscoverForbiddenResponseData": "ai_operation_discover_forbidden_response",
+    "AiOperationDiscoverNotFoundResponseData": "ai_operation_discover_not_found_response",
+    "AiOperationDiscoverRecordsForbiddenResponseData": "ai_operation_discover_records_forbidden_response",
+    "AiOperationDiscoverRecordsNotFoundResponseData": "ai_operation_discover_records_not_found_response",
+    "AiOperationFindingsForbiddenResponseData": "ai_operation_findings_forbidden_response",
+    "AiOperationFindingsNotFoundResponseData": "ai_operation_findings_not_found_response",
+    "AiOperationMatchForbiddenResponseData": "ai_operation_match_forbidden_response",
+    "AiOperationMatchNotFoundResponseData": "ai_operation_match_not_found_response",
+    "AiOperationOutputMappingsForbiddenResponseData": "ai_operation_output_mappings_forbidden_response",
+    "AiOperationOutputMappingsNotFoundResponseData": "ai_operation_output_mappings_not_found_response",
+    "AiOperationPopulateForbiddenResponseData": "ai_operation_populate_forbidden_response",
+    "AiOperationPopulateNotFoundResponseData": "ai_operation_populate_not_found_response",
+    "AiOperationPrepareForbiddenResponseData": "ai_operation_prepare_forbidden_response",
+    "AiOperationPrepareNotFoundResponseData": "ai_operation_prepare_not_found_response",
+    "AiOperationRecommendForbiddenResponseData": "ai_operation_recommend_forbidden_response",
+    "AiOperationRecommendNotFoundResponseData": "ai_operation_recommend_not_found_response",
     "AutomationsListBadRequestResponseData": "automations_list_bad_request_response",
     "AutomationsListForbiddenResponseData": "automations_list_forbidden_response",
     "AutomationsCreateBadRequestResponseData": "automations_create_bad_request_response",
@@ -2177,6 +2995,10 @@ _MODEL_TO_MODULE = {
     "AutomationsMetadataPartialUpdateForbiddenResponseData": "automations_metadata_partial_update_forbidden_response",
     "AutomationsRunsCreateBadRequestResponseData": "automations_runs_create_bad_request_response",
     "AutomationsRunsCreateForbiddenResponseData": "automations_runs_create_forbidden_response",
+    "AutomationsTestDispatchCreateBadRequestResponseData": "automations_test_dispatch_create_bad_request_response",
+    "AutomationsTestDispatchCreateForbiddenResponseData": "automations_test_dispatch_create_forbidden_response",
+    "AutomationsTestPreviewCreateBadRequestResponseData": "automations_test_preview_create_bad_request_response",
+    "AutomationsTestPreviewCreateForbiddenResponseData": "automations_test_preview_create_forbidden_response",
     "AutomationsSetupOptionsCreateBadRequestResponseData": "automations_setup_options_create_bad_request_response",
     "AutomationsSetupOptionsCreateForbiddenResponseData": "automations_setup_options_create_forbidden_response",
     "AutomationsValidateCreateBadRequestResponseData": "automations_validate_create_bad_request_response",
@@ -2237,6 +3059,7 @@ _MODEL_TO_MODULE = {
     "RunsAnalysisPartialUpdateBadRequestResponseData": "runs_analysis_partial_update_bad_request_response",
     "RunsAnalysisPartialUpdateForbiddenResponseData": "runs_analysis_partial_update_forbidden_response",
     "RunsCancelCreateForbiddenResponseData": "runs_cancel_create_forbidden_response",
+    "RunsDispatchesCancelCreateForbiddenResponseData": "runs_dispatches_cancel_create_forbidden_response",
     "RunsMetadataPartialUpdateBadRequestResponseData": "runs_metadata_partial_update_bad_request_response",
     "RunsMetadataPartialUpdateForbiddenResponseData": "runs_metadata_partial_update_forbidden_response",
     "RunsResumeReviewCreateBadRequestResponseData": "runs_resume_review_create_bad_request_response",
@@ -2250,6 +3073,37 @@ _REBUILD_NAMES = frozenset(
         "StrategyActionExecutionResumeRequest",
         "PublicActionSkipContext",
         "ActionSkipRequest",
+        "AiCancellation",
+        "ActionDesignOperationRequest",
+        "ActionDesignOperationResponse_Success",
+        "ActionDesignOperationResponse_Clarification",
+        "AnalysisOperationRequest",
+        "AnalysisOperationResponse_Success",
+        "AnalysisOperationResponse_Clarification",
+        "AuthorOperationRequest",
+        "AuthorOperationResponse_Success",
+        "AuthorOperationResponse_Clarification",
+        "CommunicationDesignOperationRequest",
+        "CommunicationDesignOperationResponse_Success",
+        "CommunicationDesignOperationResponse_Clarification",
+        "OperationConfiguration",
+        "DiscoverOperationRequest",
+        "DiscoverOperationSuccess",
+        "DiscoverRecordsOperationRequest",
+        "DiscoverRecordsOperationSuccess",
+        "FindingsOperationRequest",
+        "FindingsOperationSuccess",
+        "MatchOperationRequest",
+        "MatchOperationSuccess",
+        "OutputMappingsOperationRequest",
+        "OutputMappingsOperationSuccess",
+        "PopulateOperationRequest",
+        "PopulateOperationSuccess",
+        "PrepareOperationRequest",
+        "PrepareOperationResponse_Success",
+        "PrepareOperationResponse_Insufficient",
+        "RecommendOperationRequest",
+        "RecommendOperationSuccess",
         "PaginatedPublicAutomationSummaryList",
         "PublicAutomationCreateRequest",
         "PublicAutomationSummary",
@@ -2271,6 +3125,10 @@ _REBUILD_NAMES = frozenset(
         "RunMetadataPatch",
         "PublicAutomationRunRequest",
         "PublicAutomationRunReceipt",
+        "StrategyTestDispatch",
+        "PublicTestDispatchReceipt",
+        "StrategyTestPreview",
+        "PublicTestPreviewResult",
         "DraftSetupOptions",
         "PublicDraftSetupOption",
         "StrategyValidationRequest",
@@ -2316,10 +3174,17 @@ _REBUILD_NAMES = frozenset(
         "StrategyAnalysisReview",
         "PatchedStrategyAnalysisCorrection",
         "PaginatedPublicRunDispatchList",
+        "PublicDispatchCancellation",
         "StrategyRunResumeReview",
         "ServiceUnavailableErrorBody",
         "PublicActionSkipControls",
         "ActionReplacementField",
+        "ActionDesignOperationCase",
+        "EditorAutomation",
+        "ActionIntent",
+        "ActionInteractions",
+        "WorkingDraft",
+        "DraftTarget",
         "StrategyDraftConfigSchema",
         "StrategyDraftConfigSchemaTrigger_Manual",
         "StrategyDraftConfigSchemaTrigger_ExternalEvent",
@@ -2328,7 +3193,6 @@ _REBUILD_NAMES = frozenset(
         "StrategyDraftConfigSchemaObjective_NumberAgent",
         "StrategyDraftConfigSchemaObjective_PerChannel",
         "StrategyDraftSetupSchema",
-        "RecipeSource",
         "StrategyRunDisplaySchema",
         "StrategyRunDisplaySchemaContactNameFallback_RunInput",
         "StrategyRunDisplaySchemaContactNameFallback_WorkflowDetailUrl",
@@ -2574,9 +3438,151 @@ _REBUILD_NAMES = frozenset(
         "ExistingResourceChoice",
         "CreateResourceChoice",
         "LaterResourceChoice",
-        "PublicAutomationInput",
-        "StrategyActivationDependency",
+        "Clarification",
+        "BusinessFact",
+        "ActionDesignOperationSuccess",
+        "ActionDesignOperationClarification",
+        "ActionDelta",
+        "EditTargetShape_Add",
+        "EditTargetShape_Replace",
+        "ActionContent",
         "StrategyValidationWarning",
+        "AddEdit",
+        "ExistingEdit",
+        "ActionMapping",
+        "ActionMappingValue_RunInput",
+        "ActionMappingValue_AnalysisParameter",
+        "ActionMappingValue_Literal",
+        "ActionMappingValue_Template",
+        "InputValueSource",
+        "AnalysisValueSource",
+        "LiteralValueSource",
+        "TemplateValueSource",
+        "AnalysisOperationCase",
+        "AnalysisAutomation",
+        "AuthorIntent",
+        "AnalysisInteractions",
+        "AttemptRestriction",
+        "AnalysisOperationSuccess",
+        "AnalysisOperationClarification",
+        "AnalysisOperationResult",
+        "Citation",
+        "AuthorOperationCase",
+        "PageContext",
+        "AuthorAutomation",
+        "AuthorInteractions",
+        "Page",
+        "PageNode",
+        "PageSelection",
+        "PageChoice",
+        "SelectedField",
+        "FieldHint",
+        "AuthorOperationSuccess",
+        "AuthorOperationClarification",
+        "AuthorOperationResult",
+        "ReviewAssociation",
+        "CommunicationDesignOperationCase",
+        "CommunicationIntent",
+        "CommunicationInteractions",
+        "CommunicationDesignOperationSuccess",
+        "CommunicationDesignOperationClarification",
+        "CommunicationDesignOperationResult",
+        "StepShape_Sms",
+        "StepShape_Email",
+        "StepShape_Call",
+        "SmsStep",
+        "EmailStep",
+        "ConversationStep",
+        "NewInput",
+        "Finding",
+        "NodeReference",
+        "PageCaptureConfig",
+        "AiAvailability",
+        "DiscoverOperationCase",
+        "CatalogRestriction",
+        "DiscoveryIntent",
+        "DiscoveryInteractions",
+        "ObservedRelationship",
+        "DiscoveryResult",
+        "Recommendation",
+        "Idea",
+        "DiscoverRecordsOperationCase",
+        "RecordDiscoveryPageContext",
+        "RecordDiscoveryPage",
+        "RecordDiscoveryNode",
+        "DiscoverRecordsResult",
+        "DiscoveredCollection",
+        "DiscoveredSource",
+        "DiscoveredRecord",
+        "DiscoveredBinding",
+        "FindingsOperationCase",
+        "FindingsIntent",
+        "FindingsInteractions",
+        "FieldDefinition",
+        "FindingsResult",
+        "MatchOperationCase",
+        "MatchAutomation",
+        "MatchIntent",
+        "MatchInteractions",
+        "OfferedMatchSource",
+        "MatchSource",
+        "MatchOperationResult",
+        "MatchOperationResultDestination",
+        "OperationMatch",
+        "OperationMatchSource_Field",
+        "OperationMatchSource_Fact",
+        "OperationMatchSource_Column",
+        "FieldSource",
+        "FactSource",
+        "ColumnSource",
+        "OutputMappingsOperationCase",
+        "MappingAutomation",
+        "MappingIntent",
+        "MappingInteractions",
+        "FindingDescriptor",
+        "FindingOrigin",
+        "OutputMappingsOperationResult",
+        "OutputMapping",
+        "PopulateOperationCase",
+        "PopulationPageContext",
+        "PopulationAutomation",
+        "PopulationIntent",
+        "PopulationInteractions",
+        "PopulationPage",
+        "PopulationNode",
+        "PopulateRow",
+        "PageNodeRef",
+        "ColumnChoice",
+        "ColumnCompatibility",
+        "PopulationFact",
+        "PopulationInputState",
+        "SourceReference",
+        "ConfirmedSource",
+        "SourceCompatibility",
+        "ColumnReference",
+        "PopulateResult",
+        "PopulationColumn",
+        "PopulationRow",
+        "PopulationRowRecord",
+        "ProposedSlot",
+        "UnresolvedSlot",
+        "PopulationOffer",
+        "PopulationOfferSource_Field",
+        "PopulationOfferSource_Fact",
+        "PrepareOperationCase",
+        "PrepareInteractions",
+        "PrepareOperationSuccess",
+        "PrepareOperationInsufficient",
+        "PreparedOperationResult",
+        "PreparedOperationResultDestination",
+        "RecommendOperationCase",
+        "RecommendationInteractions",
+        "RecommendResult",
+        "RankedAutomation",
+        "PublicAutomationInput",
+        "RecipeSource",
+        "PublishedStep",
+        "StrategyActivationDependency",
         "BulkRunSpacing",
         "BulkRunRow",
         "PublicBulkRunResultRow",
@@ -2586,6 +3592,7 @@ _REBUILD_NAMES = frozenset(
         "ConfigurationPublisher",
         "ConfigurationBlocker",
         "ConfigurationDependency",
+        "TestMessageReview",
         "RecipeSlot",
         "IncomingAnalysisField",
         "StrategyCapabilityAppProjection",
@@ -2623,6 +3630,7 @@ _REBUILD_NAMES = frozenset(
         "RecipeSetupChoicesResourcesValue_Later",
         "RecipeSetupIssue",
         "PublicRunGroupRow",
+        "PublicRunRecipient",
         "StrategyRunAcknowledgmentState",
         "PublicRunReviewControls",
         "StrategyAnalysisResult",
@@ -2653,6 +3661,33 @@ _INTERNAL_NAMES = frozenset(
         "ActionsResumeCreateForbiddenResponseData",
         "ActionReplacementErrorData",
         "ActionsSkipCreateForbiddenResponseData",
+        "AiCancelForbiddenResponseData",
+        "AiCancelNotFoundResponseData",
+        "AiFailureData",
+        "AiOperationActionDesignForbiddenResponseData",
+        "AiOperationActionDesignNotFoundResponseData",
+        "AiOperationAnalysisForbiddenResponseData",
+        "AiOperationAnalysisNotFoundResponseData",
+        "AiOperationAuthorForbiddenResponseData",
+        "AiOperationAuthorNotFoundResponseData",
+        "AiOperationCommunicationDesignForbiddenResponseData",
+        "AiOperationCommunicationDesignNotFoundResponseData",
+        "AiOperationDiscoverForbiddenResponseData",
+        "AiOperationDiscoverNotFoundResponseData",
+        "AiOperationDiscoverRecordsForbiddenResponseData",
+        "AiOperationDiscoverRecordsNotFoundResponseData",
+        "AiOperationFindingsForbiddenResponseData",
+        "AiOperationFindingsNotFoundResponseData",
+        "AiOperationMatchForbiddenResponseData",
+        "AiOperationMatchNotFoundResponseData",
+        "AiOperationOutputMappingsForbiddenResponseData",
+        "AiOperationOutputMappingsNotFoundResponseData",
+        "AiOperationPopulateForbiddenResponseData",
+        "AiOperationPopulateNotFoundResponseData",
+        "AiOperationPrepareForbiddenResponseData",
+        "AiOperationPrepareNotFoundResponseData",
+        "AiOperationRecommendForbiddenResponseData",
+        "AiOperationRecommendNotFoundResponseData",
         "AutomationsListBadRequestResponseData",
         "AutomationsListForbiddenResponseData",
         "AutomationsCreateBadRequestResponseData",
@@ -2681,6 +3716,10 @@ _INTERNAL_NAMES = frozenset(
         "AutomationsMetadataPartialUpdateForbiddenResponseData",
         "AutomationsRunsCreateBadRequestResponseData",
         "AutomationsRunsCreateForbiddenResponseData",
+        "AutomationsTestDispatchCreateBadRequestResponseData",
+        "AutomationsTestDispatchCreateForbiddenResponseData",
+        "AutomationsTestPreviewCreateBadRequestResponseData",
+        "AutomationsTestPreviewCreateForbiddenResponseData",
         "AutomationsSetupOptionsCreateBadRequestResponseData",
         "AutomationsSetupOptionsCreateForbiddenResponseData",
         "AutomationsValidateCreateBadRequestResponseData",
@@ -2741,6 +3780,7 @@ _INTERNAL_NAMES = frozenset(
         "RunsAnalysisPartialUpdateBadRequestResponseData",
         "RunsAnalysisPartialUpdateForbiddenResponseData",
         "RunsCancelCreateForbiddenResponseData",
+        "RunsDispatchesCancelCreateForbiddenResponseData",
         "RunsMetadataPartialUpdateBadRequestResponseData",
         "RunsMetadataPartialUpdateForbiddenResponseData",
         "RunsResumeReviewCreateBadRequestResponseData",

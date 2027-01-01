@@ -207,7 +207,7 @@ class CapabilitiesClient(BaseService):
             provider="provider",
             connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             cursor="cursor",
-            limit=7,
+            limit=3,
             search="search",
         )
         """
@@ -234,9 +234,7 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("search", search)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -337,9 +335,7 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("search", search)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -429,9 +425,7 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -541,9 +535,7 @@ class CapabilitiesClient(BaseService):
             .add_query("provider", provider)
             .add_query("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -669,9 +661,7 @@ class CapabilitiesClient(BaseService):
             .add_query("search", search)
             .add_query("version", version)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -731,9 +721,7 @@ class CapabilitiesClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -995,7 +983,7 @@ class AsyncCapabilitiesClient(CapabilitiesClient):
                 provider="provider",
                 connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 cursor="cursor",
-                limit=7,
+                limit=3,
                 search="search",
             )
 

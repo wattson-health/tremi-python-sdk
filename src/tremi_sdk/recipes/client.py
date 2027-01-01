@@ -167,9 +167,7 @@ class RecipesClient(BaseService):
                 resolved_config,
             )
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -235,9 +233,7 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -313,7 +309,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.create(
             recipe_key="recipe_key",
-            version=2,
+            version=8,
         )
         """
 
@@ -348,11 +344,8 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -417,7 +410,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.prepare_create(
             recipe_key="recipe_key",
-            version=3,
+            version=8,
         )
         """
 
@@ -446,11 +439,8 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -515,7 +505,7 @@ class RecipesClient(BaseService):
         )
         client.recipes.slot_options_create(
             recipe_key="recipe_key",
-            version=6,
+            version=9,
             slot="slot",
         )
         """
@@ -542,11 +532,8 @@ class RecipesClient(BaseService):
             )
             .add_path("recipe_key", recipe_key)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -831,7 +818,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.create(
                 recipe_key="recipe_key",
-                version=2,
+                version=8,
             )
 
 
@@ -905,7 +892,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.prepare_create(
                 recipe_key="recipe_key",
-                version=3,
+                version=8,
             )
 
 
@@ -973,7 +960,7 @@ class AsyncRecipesClient(RecipesClient):
         async def main() -> None:
             await client.recipes.slot_options_create(
                 recipe_key="recipe_key",
-                version=6,
+                version=9,
                 slot="slot",
             )
 

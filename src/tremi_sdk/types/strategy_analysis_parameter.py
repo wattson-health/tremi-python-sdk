@@ -10,7 +10,7 @@ from .analysis_correction_history import AnalysisCorrectionHistory
 
 
 class StrategyAnalysisParameter(BaseModel):
-    """Typed values and history, masked using the owning workflow's input policy.
+    """Typed values and correction history.
 
     :param id: UUID of the field observation that can be corrected using the analysis endpoint.
     :type id: str
@@ -32,8 +32,6 @@ class StrategyAnalysisParameter(BaseModel):
     :type effective_value: Any
     :param history: Ordered corrections and audit evidence retained for this captured value., defaults to None
     :type history: List[AnalysisCorrectionHistory], optional
-    :param redacted: Whether the current view hides a sensitive value., defaults to None
-    :type redacted: bool, optional
     """
 
     id: str = Field(
@@ -66,7 +64,4 @@ class StrategyAnalysisParameter(BaseModel):
     history: Optional[List[AnalysisCorrectionHistory]] = Field(
         default=None,
         description="Ordered corrections and audit evidence retained for this captured value.",
-    )
-    redacted: Optional[bool] = Field(
-        default=None, description="Whether the current view hides a sensitive value."
     )

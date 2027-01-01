@@ -127,7 +127,7 @@ class ActionsClient(BaseService):
         self, action_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicActionExecution:
         """
-        Retrieve one redacted manual or completion-action execution.
+        Retrieve one manual or completion-action execution.
 
         Minimum key scope is **Read**.
 
@@ -169,9 +169,7 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -242,10 +240,8 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -327,11 +323,8 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -398,9 +391,7 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -501,11 +492,8 @@ class ActionsClient(BaseService):
             )
             .add_path("action_id", action_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -624,7 +612,7 @@ class AsyncActionsClient(ActionsClient):
         self, action_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicActionExecution]:  # type: ignore[override]
         """
-        Retrieve one redacted manual or completion-action execution.
+        Retrieve one manual or completion-action execution.
 
         Minimum key scope is **Read**.
 

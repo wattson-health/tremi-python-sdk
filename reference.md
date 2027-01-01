@@ -131,6 +131,453 @@ client.actions.skip_create(
 
 </details>
 
+## AiClient
+
+<details><summary><code>client.ai.cancel(...)</code></summary>
+
+`POST /api/public/v1/ai/{request_id}/cancel/`
+
+Cancel a managed operation
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.cancel(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000013',
+)
+```
+
+**Parameters:**
+
+- `request_id` (required)
+
+</details>
+
+<details><summary><code>client.ai.operation_action_design(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/action-design/`
+
+Design one completion action
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_action_design(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000007',
+    case={'trigger': 'explicit',
+     'automation_context': {'working_draft': {'name': 'Send a follow-up email',
+                                              'config': {'schema_version': 1,
+                                                         'inputs': [{'key': 'email',
+                                                                     'label': 'Email '
+                                                                              'address',
+                                                                     'type': 'email'}],
+                                                         'trigger': {'type': 'manual'},
+                                                         'completion': {},
+                                                         'pursuit': {'destinations': {'email_input': 'email'},
+                                                                     'steps': [{'key': 'follow_up',
+                                                                                'channel': 'email',
+                                                                                'subject': 'Follow-up',
+                                                                                'body': 'Thanks '
+                                                                                        'for '
+                                                                                        'your '
+                                                                                        'time.'}]}},
+                                              'description': 'Send a customer '
+                                                             'follow-up.'}},
+     'user_intent': {'action_kind': 'flag_for_review',
+                     'edit': 'add',
+                     'goal': 'Flag completed follow-ups for staff review.'}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_analysis(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/analysis/`
+
+Answer a question from selected run evidence
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_analysis(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000008',
+    case={'trigger': 'explicit',
+     'automation_context': {'automation_id': 'a703d384-0b82-46b3-868e-5cc179f05a17'},
+     'user_intent': {'goal': 'Which follow-ups received a reply? Cite the '
+                             'supporting evidence.'}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_author(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/author/`
+
+Author a workflow for review
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_author(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000004',
+    case={'trigger': 'explicit',
+     'user_intent': {'goal': 'Draft a manual email reminder using the customer’s '
+                             'email address and estimate number.'}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_communication_design(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/communication-design/`
+
+Design one communication step
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_communication_design(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000005',
+    case={'trigger': 'explicit',
+     'user_intent': {'channel': 'email',
+                     'goal': 'Draft an email requesting a delivery date.',
+                     'edit': 'add'}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operations_configuration(...)</code></summary>
+
+`GET /api/public/v1/ai/operations/configuration/`
+
+Inspect operation availability
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operations_configuration()
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_discover(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/discover/`
+
+Find published workflows and ideas
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_discover(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000002',
+    case={'trigger': 'explicit',
+     'user_intent': {'goal': 'Find a published automation for sending estimate '
+                             'reminders.'}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_discover_records(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/discover-records/`
+
+Discover repeated records and their sources
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_discover_records(
+    request_id='6d35ad91-ee9c-46d2-b745-2d30dd24b777',
+    case={'trigger': 'explicit',
+     'page_context': {'active_page_ref': 'contacts',
+                      'pages': [{'ref': 'contacts',
+                                 'origin': 'https://example.test',
+                                 'complete': True,
+                                 'nodes': [{'ref': 'table',
+                                            'kind': 'table',
+                                            'label': 'contacts'},
+                                           {'ref': 'row-a',
+                                            'kind': 'row',
+                                            'parent': 'table'},
+                                           {'ref': 'a-name',
+                                            'kind': 'cell',
+                                            'parent': 'row-a',
+                                            'label': 'name',
+                                            'label_ref': 'label-name'},
+                                           {'ref': 'a-mobile',
+                                            'kind': 'cell',
+                                            'parent': 'row-a',
+                                            'label': 'mobile',
+                                            'label_ref': 'label-mobile'},
+                                           {'ref': 'a-email',
+                                            'kind': 'cell',
+                                            'parent': 'row-a',
+                                            'label': 'email',
+                                            'label_ref': 'label-email'},
+                                           {'ref': 'row-b',
+                                            'kind': 'row',
+                                            'parent': 'table'},
+                                           {'ref': 'b-name',
+                                            'kind': 'cell',
+                                            'parent': 'row-b',
+                                            'label_ref': 'label-name'},
+                                           {'ref': 'b-mobile',
+                                            'kind': 'cell',
+                                            'parent': 'row-b',
+                                            'label_ref': 'label-mobile'}]}]}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_findings(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/findings/`
+
+Suggest additional conversation findings
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_findings(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000006',
+    case={'trigger': 'explicit',
+     'user_intent': {'channel': 'call',
+                     'goal': 'Capture the preferred collection date when the '
+                             'customer confirms it.'},
+     'interaction_context': {'excluded_findings': ['customer_phone']}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_match(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/match/`
+
+Match workflow inputs to exact sources
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_match(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000003',
+    case={'trigger': 'explicit',
+     'automation_context': {'fields': [{'key': 'approval_status',
+                                        'label': 'Prior authorization',
+                                        'type': 'string'}]},
+     'page_context': {'active_page_ref': 'estimate-17',
+                      'pages': [{'ref': 'estimate-17',
+                                 'origin': 'https://example.test',
+                                 'complete': True,
+                                 'nodes': [{'ref': 'approval',
+                                            'kind': 'text',
+                                            'label': 'Prior authorization',
+                                            'text': 'Pending'}]}]},
+     'user_intent': {'goal': 'Read the prior authorization status on the active '
+                             'estimate.'},
+     'interaction_context': {'source_descriptors': [{'source': {'type': 'field',
+                                                                'page_ref': 'estimate-17',
+                                                                'ref': 'approval'},
+                                                     'label': 'Prior '
+                                                              'authorization',
+                                                     'input_keys': ['approval_status']}]}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_output_mappings(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/output-mappings/`
+
+Match approved findings to editable targets
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_output_mappings(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000010',
+    case={'trigger': 'explicit',
+     'page_context': {'active_page_ref': 'estimate-17',
+                      'pages': [{'ref': 'estimate-17',
+                                 'origin': 'https://example.test',
+                                 'complete': True,
+                                 'nodes': [{'ref': 'notes',
+                                            'kind': 'control',
+                                            'control_type': 'textarea',
+                                            'label': 'Internal notes',
+                                            'editable': True}]}]},
+     'interaction_context': {'findings': [{'ref': 'approval-status',
+                                           'key': 'approval_status',
+                                           'label': 'Prior authorization',
+                                           'type': 'string'}]}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_populate(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/populate/`
+
+Propose workflow inputs from approved source descriptors
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_populate(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000011',
+    case={'trigger': 'explicit',
+     'automation_context': {'fields': [{'key': 'approval_status',
+                                        'label': 'Prior authorization',
+                                        'type': 'string'}]},
+     'page_context': {'active_page_ref': 'estimate-17',
+                      'pages': [{'ref': 'estimate-17',
+                                 'origin': 'https://example.test',
+                                 'complete': True,
+                                 'nodes': [{'ref': 'approval',
+                                            'kind': 'text',
+                                            'label': 'Prior authorization'}]}]},
+     'user_intent': {'population_action': 'suggest'},
+     'interaction_context': {'rows': [{'row_ref': 'estimate-form',
+                                       'record': None,
+                                       'page_ref': 'estimate-17',
+                                       'input_keys': ['approval_status'],
+                                       'states': [{'key': 'approval_status',
+                                                   'state': 'blank'}],
+                                       'sources': [{'type': 'field',
+                                                    'page_ref': 'estimate-17',
+                                                    'ref': 'approval'}],
+                                       'compatibility': [{'key': 'approval_status',
+                                                          'source': {'type': 'field',
+                                                                     'page_ref': 'estimate-17',
+                                                                     'ref': 'approval'},
+                                                          'state': 'compatible'}]}]}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_prepare(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/prepare/`
+
+Prepare result text for review
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_prepare(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000009',
+    case={'trigger': 'explicit',
+     'user_intent': {'goal': 'Draft a concise internal note for the estimate.'},
+     'interaction_context': {'selected_text': 'Prior authorization is pending.'}},
+)
+```
+
+</details>
+
+<details><summary><code>client.ai.operation_recommend(...)</code></summary>
+
+`POST /api/public/v1/ai/operations/recommend/`
+
+Recommend published automations
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.ai.operation_recommend(
+    request_id='a5b134b0-8d75-40ce-87d6-000000000001',
+    case={'trigger': 'automatic',
+     'page_context': {'active_page_ref': 'estimate-17',
+                      'pages': [{'ref': 'estimate-17',
+                                 'origin': 'https://example.test',
+                                 'complete': True,
+                                 'nodes': [{'ref': 'heading',
+                                            'kind': 'heading',
+                                            'text': 'Open estimates'}]}]}},
+)
+```
+
+</details>
+
 ## AutomationsClient
 
 <details><summary><code>client.automations.list(...)</code></summary>
@@ -161,7 +608,6 @@ client.automations.list(
 - `metadata`
 - `offset`
 - `ordering`
-- `tremi_application`
 
 </details>
 
@@ -192,10 +638,6 @@ client.automations.create(
                             'body': 'Thanks for your time.'}]}},
 )
 ```
-
-**Parameters:**
-
-- `tremi_application`
 
 </details>
 
@@ -266,7 +708,7 @@ client = TremiApi(
 )
 client.automations.activation_preflight_retrieve(
     automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    expected_draft_revision=1,
+    expected_draft_revision=2,
 )
 ```
 
@@ -307,7 +749,6 @@ client.automations.bulk_runs_create(
 
 - `automation_id` (required)
 - `idempotency_key` (required)
-- `tremi_application`
 
 </details>
 
@@ -473,7 +914,7 @@ client = TremiApi(
 )
 client.automations.configuration_versions_retrieve(
     automation_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    version=9,
+    version=3,
 )
 ```
 
@@ -585,7 +1026,65 @@ client.automations.runs_create(
 
 - `automation_id` (required)
 - `idempotency_key` (required)
-- `tremi_application`
+
+</details>
+
+<details><summary><code>client.automations.test_dispatch_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/test-dispatch/`
+
+Send one real test communication
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.test_dispatch_create(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    pursuit_step_key='follow_up',
+    expected_published_version=1,
+    expected_preview_digest='0000000000000000000000000000000000000000000000000000000000000000',
+    idempotency_key='96cc9dfc-e428-4b15-bb5f-cf552f50524f',
+    inputs={'email': 'contact@example.test'},
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
+- `idempotency_key` (required)
+
+</details>
+
+<details><summary><code>client.automations.test_preview_create(...)</code></summary>
+
+`POST /api/public/v1/automations/{automation_id}/test-preview/`
+
+Preview one saved communication
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.automations.test_preview_create(
+    automation_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    pursuit_step_key='follow_up',
+    expected_published_version=1,
+    inputs={'email': 'contact@example.test'},
+)
+```
+
+**Parameters:**
+
+- `automation_id` (required)
 
 </details>
 
@@ -663,7 +1162,7 @@ client.capabilities.apps_retrieve(
     provider="provider",
     connection="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     cursor="cursor",
-    limit=7,
+    limit=3,
     search="search",
 )
 ```
@@ -890,8 +1389,8 @@ client.configured_capabilities.list(
     kind=[
         "action"
     ],
-    limit=9,
-    offset=6,
+    limit=1,
+    offset=5,
     ordering=[
         "-created_at"
     ],
@@ -968,7 +1467,7 @@ client = TremiApi(
 )
 client.configured_capabilities.retrieve(
     configured_capability_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    include_input_contract=False,
+    include_input_contract=True,
 )
 ```
 
@@ -1051,9 +1550,9 @@ client.connections.list(
         "production"
     ],
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    include_archived=False,
-    limit=1,
-    offset=6,
+    include_archived=True,
+    limit=10,
+    offset=2,
     ordering=[
         "-created_at"
     ],
@@ -1356,7 +1855,7 @@ client = TremiApi(
 )
 client.recipes.create(
     recipe_key="recipe_key",
-    version=2,
+    version=8,
 )
 ```
 
@@ -1382,7 +1881,7 @@ client = TremiApi(
 )
 client.recipes.prepare_create(
     recipe_key="recipe_key",
-    version=3,
+    version=8,
 )
 ```
 
@@ -1408,7 +1907,7 @@ client = TremiApi(
 )
 client.recipes.slot_options_create(
     recipe_key="recipe_key",
-    version=6,
+    version=9,
     slot="slot",
 )
 ```
@@ -1598,8 +2097,8 @@ client = TremiApi(
 )
 client.run_groups.rows_list(
     group_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=8,
-    offset=9,
+    limit=9,
+    offset=4,
 )
 ```
 
@@ -1689,7 +2188,7 @@ client = TremiApi(
 )
 client.runs.acknowledge_create(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    acknowledgment_revision=6,
+    acknowledgment_revision=3,
 )
 ```
 
@@ -1715,8 +2214,8 @@ client = TremiApi(
 )
 client.runs.actions_list(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=8,
-    offset=6,
+    limit=0,
+    offset=8,
 )
 ```
 
@@ -1819,8 +2318,8 @@ client = TremiApi(
 )
 client.runs.dispatches_list(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=9,
-    offset=8,
+    limit=3,
+    offset=1,
 )
 ```
 
@@ -1829,6 +2328,33 @@ client.runs.dispatches_list(
 - `run_id` (required)
 - `limit`
 - `offset`
+
+</details>
+
+<details><summary><code>client.runs.dispatches_cancel_create(...)</code></summary>
+
+`POST /api/public/v1/runs/{run_id}/dispatches/{dispatch_id}/cancel/`
+
+Cancel one pending communication
+
+#### 🔌 Usage
+
+```python
+from tremi_sdk import TremiApi
+
+client = TremiApi(
+    token="YOUR_TOKEN",
+)
+client.runs.dispatches_cancel_create(
+    run_id='9e87fed6-5634-4f62-b06c-f71f2c14463f',
+    dispatch_id='d90b909c-3c08-4c61-ad30-980f30ef7f4d',
+)
+```
+
+**Parameters:**
+
+- `dispatch_id` (required)
+- `run_id` (required)
 
 </details>
 
@@ -1874,7 +2400,7 @@ client = TremiApi(
 )
 client.runs.resume_review_create(
     run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    acknowledgment_revision=7,
+    acknowledgment_revision=2,
     analysis_revision=7,
     review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
 )

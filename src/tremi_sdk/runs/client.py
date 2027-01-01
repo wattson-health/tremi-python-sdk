@@ -17,6 +17,9 @@ from ..types.runs_metadata_partial_update_bad_request_response import (
     RunsMetadataPartialUpdateBadRequestResponse_adapter,
 )
 from ..types.runs_list_bad_request_response import RunsListBadRequestResponse_adapter
+from ..types.runs_dispatches_cancel_create_forbidden_response import (
+    RunsDispatchesCancelCreateForbiddenResponse_adapter,
+)
 from ..types.runs_cancel_create_forbidden_response import (
     RunsCancelCreateForbiddenResponse_adapter,
 )
@@ -41,12 +44,14 @@ from ..types import (
     PatchedStrategyAnalysisCorrection,
     PublicApiSuspensionError,
     PublicAutomationRun,
+    PublicDispatchCancellation,
     RunMetadataPatch,
     RunsAcknowledgeCreateBadRequestResponse,
     RunsAcknowledgeCreateForbiddenResponse,
     RunsAnalysisPartialUpdateBadRequestResponse,
     RunsAnalysisPartialUpdateForbiddenResponse,
     RunsCancelCreateForbiddenResponse,
+    RunsDispatchesCancelCreateForbiddenResponse,
     RunsListBadRequestResponse,
     RunsListRequestOrdering,
     RunsListRequestStatus,
@@ -91,6 +96,7 @@ class RunsClient(BaseService):
         self._analysis_partial_update_config: SdkConfig = {}
         self._cancel_create_config: SdkConfig = {}
         self._dispatches_list_config: SdkConfig = {}
+        self._dispatches_cancel_create_config: SdkConfig = {}
         self._metadata_partial_update_config: SdkConfig = {}
         self._resume_review_create_config: SdkConfig = {}
 
@@ -174,6 +180,16 @@ class RunsClient(BaseService):
         self._dispatches_list_config = config
         return self
 
+    def set_dispatches_cancel_create_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for dispatches_cancel_create.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._dispatches_cancel_create_config = config
+        return self
+
     def set_metadata_partial_update_config(self, config: SdkConfig):
         """
         Sets method-level configuration for metadata_partial_update.
@@ -218,7 +234,7 @@ class RunsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> PaginatedPublicAutomationRunList:
         """
-        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
+        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available. The recipient projection provides visible destinations, saved contact names, and an eligible configured fallback.
 
         Minimum key scope is **Read**.
 
@@ -248,7 +264,7 @@ class RunsClient(BaseService):
             * `-updated_at` - Updated at (descending)
 
         search : typing.Optional[str]
-            Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
+            Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication.
 
         status : typing.Optional[typing.Sequence[RunsListRequestStatus]]
             Overall objective lifecycle independent from pursuit delivery.
@@ -279,9 +295,9 @@ class RunsClient(BaseService):
         client.runs.list(
             automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=3,
+            limit=4,
             metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-            offset=5,
+            offset=6,
             ordering=[
                 "-created_at"
             ],
@@ -322,9 +338,7 @@ class RunsClient(BaseService):
             .add_query("search", search)
             .add_query("status", status)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -348,7 +362,7 @@ class RunsClient(BaseService):
         self, run_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> PublicAutomationRun:
         """
-        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. The same recipient projection as the run list identifies eligible contacts and destinations.
 
         Minimum key scope is **Read**.
 
@@ -390,9 +404,7 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -456,7 +468,7 @@ class RunsClient(BaseService):
         )
         client.runs.acknowledge_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=6,
+            acknowledgment_revision=3,
         )
         """
 
@@ -488,11 +500,8 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -553,8 +562,8 @@ class RunsClient(BaseService):
         )
         client.runs.actions_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=8,
-            offset=6,
+            limit=0,
+            offset=8,
         )
         """
 
@@ -576,9 +585,7 @@ class RunsClient(BaseService):
             .add_query("limit", limit)
             .add_query("offset", offset)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -644,9 +651,7 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -763,11 +768,8 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PATCH")
             .set_body(request_body)
@@ -834,9 +836,7 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
         )
@@ -896,8 +896,8 @@ class RunsClient(BaseService):
         )
         client.runs.dispatches_list(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=9,
-            offset=8,
+            limit=3,
+            offset=1,
         )
         """
 
@@ -919,9 +919,7 @@ class RunsClient(BaseService):
             .add_query("limit", limit)
             .add_query("offset", offset)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("GET")
         )
@@ -936,6 +934,82 @@ class RunsClient(BaseService):
                     PaginatedPublicRunDispatchList.model_validate(response)
                     if should_validate_response(resolved_config)
                     else construct_lenient(PaginatedPublicRunDispatchList, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def dispatches_cancel_create(
+        self,
+        run_id: str,
+        dispatch_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicDispatchCancellation:
+        """
+        Use a persisted dispatch_id from the run's dispatch list. Null IDs represent planned work and cannot be cancelled individually. Scheduled, queued and paused dispatches can be cancelled. Repeating cancellation returns the cancelled status. Work that has started or reached another terminal state returns HTTP 409. Refresh the dispatch list to see the actual outcome. This targets only the selected communication.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        run_id : str
+            UUID of the automation run. Use the id returned when you start or list runs, or the run_id from a batch row.
+
+        dispatch_id : str
+            Persisted communication UUID from the selected run’s dispatch list. Planned rows with null IDs cannot be cancelled individually.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicDispatchCancellation
+
+        Examples
+        --------
+        from tremi_sdk import TremiApi
+
+        client = TremiApi(
+            token="YOUR_TOKEN",
+        )
+        client.runs.dispatches_cancel_create(
+            dispatch_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(dispatch_id, "dispatch_id")
+        Validator(str).validate(run_id, "run_id")
+
+        resolved_config = self._get_resolved_config(
+            self._dispatches_cancel_create_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or TremiApiEnvironment.DEFAULT.url}/api/public/v1/runs/{{run_id}}/dispatches/{{dispatch_id}}/cancel/",
+                [self.get_access_token(resolved_config)],
+                resolved_config,
+            )
+            .add_path("dispatch_id", dispatch_id)
+            .add_path("run_id", run_id)
+            .add_error(401, ApiErrorDetail)
+            .add_error(406, ApiErrorDetail)
+            .serialize()
+            .set_method("POST")
+        )
+
+        response, status, content = self.send_request(serialized_request)
+        return _typing_cast(
+            PublicDispatchCancellation,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    PublicDispatchCancellation.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(PublicDispatchCancellation, response)
                 )
             ),
         )
@@ -1008,10 +1082,8 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("PATCH")
             .set_body(request_body)
@@ -1076,7 +1148,7 @@ class RunsClient(BaseService):
         )
         client.runs.resume_review_create(
             run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            acknowledgment_revision=7,
+            acknowledgment_revision=2,
             analysis_revision=7,
             review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
         )
@@ -1102,11 +1174,8 @@ class RunsClient(BaseService):
             )
             .add_path("run_id", run_id)
             .add_error(401, ApiErrorDetail)
-            .add_error(404, ApiErrorDetail)
             .add_error(406, ApiErrorDetail)
-            .add_error(409, ApiErrorDetail)
             .add_error(415, ApiErrorDetail)
-            .add_error(429, ApiErrorDetail)
             .serialize()
             .set_method("POST")
             .set_body(request_body)
@@ -1305,6 +1374,18 @@ class RawRunsClient:
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
+    def dispatches_cancel_create(
+        self,
+        run_id: str,
+        dispatch_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicDispatchCancellation]:
+        data = RunsClient.dispatches_cancel_create(
+            self._client, run_id, dispatch_id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
     def metadata_partial_update(
         self,
         run_id: str,
@@ -1370,7 +1451,7 @@ class AsyncRunsClient(RunsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[PaginatedPublicAutomationRunList]:  # type: ignore[override]
         """
-        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
+        Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available. The recipient projection provides visible destinations, saved contact names, and an eligible configured fallback.
 
         Minimum key scope is **Read**.
 
@@ -1400,7 +1481,7 @@ class AsyncRunsClient(RunsClient):
             * `-updated_at` - Updated at (descending)
 
         search : typing.Optional[str]
-            Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses.
+            Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication.
 
         status : typing.Optional[typing.Sequence[RunsListRequestStatus]]
             Overall objective lifecycle independent from pursuit delivery.
@@ -1436,9 +1517,9 @@ class AsyncRunsClient(RunsClient):
             await client.runs.list(
                 automation="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 group="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=3,
+                limit=4,
                 metadata="{\\"source\\":{\\"system\\":\\"crm\\"},\\"tags\\":[\\"follow-up\\"],\\"reviewed\\":false}",
-                offset=5,
+                offset=6,
                 ordering=[
                     "-created_at"
                 ],
@@ -1475,7 +1556,7 @@ class AsyncRunsClient(RunsClient):
         self, run_id: str, *, request_options: Optional[RequestOptions] = None
     ) -> Awaitable[PublicAutomationRun]:  # type: ignore[override]
         """
-        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
+        Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. The same recipient projection as the run list identifies eligible contacts and destinations.
 
         Minimum key scope is **Read**.
 
@@ -1561,7 +1642,7 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.acknowledge_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=6,
+                acknowledgment_revision=3,
             )
 
 
@@ -1628,8 +1709,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.actions_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=8,
-                offset=6,
+                limit=0,
+                offset=8,
             )
 
 
@@ -1866,8 +1947,8 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.dispatches_list(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=9,
-                offset=8,
+                limit=3,
+                offset=1,
             )
 
 
@@ -1883,6 +1964,57 @@ class AsyncRunsClient(RunsClient):
                 }
             ),
             request_options=request_options,
+        )
+
+    def dispatches_cancel_create(
+        self,
+        run_id: str,
+        dispatch_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[PublicDispatchCancellation]:  # type: ignore[override]
+        """
+        Use a persisted dispatch_id from the run's dispatch list. Null IDs represent planned work and cannot be cancelled individually. Scheduled, queued and paused dispatches can be cancelled. Repeating cancellation returns the cancelled status. Work that has started or reached another terminal state returns HTTP 409. Refresh the dispatch list to see the actual outcome. This targets only the selected communication.
+
+        Minimum key scope is **Read/Run**.
+
+        Parameters
+        ----------
+        run_id : str
+            UUID of the automation run. Use the id returned when you start or list runs, or the run_id from a batch row.
+
+        dispatch_id : str
+            Persisted communication UUID from the selected run’s dispatch list. Planned rows with null IDs cannot be cancelled individually.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PublicDispatchCancellation
+
+        Examples
+        --------
+        import asyncio
+
+        from tremi_sdk import AsyncTremiApi
+
+        client = AsyncTremiApi(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.runs.dispatches_cancel_create(
+                dispatch_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().dispatches_cancel_create)(
+            run_id, dispatch_id, request_options=request_options
         )
 
     def metadata_partial_update(
@@ -1994,7 +2126,7 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.resume_review_create(
                 run_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                acknowledgment_revision=7,
+                acknowledgment_revision=2,
                 analysis_revision=7,
                 review_action_id="e05bf396-c1fa-4c58-a867-bf9857f16171",
             )
@@ -2182,6 +2314,18 @@ class AsyncRawRunsClient:
                 }
             ),
             request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def dispatches_cancel_create(
+        self,
+        run_id: str,
+        dispatch_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[PublicDispatchCancellation]:
+        data = await AsyncRunsClient.dispatches_cancel_create(
+            self._client, run_id, dispatch_id, request_options=request_options
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
