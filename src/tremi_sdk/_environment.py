@@ -7,11 +7,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from .net.environment import TremiApiEnvironment
 
-_ORIGINS = {
-  "local": "http://localhost:8000",
-  "staging": "https://staging.tremi.ai",
-  "live": TremiApiEnvironment.DEFAULT.value,
-}
+_PRODUCTION_ORIGIN = TremiApiEnvironment.DEFAULT.value
 _CREDENTIAL = re.compile(r"wk_(local|staging|live)_[0-9a-fA-F]{32}_[A-Za-z0-9_-]{43}")
 _AUTHORITY = re.compile(r"https?://([a-z0-9.-]+|\[[a-f0-9:.]+\])(?::[0-9]+)?/?", re.IGNORECASE)
 
@@ -72,26 +68,39 @@ def normalize_origin(value: str) -> str:
 
 
 def resolve_api_origin(token: str | None, explicit_origin: str | TremiApiEnvironment | None) -> str:
-  """Require a deployment prefix on every bearer and pin hosted keys to their origin."""
-  inferred = None
+  """Validate the final credential and honor the caller's selected origin.
+
+  Args:
+    token: Bearer credential after headers are merged, when present.
+    explicit_origin: Caller-selected API origin. Omission selects production.
+
+  Raises:
+    TremiConfigurationError: The credential or origin is invalid, or a key
+      for another environment would be sent to production.
+  """
+  nonproduction = False
   if token is not None:
     credential = _CREDENTIAL.fullmatch(token)
     if not credential:
       raise TremiConfigurationError("Invalid Tremi API key format.")
-    inferred = _ORIGINS[credential[1]]
+    nonproduction = credential[1] != "live"
 
-  if explicit_origin is not None:
-    origin = normalize_origin(
-      explicit_origin.value if isinstance(explicit_origin, TremiApiEnvironment) else explicit_origin
-    )
-    if inferred and inferred != _ORIGINS["local"] and origin != inferred:
-      raise TremiConfigurationError("The API origin does not match the Tremi key environment.")
-    return origin
-  return inferred or _ORIGINS["live"]
+  if explicit_origin is None:
+    if nonproduction:
+      raise TremiConfigurationError("An explicit API origin is required for this Tremi key.")
+    return _PRODUCTION_ORIGIN
+
+  origin = normalize_origin(
+    explicit_origin.value if isinstance(explicit_origin, TremiApiEnvironment) else explicit_origin
+  )
+  host = urlsplit(origin).hostname
+  if nonproduction and host and host.removesuffix(".") == urlsplit(_PRODUCTION_ORIGIN).hostname:
+    raise TremiConfigurationError("This Tremi key cannot be used with the production API origin.")
+  return origin
 
 
 def with_api_origin(url: str, origin: str) -> str:
-  """Preserve the generated operation path and query when applying an inferred origin."""
+  """Preserve the generated operation path and query when applying the validated origin."""
   operation = urlsplit(url)
   target = urlsplit(origin)
   return urlunsplit((target.scheme, target.netloc, operation.path, operation.query, ""))
