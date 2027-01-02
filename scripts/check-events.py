@@ -312,7 +312,7 @@ async def check_organization(variant):
 
 
 async def check_environment_reconnect():
-  """Resolve the same async token for each socket URL and its auth frame."""
+  """Reauthenticate with the next token at the same caller-selected origin."""
   tokens = iter([KEYS["staging"], KEYS["live"]])
   seen = []
 
@@ -342,13 +342,13 @@ async def check_environment_reconnect():
       await asyncio.Future()
 
   with patch("tremi_sdk.events._NoRedirectConnection", Socket):
-    client = AsyncTremiApi(async_token=provide_token)
+    client = AsyncTremiApi(async_token=provide_token, base_url="https://developer.example.test")
     async with client.events.stream() as events:
       await anext(events)
       await anext(events)
   assert seen == [
-    ("wss://staging.tremi.ai/ws/api/public/v1/events/", KEYS["staging"]),
-    ("wss://app.tremi.ai/ws/api/public/v1/events/", KEYS["live"]),
+    ("wss://developer.example.test/ws/api/public/v1/events/", KEYS["staging"]),
+    ("wss://developer.example.test/ws/api/public/v1/events/", KEYS["live"]),
   ]
 
   # Fern's resource serializer keeps the last case-insensitive override.
@@ -364,11 +364,28 @@ async def check_environment_reconnect():
   assert seen[-1] == ("wss://app.tremi.ai/ws/api/public/v1/events/", KEYS["live"])
 
 
-async def check_malformed_credentials():
-  """Reject unprefixed and malformed keys before opening a socket."""
-  base_url = "https://developer.example.test"
+async def check_rejected_credentials():
+  """Reject invalid credentials and destinations before opening any socket."""
+  custom = "https://developer.example.test"
   with patch("tremi_sdk.events._NoRedirectConnection") as connect:
-    for label in ("unprefixed", "opaque", "leading_space", "leading_nbsp", "double_bearer"):
+    for label, base_url in (
+      *(
+        (label, custom)
+        for label in (
+          "unprefixed",
+          "opaque",
+          "unknown",
+          "leading_space",
+          "leading_nbsp",
+          "double_bearer",
+        )
+      ),
+      ("staging", None),
+      ("local", None),
+      ("staging", "https://app.tremi.ai"),
+      ("local", "https://APP.TREMI.AI.:444"),
+      ("live", ""),
+    ):
       token = KEYS[label]
 
       async def provide_token(value=token):
@@ -384,7 +401,7 @@ async def check_malformed_credentials():
           except TremiEventError as exc:
             assert exc.code == "invalid_message"
           else:
-            raise AssertionError("Expected the malformed credential to fail.")
+            raise AssertionError("Expected the credential to fail before opening a socket.")
       connect.assert_not_called()
 
 
@@ -394,7 +411,7 @@ async def run():
     check_wire_fixtures()
     await main()
     await check_environment_reconnect()
-    await check_malformed_credentials()
+    await check_rejected_credentials()
     schema = json.loads(files("tremi_sdk").joinpath("public-events-schema.json").read_text())
     for variant in ("async", "sync"):
       for held_read in ("list", "detail"):

@@ -31,22 +31,24 @@ def check_origins():
       *FIXTURES["cases"],
       ["staging", TremiApiEnvironment.DEFAULT, None],
     ]:
-      token = KEYS[key_name]
+      token = KEYS[key_name] if key_name is not None else None
       client = TremiApi(token=token, base_url=base_url, httpx_client=http)
       try:
         client.automations.list()
       except ValueError as exc:
-        assert expected is None and token not in str(exc), (key_name, base_url)
+        assert expected is None and (token is None or token not in str(exc)), (key_name, base_url)
         assert not observed
       else:
-        assert observed == [(expected, f"Bearer {token}")], (key_name, base_url)
+        assert observed == [(expected, f"Bearer {token}" if token else None)], (key_name, base_url)
         observed.clear()
 
-    client = TremiApi(token=lambda: KEYS["live"], httpx_client=http)
+    client = TremiApi(
+      token=lambda: KEYS["live"], base_url="https://developer.example.test", httpx_client=http
+    )
     client.automations.list(
       request_options={"additional_headers": {"authorization": f"Bearer {KEYS['staging']}"}}
     )
-    assert observed == [("https://staging.tremi.ai", f"Bearer {KEYS['staging']}")]
+    assert observed == [("https://developer.example.test", f"Bearer {KEYS['staging']}")]
     client.set_base_url("https://app.tremi.ai")
     client.set_access_token(lambda: KEYS["staging"])
     try:
@@ -57,6 +59,16 @@ def check_origins():
       raise AssertionError("A new token was sent to the old, conflicting explicit origin.")
 
     observed.clear()
+    client = TremiApi(token=KEYS["live"], httpx_client=http)
+    try:
+      client.automations.list(
+        request_options={"additional_headers": {"authorization": f"Bearer {KEYS['staging']}"}}
+      )
+    except ValueError:
+      assert not observed
+    else:
+      raise AssertionError("A nonproduction header override was sent without an origin.")
+
     client = TremiApi(
       token=KEYS["local"],
       headers={
@@ -111,7 +123,9 @@ async def check_dynamic():
 
   transport = httpx.MockTransport(lambda req: mock_request(observed, req))
   with httpx.Client(transport=transport) as http:
-    client = AsyncTremiApi(async_token=provide_token, httpx_client=http)
+    client = AsyncTremiApi(
+      async_token=provide_token, base_url="https://developer.example.test", httpx_client=http
+    )
     pending = asyncio.create_task(client.automations.list())
     try:
       assert await asyncio.to_thread(waiting.wait, 3)
@@ -121,8 +135,8 @@ async def check_dynamic():
       await pending
   assert provider_calls == 2
   assert observed == [
-    ("https://app.tremi.ai", f"Bearer {KEYS['live']}"),
-    ("https://staging.tremi.ai", f"Bearer {KEYS['staging']}"),
+    ("https://developer.example.test", f"Bearer {KEYS['live']}"),
+    ("https://developer.example.test", f"Bearer {KEYS['staging']}"),
   ]
 
 
@@ -146,10 +160,15 @@ def check_redirect():
       response._content = json.dumps(PAGE).encode()
       return response
 
-  client = TremiApi(token=token, http_client=RecordingSession(), follow_redirects=True)
+  client = TremiApi(
+    token=token,
+    base_url="https://developer.example.test",
+    http_client=RecordingSession(),
+    follow_redirects=True,
+  )
   client.automations.list()
   assert calls == 1
-  assert observed == [("staging.tremi.ai", f"Bearer {KEYS['staging']}")]
+  assert observed == [("developer.example.test", f"Bearer {KEYS['staging']}")]
 
   forwarded = []
 
@@ -166,10 +185,15 @@ def check_redirect():
   with httpx.Client(
     transport=httpx.MockTransport(redirect), follow_redirects=True, auth=ReplacementAuth()
   ) as http:
-    client = TremiApi(token=KEYS["staging"], httpx_client=http, follow_redirects=True)
+    client = TremiApi(
+      token=KEYS["staging"],
+      base_url="https://developer.example.test",
+      httpx_client=http,
+      follow_redirects=True,
+    )
     raw = client.automations.with_raw_response.list()
     assert raw.status_code == 307
-  assert forwarded == ["https://staging.tremi.ai/api/public/v1/automations/"]
+  assert forwarded == ["https://developer.example.test/api/public/v1/automations/"]
 
 
 if __name__ == "__main__":

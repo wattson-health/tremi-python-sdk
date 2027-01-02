@@ -19,8 +19,21 @@
     "embedded_key": "other-wk_live_0123456789abcdef0123456789abcdef_Ab_-0123456789xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
   },
   "cases": [
-    ["local", null, "http://localhost:8000"],
-    ["staging", null, "https://staging.tremi.ai"],
+    [null, null, "https://app.tremi.ai"],
+    [null, "https://developer.example.test", "https://developer.example.test"],
+    [null, "", null],
+    ["local", null, null],
+    ["staging", null, null],
+    [
+      "staging",
+      "https://developer.example.test",
+      "https://developer.example.test"
+    ],
+    ["local", "https://app.tremi.ai", null],
+    ["local", "https://APP.TREMI.AI.:444/", null],
+    ["staging", "https://app.tremi.ai:444", null],
+    ["live", "", null],
+    ["staging", "http://127.0.0.1:8000", "http://127.0.0.1:8000"],
     ["live", null, "https://app.tremi.ai"],
     ["unprefixed", null, null],
     ["opaque", null, null],
@@ -36,9 +49,13 @@
     ["staging", "HTTPS://Staging.Tremi.AI:443/", "https://staging.tremi.ai"],
     ["staging", "https://app.tremi.ai", null],
     ["live", "https://app.tremi.ai/", "https://app.tremi.ai"],
-    ["live", "https://app.tremi.ai:444", null],
-    ["live", "https://staging.tremi.ai", null],
-    ["live", "https://developer.example.test", null],
+    ["live", "https://app.tremi.ai:444", "https://app.tremi.ai:444"],
+    ["live", "https://staging.tremi.ai", "https://staging.tremi.ai"],
+    [
+      "live",
+      "https://developer.example.test",
+      "https://developer.example.test"
+    ],
     ["local", "http://developer.example.test", null],
     ["local", "http://127.1", null],
     ["local", "http://localhost:0", null],
